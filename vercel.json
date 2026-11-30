@@ -1,6 +1,17 @@
 {
   "rewrites": [
     {
+      "source": "/:path((?!api/|data/|public/|brochures/|plan-covers/).*)",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*(facebookexternalhit|Facebot|line-poker|Line-Crawler|Twitterbot|Slackbot|WhatsApp|Discordbot|TelegramBot|LinkedInBot|Pinterest|kakaotalk-scrap|Iframely|Embedly|SkypeUriPreview|redditbot).*"
+        }
+      ],
+      "destination": "/api/brochure?og=/:path"
+    },
+    {
       "source": "/brochures/:file",
       "destination": "/public/brochures/:file"
     },
