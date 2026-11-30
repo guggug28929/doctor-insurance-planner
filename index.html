@@ -2846,6 +2846,10 @@ html.lang-en .ai-plan-card.recommended::before{content:"Top pick";}
 .dhl-conv-check{display:flex;align-items:flex-start;gap:8px;font-weight:600;margin:0}
 .dhl-conv-check input{margin-top:3px}
 .dhl-conv-note{font-size:var(--fs-xs,.8rem);color:var(--muted);margin-top:6px}
+.dhl-conv-title{font-weight:700;margin-bottom:6px}
+.dhl-conv-round{padding:6px 0;border-top:1px dashed var(--line)}
+.dhl-conv-round:first-of-type{border-top:0}
+.dhl-conv-fields{margin-top:4px}
 </style>
 </head>
 <body>
@@ -3081,12 +3085,20 @@ html.lang-en .ai-plan-card.recommended::before{content:"Top pick";}
         <label>ส่วนร่วมจ่าย</label>
         <select id="dhl_option"></select>
         <div id="dhl_conv_box" class="dhl-conv hidden">
-          <label class="dhl-conv-check"><input type="checkbox" id="dhl_conv_use"> ใช้สิทธิ Convertible Option (ลด Deductible โดยไม่ต้องแถลงสุขภาพใหม่)<span class="info-icon">i<span class="tooltip">ใช้สิทธิได้ช่วงอายุละ 1 ครั้ง คือช่วงอายุ 11–15 ปี และ 55–65 ปี ต้องถือ D Health Lite ต่อเนื่องมาแล้วอย่างน้อย 5 ปี ปรับได้เฉพาะลด Deductible ลง (เช่นเป็นไม่มี Deductible) ตั้งแต่อายุที่ปรับ เบี้ยจะคิดตามตารางของ Deductible ใหม่ตามอายุจริงปีนั้น</span></span></label>
-          <div id="dhl_conv_fields" class="hidden">
-            <label>ปรับตอนอายุ</label>
-            <select id="dhl_conv_age"></select>
-            <label>ปรับเป็น</label>
-            <select id="dhl_conv_to"></select>
+          <div class="dhl-conv-title">Convertible Option (ลด Deductible โดยไม่ต้องแถลงสุขภาพใหม่)<span class="info-icon">i<span class="tooltip">ใช้สิทธิได้ช่วงอายุละ 1 ครั้ง คือช่วงอายุ 11–15 ปี และ 55–65 ปี ต้องถือ D Health Lite ต่อเนื่องมาแล้วอย่างน้อย 5 ปี ลดได้ทีละขั้นตามตาราง: 20,000 หรือ 30,000 → ไม่มี Deductible · 50,000 → 30,000 (แผน 5 ล้าน) หรือ 20,000 (แผน 1 ล้าน) · 100,000 → 50,000 หรือ 30,000 ตั้งแต่อายุที่ปรับ เบี้ยคิดตามตารางของ Deductible ใหม่ตามอายุจริง</span></span></div>
+          <div class="dhl-conv-round" id="dhl_conv1_row">
+            <label class="dhl-conv-check"><input type="checkbox" id="dhl_conv1_use"> ครั้งที่ 1 · ช่วงอายุ 11–15 ปี</label>
+            <div id="dhl_conv1_fields" class="dhl-conv-fields hidden">
+              <label>ปรับตอนอายุ</label><select id="dhl_conv1_age"></select>
+              <label>ปรับเป็น</label><select id="dhl_conv1_to"></select>
+            </div>
+          </div>
+          <div class="dhl-conv-round" id="dhl_conv2_row">
+            <label class="dhl-conv-check"><input type="checkbox" id="dhl_conv2_use"> <span id="dhl_conv2_label">ช่วงอายุ 55–65 ปี</span></label>
+            <div id="dhl_conv2_fields" class="dhl-conv-fields hidden">
+              <label>ปรับตอนอายุ</label><select id="dhl_conv2_age"></select>
+              <label>ปรับเป็น</label><select id="dhl_conv2_to"></select>
+            </div>
           </div>
           <div class="dhl-conv-note" id="dhl_conv_note"></div>
         </div>
@@ -5120,16 +5132,33 @@ rebuildDhlOptions();
    เครื่องคำนวณจำลองการปรับ 1 ครั้ง ตั้งแต่อายุที่ปรับ เบี้ยเปลี่ยนไปใช้ตารางของ Deductible ใหม่ตามอายุจริง */
 const DHL_CONV_WINDOWS = [[11, 15], [55, 65]];
 const DHL_CONV_MIN_YEARS = 5;
-const DHL_DEDUCT_ORDER = {'1m':['d0','d20k','d50k'], '5m':['d0','d30k','d50k','d100k']};
-function dhlConvAges(entryAge){
-  const out = [];
-  DHL_CONV_WINDOWS.forEach(([a, b]) => { for(let x = a; x <= b; x++) if(x >= entryAge + DHL_CONV_MIN_YEARS) out.push(x); });
+/* ลดได้ทีละขั้นตามตารางบริษัท (ยืนยันโดยหมอกึ๊ก 30 พ.ย. 2569)
+   20,000 / 30,000 → 0 · 50,000 → 30,000 (5 ล้าน) หรือ 20,000 (1 ล้าน) · 100,000 → 50,000 หรือ 30,000 */
+const DHL_CONV_STEPS = {
+  '1m': {d20k:['d0'], d50k:['d20k']},
+  '5m': {d30k:['d0'], d50k:['d30k'], d100k:['d50k','d30k']},
+};
+const DHL_DEDUCT_TXT_CONV = {d20k:'20,000', d30k:'30,000', d50k:'50,000', d100k:'100,000'};
+function dhlDeductLabel(d){ return d === 'd0' ? 'ไม่มี Deductible' : 'Deductible ' + (DHL_DEDUCT_TXT_CONV[d] || d); }
+/* อายุที่ใช้สิทธิได้ในช่วงที่ w (0 = 11–15, 1 = 55–65) ต้องถือครบ 5 ปีนับจากวันทำสัญญา */
+function dhlConvAgesInWindow(entryAge, w){
+  const [a, b] = DHL_CONV_WINDOWS[w], out = [];
+  for(let x = a; x <= b; x++) if(x >= entryAge + DHL_CONV_MIN_YEARS) out.push(x);
   return out;
 }
-function dhlConvTargets(sum, deduct){
-  const order = DHL_DEDUCT_ORDER[sum] || [];
-  const i = order.indexOf(deduct);
-  return i > 0 ? order.slice(0, i) : [];
+function dhlConvAges(entryAge){ return [0, 1].flatMap(w => dhlConvAgesInWindow(entryAge, w)); }
+function dhlConvTargets(sum, deduct){ return ((DHL_CONV_STEPS[sum] || {})[deduct] || []).slice(); }
+/* ตรวจชุดการใช้สิทธิ: เรียงตามอายุ ช่วงละไม่เกิน 1 ครั้ง และแต่ละครั้งลดตามขั้นจาก Deductible ณ ตอนนั้น */
+function dhlConversionsValid(cfg, entryAge){
+  const list = (cfg && cfg.conversions) || [];
+  let cur = cfg && cfg.deduct, used = new Set();
+  for(const c of list){
+    const w = DHL_CONV_WINDOWS.findIndex(([a, b]) => c.age >= a && c.age <= b);
+    if(w < 0 || used.has(w) || !dhlConvAgesInWindow(entryAge, w).includes(c.age)) return false;
+    if(!dhlConvTargets(cfg.sum, cur).includes(c.to)) return false;
+    used.add(w); cur = c.to;
+  }
+  return true;
 }
 function dhlConvEntryAge(){
   const by = parseInt((document.getElementById('birthYear') || {}).value, 10);
@@ -5138,43 +5167,61 @@ function dhlConvEntryAge(){
 function refreshDhlConv(){
   const box = document.getElementById('dhl_conv_box');
   if(!box) return;
-  const sum = document.getElementById('dhl_sum').value;
-  const [mode, deduct] = String(document.getElementById('dhl_option').value || '').split('_', 2);
+  const $ = id => document.getElementById(id);
+  const sum = $('dhl_sum').value;
+  const [mode, deduct] = String($('dhl_option').value || '').split('_', 2);
   const entryAge = dhlConvEntryAge();
-  const targets = mode === 'deduct' ? dhlConvTargets(sum, deduct) : [];
-  box.classList.toggle('hidden', !targets.length);
-  const note = document.getElementById('dhl_conv_note');
-  const use = document.getElementById('dhl_conv_use');
-  const ages = entryAge == null ? [] : dhlConvAges(entryAge);
-  const ageSel = document.getElementById('dhl_conv_age'), toSel = document.getElementById('dhl_conv_to');
-  const keep = (sel, opts) => { const prev = sel.value; sel.innerHTML = opts.map(([v,l]) => `<option value="${v}">${l}</option>`).join(''); if(prev && opts.some(o => o[0] === prev)) sel.value = prev; };
-  keep(ageSel, ages.map(a => [String(a), `อายุ ${a} ปี (ปีกรมธรรม์ที่ ${a - entryAge + 1})`]));
-  // ค่าเริ่มต้น: ใช้ช่วงวัยเกษียณ (อายุ 60) ถ้าเลือกได้ เพราะเป็นกรณีที่ใช้บ่อยที่สุด
-  if(!ageSel.dataset.touched && ages.includes(60) && !use.checked) ageSel.value = '60';
-  keep(toSel, targets.map(d => [d, d === 'd0' ? 'ไม่มี Deductible' : 'Deductible ' + (DHL_DEDUCT_TXT_CONV[d] || d)]));
-  use.disabled = !ages.length;
-  if(!ages.length && use.checked){ use.checked = false; }
-  document.getElementById('dhl_conv_fields').classList.toggle('hidden', !use.checked || !ages.length);
+  const firstTargets = mode === 'deduct' ? dhlConvTargets(sum, deduct) : [];
+  box.classList.toggle('hidden', !firstTargets.length);
+  const keep = (sel, opts) => { const prev = sel.value; sel.innerHTML = opts.map(([v,l]) => `<option value="${v}">${l}</option>`).join(''); if(prev && opts.some(o => o[0] === prev)) sel.value = prev; return opts.length; };
+  let cur = deduct, anyRound = false;
+  [0, 1].forEach(w => {
+    const n = w + 1, row = $(`dhl_conv${n}_row`), use = $(`dhl_conv${n}_use`);
+    const ages = entryAge == null ? [] : dhlConvAgesInWindow(entryAge, w);
+    const targets = dhlConvTargets(sum, cur);
+    const ok = ages.length > 0 && targets.length > 0 && mode === 'deduct';
+    row.classList.toggle('hidden', !ok);
+    if(!ok && use.checked) use.checked = false;
+    use.disabled = !ok;
+    keep($(`dhl_conv${n}_age`), ages.map(a => [String(a), `อายุ ${a} ปี (ปีกรมธรรม์ที่ ${a - entryAge + 1})`]));
+    // ค่าเริ่มต้นช่วงเกษียณ: อายุ 60 ถ้าเลือกได้
+    const ageSel = $(`dhl_conv${n}_age`);
+    if(w === 1 && !ageSel.dataset.touched && ages.includes(60) && !use.checked) ageSel.value = '60';
+    keep($(`dhl_conv${n}_to`), targets.map(d => [d, dhlDeductLabel(d)]));
+    $(`dhl_conv${n}_fields`).classList.toggle('hidden', !use.checked);
+    if(ok) anyRound = true;
+    if(ok && use.checked) cur = $(`dhl_conv${n}_to`).value || cur;
+  });
+  const round1Shown = !$('dhl_conv1_row').classList.contains('hidden');
+  $('dhl_conv2_label').textContent = (round1Shown ? 'ครั้งที่ 2 · ' : '') + 'ช่วงอายุ 55–65 ปี';
+  const note = $('dhl_conv_note');
   if(note){
-    note.textContent = !targets.length ? '' : !ages.length
-      ? 'อายุปัจจุบันเลยช่วงที่จะถือครบ 5 ปีก่อนช่วงใช้สิทธิแล้ว (ช่วงใช้สิทธิ 11–15 ปี และ 55–65 ปี) ถ้าจะลด Deductible ภายหลังต้องแถลงสุขภาพใหม่'
-      : 'ใช้สิทธิได้ช่วงอายุ 11–15 ปี และ 55–65 ปี (ช่วงละ 1 ครั้ง) หลังถือมาแล้วอย่างน้อย 5 ปี ตารางเบี้ยด้านล่างจะเปลี่ยนเป็นเบี้ยของ Deductible ใหม่ตั้งแต่อายุที่ปรับ';
+    note.textContent = !firstTargets.length ? ''
+      : !anyRound ? (entryAge != null && entryAge > 60
+          ? 'อายุปัจจุบันเลยช่วงที่จะถือครบ 5 ปีก่อนช่วงใช้สิทธิแล้ว (ช่วงใช้สิทธิ 11–15 ปี และ 55–65 ปี) ถ้าจะลด Deductible ภายหลังต้องแถลงสุขภาพใหม่'
+          : 'Deductible ที่เหลือหลังปรับครั้งแรกเป็นขั้นต่ำสุดแล้ว ไม่มีขั้นให้ลดต่อ')
+      : 'ลดได้ทีละขั้น ช่วงละ 1 ครั้ง หลังถือมาแล้วอย่างน้อย 5 ปี เด็กที่ทำก่อนอายุ 11 ปีใช้สิทธิได้ 2 ครั้ง (11–15 และ 55–65) ตารางเบี้ยด้านล่างเปลี่ยนเป็นเบี้ยของ Deductible ใหม่ตั้งแต่อายุที่ปรับ';
   }
 }
-const DHL_DEDUCT_TXT_CONV = {d20k:'20,000', d30k:'30,000', d50k:'50,000', d100k:'100,000'};
-['dhl_sum','dhl_option','birthYear','use_dhl'].forEach(id => { const el = document.getElementById(id); if(el){ el.addEventListener('change', refreshDhlConv); el.addEventListener('input', refreshDhlConv); } });
-document.getElementById('dhl_conv_use').addEventListener('change', refreshDhlConv);
-document.getElementById('dhl_conv_age').addEventListener('change', e => { e.target.dataset.touched = '1'; });
+['dhl_sum','dhl_option','birthYear','use_dhl','dhl_conv1_use','dhl_conv2_use','dhl_conv1_to','dhl_conv2_to','dhl_conv1_age','dhl_conv2_age'].forEach(id => {
+  const el = document.getElementById(id);
+  if(el){ el.addEventListener('change', refreshDhlConv); el.addEventListener('input', refreshDhlConv); }
+});
+['dhl_conv1_age','dhl_conv2_age'].forEach(id => document.getElementById(id).addEventListener('change', e => { e.target.dataset.touched = '1'; }));
 refreshDhlConv();
 
-/* เบี้ย D Health Lite ณ อายุนั้น หลังคิดการใช้ Convertible Option แล้ว */
+/* ข้อความสรุปการใช้สิทธิ สำหรับหัวตาราง ไฟล์ส่งออก และคำอธิบายความคุ้มครอง */
 function dhlConvText(cfg){
-  if(!cfg || cfg.type !== 'dhl' || !cfg.convertAge || !cfg.convertTo) return '';
-  return `ใช้สิทธิ Convertible ที่อายุ ${cfg.convertAge} ปี → ${cfg.convertTo === 'd0' ? 'ไม่มี Deductible' : 'Deductible ' + (DHL_DEDUCT_TXT_CONV[cfg.convertTo] || cfg.convertTo)}`;
+  if(!cfg || cfg.type !== 'dhl' || !cfg.conversions || !cfg.conversions.length) return '';
+  return 'ใช้สิทธิ Convertible ' + cfg.conversions.map(c => `ที่อายุ ${c.age} ปี → ${dhlDeductLabel(c.to)}`).join(', ');
 }
+
+/* เบี้ย D Health Lite ณ อายุนั้น หลังคิดการใช้ Convertible Option แล้ว (ใช้ครั้งล่าสุดที่ถึงอายุแล้ว) */
 function healthCfgAtAge(cfg, age){
-  if(cfg && cfg.type === 'dhl' && cfg.mode === 'deduct' && cfg.convertAge && cfg.convertTo && age >= cfg.convertAge){
-    return Object.assign({}, cfg, {deduct: cfg.convertTo});
+  if(cfg && cfg.type === 'dhl' && cfg.mode === 'deduct' && cfg.conversions && cfg.conversions.length){
+    let d = cfg.deduct;
+    cfg.conversions.forEach(c => { if(age >= c.age) d = c.to; });
+    return d === cfg.deduct ? cfg : Object.assign({}, cfg, {deduct: d});
   }
   return cfg;
 }
@@ -6563,11 +6610,16 @@ function readInputs(){
     const cfg = {type:'dhl', sum, mode};
     if(mode === 'deduct') cfg.deduct = rest;
     else cfg.copay = rest;
-    const convUse = document.getElementById('dhl_conv_use');
-    if(mode === 'deduct' && convUse && convUse.checked && !convUse.disabled){
-      const ca = parseInt(document.getElementById('dhl_conv_age').value, 10);
-      const ct = document.getElementById('dhl_conv_to').value;
-      if(Number.isFinite(ca) && ct){ cfg.convertAge = ca; cfg.convertTo = ct; }
+    if(mode === 'deduct'){
+      const conversions = [];
+      [1, 2].forEach(n => {
+        const use = document.getElementById(`dhl_conv${n}_use`);
+        if(!use || !use.checked || use.disabled) return;
+        const age = parseInt(document.getElementById(`dhl_conv${n}_age`).value, 10);
+        const to = document.getElementById(`dhl_conv${n}_to`).value;
+        if(Number.isFinite(age) && to) conversions.push({age, to});
+      });
+      if(conversions.length) cfg.conversions = conversions;
     }
     healthList.push(cfg);
   }
@@ -8120,13 +8172,12 @@ function applyInlineFieldValidation(inp, entryAge, gender, riderTotalYear1){
   const fieldIdByType = {dhl:'dhl_sum', ehp:'ehp_plan', maochai:'maochai_plan', ecp:'ecp_plan', hsn:'hsn_plan', ec:'ec_plan'};
   ['dhl','ehp','maochai','ecp','hsn','ec'].forEach(type => {
     const cfg = inp.healthList.find(h => h.type === type);
-    if(cfg && type === 'dhl' && cfg.convertAge){
-      const okAge = dhlConvAges(entryAge).includes(cfg.convertAge);
-      const okTo = dhlConvTargets(cfg.sum, cfg.deduct).includes(cfg.convertTo);
+    if(cfg && type === 'dhl' && cfg.conversions){
+      const ok = dhlConversionsValid(cfg, entryAge);
       const base = healthRiderPremium(cfg, gender, entryAge, inp.occupationClass);
-      setErr('dhl_conv_age', 'dhlErr', !okAge || !okTo || base.premium === null,
+      setErr('dhl_sum', 'dhlErr', !ok || base.premium === null,
         base.premium === null ? 'ไม่สามารถแนบแผนนี้ได้ที่อายุปัจจุบัน (เกินช่วงอายุที่ทำได้)'
-        : 'อายุที่ใช้สิทธิ Convertible ต้องอยู่ในช่วง 11–15 หรือ 55–65 ปี และถือครบ 5 ปีก่อน และต้องลด Deductible ลงเท่านั้น');
+        : 'การใช้สิทธิ Convertible ต้องอยู่ในช่วงอายุ 11–15 หรือ 55–65 ปี (ช่วงละ 1 ครั้ง) ถือครบ 5 ปีก่อน และลดได้ทีละขั้นตามตาราง');
     } else if(cfg && type === 'ec'){
       // ข้อมูลที่มีตอนนี้: เบี้ยรายปี กลุ่มอาชีพ 1-2 อายุ 11-90 เท่านั้น
       const occOk = occKeyFor(inp.occupationClass) === '1_2';
@@ -11005,7 +11056,8 @@ const PLAN_DETAILS = {
       'ทุนแบบ 1 ล้าน: เลือก Deductible 0 / 20,000 / 50,000 (D0 ไม่รับสำหรับอายุ 0-10 ปี)',
       'ทุนแบบ 5 ล้าน: เลือก Deductible 0 / 30,000 / 50,000 / 100,000 (D0 ไม่รับสำหรับอายุ 0-10 ปี)',
       'Copayment 10% หรือ 20% คือร่วมจ่ายตามสัดส่วนของค่ารักษาทุกครั้ง ไม่ใช่จ่ายเฉพาะส่วนแรกแบบ Deductible',
-      'Convertible Option: สิทธิปรับลด Deductible โดยไม่ต้องแถลงสุขภาพใหม่ ใช้สิทธิได้ช่วงอายุละ 1 ครั้ง คือช่วงอายุ 11–15 ปี และช่วงอายุ 55–65 ปี โดยต้องถือความคุ้มครองสุขภาพ D Health Lite ต่อเนื่องมาอย่างน้อย 5 ปี',
+      'Convertible Option: สิทธิปรับลด Deductible โดยไม่ต้องแถลงสุขภาพใหม่ ใช้สิทธิได้ช่วงอายุละ 1 ครั้ง คือช่วงอายุ 11–15 ปี และช่วงอายุ 55–65 ปี โดยต้องถือความคุ้มครองสุขภาพ D Health Lite ต่อเนื่องมาอย่างน้อย 5 ปี เด็กที่ทำก่อนอายุ 11 ปีจึงใช้สิทธิได้ 2 ครั้ง',
+      'ลด Deductible ได้ทีละขั้น: 20,000 หรือ 30,000 → ไม่มี Deductible · 50,000 → 30,000 (แผน 5 ล้าน) หรือ 20,000 (แผน 1 ล้าน) · 100,000 → 50,000 หรือ 30,000 ในหน้าคำนวณเบี้ยเลือกจำลองการใช้สิทธิได้ แล้วตารางเบี้ยจะเปลี่ยนตาม',
       'ตัวอย่างการใช้ Convertible Option: ช่วงวัยทำงานที่มีสวัสดิการอยู่แล้ว อาจเลือกแผนแบบมี Deductible เพื่อให้เบี้ยถูกลง ไม่จ่ายซ้ำซ้อนกับสวัสดิการเดิม และเมื่อเข้าสู่ช่วงเกษียณหรือสวัสดิการลดลง สามารถใช้สิทธิเพื่อปรับเป็นแผนที่ Deductible น้อยลงหรือไม่มี Deductible ตามหลักเกณฑ์บริษัท',
       'หมายเหตุสำคัญ: การลด Deductible นอกช่วงอายุที่กำหนด หรือกรณีที่ไม่เข้าเงื่อนไข Convertible Option จะถือเสมือนทำความคุ้มครองใหม่ บริษัทมีสิทธิพิจารณาสุขภาพใหม่ และเริ่มนับระยะรอคอยใหม่',
       'ระยะเวลารอคอย 30 วันทั่วไป, 120 วันสำหรับเนื้องอก/นิ่ว/ริดสีดวงและกลุ่มโรคที่สะสมอาการมานาน',
