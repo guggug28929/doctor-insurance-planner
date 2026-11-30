@@ -12,12 +12,23 @@ const FALLBACK_BROCHURE_URLS = Object.freeze({
     "https://raw.githubusercontent.com/guggug28929/doctor-insurance-planner/main/public/brochures/smart-index-15-6.pdf",
 });
 
+import { renderOgHtml } from "../lib/og-page.js";
+
 export function fallbackBrochureUrl(file) {
   return FALLBACK_BROCHURE_URLS[String(file || "")] || null;
 }
 
 export default function handler(req, res) {
   const requestUrl = new URL(req.url || "/api/brochure", "https://doctor-insurance.com");
+
+  /* พรีวิวลิงก์: vercel.json ส่งเฉพาะ User-Agent ของตัวดึงพรีวิว (LINE / Facebook / X ฯลฯ) มาที่ ?og=<path>
+     รวมไว้ในไฟล์นี้เพราะแพ็กเกจ Vercel Hobby จำกัด 12 functions และตอนนี้ใช้ครบแล้ว */
+  if (requestUrl.searchParams.has("og")) {
+    res.setHeader("Content-Type", "text/html; charset=utf-8");
+    res.setHeader("Cache-Control", "public, max-age=600, s-maxage=3600");
+    res.status(200).send(renderOgHtml(requestUrl.searchParams.get("og")));
+    return;
+  }
   const target = fallbackBrochureUrl(requestUrl.searchParams.get("file"));
   if (!target) {
     res.status(404).json({ error: "Brochure not found" });
