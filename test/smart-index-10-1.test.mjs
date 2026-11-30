@@ -125,7 +125,7 @@ test("หน้าแผนทั้งหมด: เรียงกลุ่ม
 });
 
 test("เปรียบเทียบประกันสุขภาพมี H&S (N) อ่านวงเงินจากข้อมูลชุดเดียวกับหน้าแผน", () => {
-  assert.match(html, /health: \{label:'สัญญาเพิ่มเติมสุขภาพและค่ารักษา', ids:\['dhl','ehp','maochai','ecp','hsn','careplus','opd'\]\}/);
+  assert.match(html, /health: \{label:'สัญญาเพิ่มเติมสุขภาพและค่ารักษา', ids:\['dhl','ehp','maochai','ecp','ec','hsn','careplus','opd'\]\}/);
   const i = html.indexOf("  hsn: {\n    title:'แยกค่าใช้จ่าย H&S (N)'");
   assert.ok(i > html.indexOf("const COMPARE_PRODUCTS = {"), "ต้องอยู่ใน COMPARE_PRODUCTS");
   const blk = html.slice(i, html.indexOf("  careplus: {", i));
