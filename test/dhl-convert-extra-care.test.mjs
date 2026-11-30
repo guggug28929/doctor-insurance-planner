@@ -21,16 +21,17 @@ function grab(marker){
 }
 const line = re => { const m = html.match(re); assert.ok(m, String(re)); return m[0]; };
 const src = [
-  line(/const DHL_CONV_WINDOWS = .*;/), line(/const DHL_CONV_MIN_YEARS = .*;/), line(/const DHL_DEDUCT_ORDER = .*;/),
+  line(/const DHL_CONV_WINDOWS = .*;/), line(/const DHL_CONV_MIN_YEARS = .*;/),
+  grab('const DHL_CONV_STEPS = {') + ';',
   line(/const DHL_DEDUCT_TXT_CONV = .*;/), line(/const EHP_REGION_DEFAULT = .*;/),
   grab('const EHP_REGIONS = {') + ';',
   grab('function occKeyFor('), grab('function rateAtStart('), grab('function bandRateAt('), grab('function ehpRegionKey('),
-  grab('function healthRiderPremium('), grab('function dhlConvAges('), grab('function dhlConvTargets('),
-  grab('function dhlConvText('), grab('function healthCfgAtAge('),
+  grab('function healthRiderPremium('), grab('function dhlDeductLabel('), grab('function dhlConvAgesInWindow('), grab('function dhlConvAges('),
+  grab('function dhlConvTargets('), grab('function dhlConversionsValid('), grab('function dhlConvText('), grab('function healthCfgAtAge('),
 ].join('\n');
 const ctx = { RATES, console };
 vm.createContext(ctx);
-vm.runInContext(src + '\nthis.api={healthRiderPremium,dhlConvAges,dhlConvTargets,healthCfgAtAge,dhlConvText};', ctx);
+vm.runInContext(src + '\nthis.api={healthRiderPremium,dhlConvAges,dhlConvAgesInWindow,dhlConvTargets,dhlConversionsValid,healthCfgAtAge,dhlConvText};', ctx);
 const A = ctx.api;
 const prem = (cfg, g, age, occ = '1', freq = 'annual') => A.healthRiderPremium(cfg, g, age, occ, freq).premium;
 
@@ -42,30 +43,53 @@ test('Convertible: ช่วงอายุ 11–15 และ 55–65 ต้อ�
   assert.deepEqual([...A.dhlConvAges(61)], []);
 });
 
-test('Convertible: ลดได้อย่างเดียว ไม่เพิ่ม Deductible', () => {
-  assert.deepEqual([...A.dhlConvTargets('5m','d100k')], ['d0','d30k','d50k']);
+test('Convertible: ลดทีละขั้นตามตารางบริษัท', () => {
+  assert.deepEqual([...A.dhlConvTargets('1m','d20k')], ['d0']);
   assert.deepEqual([...A.dhlConvTargets('5m','d30k')], ['d0']);
-  assert.deepEqual([...A.dhlConvTargets('1m','d50k')], ['d0','d20k']);
+  assert.deepEqual([...A.dhlConvTargets('5m','d50k')], ['d30k']);
+  assert.deepEqual([...A.dhlConvTargets('1m','d50k')], ['d20k']);
+  assert.deepEqual([...A.dhlConvTargets('5m','d100k')], ['d50k','d30k']);
   assert.deepEqual([...A.dhlConvTargets('5m','d0')], []);
+  assert.deepEqual([...A.dhlConvTargets('1m','d0')], []);
+});
+
+test('Convertible: เด็กก่อน 11 ปีใช้สิทธิได้ 2 ครั้ง ผู้ใหญ่ได้ครั้งเดียว', () => {
+  const kid = {type:'dhl', sum:'5m', mode:'deduct', deduct:'d100k', conversions:[{age:12, to:'d50k'}, {age:60, to:'d30k'}]};
+  assert.equal(A.dhlConversionsValid(kid, 5), true);
+  // ครั้งที่ 2 ต้องลดจาก Deductible หลังครั้งแรก (50,000 → 30,000) ห้ามกระโดดข้ามขั้น
+  assert.equal(A.dhlConversionsValid({...kid, conversions:[{age:12, to:'d50k'}, {age:60, to:'d0'}]}, 5), false);
+  // ช่วงเดียวกันใช้ 2 ครั้งไม่ได้
+  assert.equal(A.dhlConversionsValid({...kid, conversions:[{age:12, to:'d50k'}, {age:14, to:'d30k'}]}, 5), false);
+  // ถือไม่ครบ 5 ปี
+  assert.equal(A.dhlConversionsValid({...kid, conversions:[{age:11, to:'d50k'}]}, 8), false);
+  const adult = {type:'dhl', sum:'5m', mode:'deduct', deduct:'d30k', conversions:[{age:60, to:'d0'}]};
+  assert.equal(A.dhlConversionsValid(adult, 35), true);
+  assert.equal(A.dhlConversionsValid({...adult, conversions:[{age:60, to:'d50k'}]}, 35), false);
+  assert.deepEqual([...A.dhlConvAgesInWindow(35, 0)], []);
+  // เบี้ยตามช่วง: 100k → 50k ตั้งแต่ 12 → 30k ตั้งแต่ 60
+  const d = (ded, age) => prem({type:'dhl', sum:'5m', mode:'deduct', deduct:ded}, 'f', age);
+  assert.equal(prem(A.healthCfgAtAge(kid, 11), 'f', 11), d('d100k', 11));
+  assert.equal(prem(A.healthCfgAtAge(kid, 12), 'f', 12), d('d50k', 12));
+  assert.equal(prem(A.healthCfgAtAge(kid, 59), 'f', 59), d('d50k', 59));
+  assert.equal(prem(A.healthCfgAtAge(kid, 60), 'f', 60), d('d30k', 60));
+  assert.equal(A.dhlConvText(kid), 'ใช้สิทธิ Convertible ที่อายุ 12 ปี → Deductible 50,000, ที่อายุ 60 ปี → Deductible 30,000');
 });
 
 test('Convertible: ก่อนอายุที่ปรับใช้เบี้ยแบบเดิม ตั้งแต่อายุที่ปรับใช้เบี้ยของ Deductible ใหม่ตามอายุจริง', () => {
-  const cfg = {type:'dhl', sum:'5m', mode:'deduct', deduct:'d30k', convertAge:60, convertTo:'d0'};
+  const cfg = {type:'dhl', sum:'5m', mode:'deduct', deduct:'d30k', conversions:[{age:60, to:'d0'}]};
   for(const g of ['m','f']){
     for(const age of [35, 59]) assert.equal(prem(A.healthCfgAtAge(cfg, age), g, age), prem({type:'dhl', sum:'5m', mode:'deduct', deduct:'d30k'}, g, age));
     for(const age of [60, 61, 75]) assert.equal(prem(A.healthCfgAtAge(cfg, age), g, age), prem({type:'dhl', sum:'5m', mode:'deduct', deduct:'d0'}, g, age));
   }
-  assert.ok(prem(A.healthCfgAtAge(cfg, 60), 'm', 60) > prem({type:'dhl', sum:'5m', mode:'deduct', deduct:'d30k'}, 'm', 60));
   assert.equal(A.dhlConvText(cfg), 'ใช้สิทธิ Convertible ที่อายุ 60 ปี → ไม่มี Deductible');
-  // Copayment ไม่มีสิทธิ์ convert
-  const cp = {type:'dhl', sum:'5m', mode:'copay', copay:'8020', convertAge:60, convertTo:'d0'};
+  const cp = {type:'dhl', sum:'5m', mode:'copay', copay:'8020', conversions:[{age:60, to:'d0'}]};
   assert.equal(A.healthCfgAtAge(cp, 70), cp);
 });
 
 test('Convertible: ตารางเบี้ยในเครื่องคำนวณใช้ healthCfgAtAge และ UI มีตัวเลือกครบ', () => {
   assert.match(html, /healthRiderPremium\(healthCfgAtAge\(cfg, age\), gender, age, occupationClass, freq\)\.premium/);
-  for(const id of ['dhl_conv_use','dhl_conv_age','dhl_conv_to']) assert.match(html, new RegExp(`id="${id}"`));
-  assert.match(html, /if\(mode === 'deduct' && convUse && convUse\.checked && !convUse\.disabled\)/);
+  for(const id of ['dhl_conv1_use','dhl_conv1_age','dhl_conv1_to','dhl_conv2_use','dhl_conv2_age','dhl_conv2_to']) assert.match(html, new RegExp(`id="${id}"`));
+  assert.match(html, /if\(conversions\.length\) cfg\.conversions = conversions;/);
 });
 
 const EC_PAGE = { // ตารางจากหน้าแหล่งข้อมูล ช่วงอายุ: [ชาย p1..p4], [หญิง p1..p4]
