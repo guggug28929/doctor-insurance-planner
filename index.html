@@ -2840,6 +2840,12 @@ html.lang-en .ai-plan-card.recommended::before{content:"Top pick";}
 .st-home-head{display:flex;justify-content:space-between;align-items:center;gap:.5rem;margin-bottom:.3rem}
 .st-link{border:0;background:none;color:var(--pink-deep);cursor:pointer;font:inherit;font-weight:600}
 @media (max-width:640px){.st-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.st-grid{grid-template-columns:1fr}.st-bar-row{grid-template-columns:minmax(0,7rem) 1fr auto}}
+
+/* D Health Lite: Convertible Option */
+.dhl-conv{margin-top:10px;padding:10px 12px;border:1px dashed var(--line);border-radius:10px;background:var(--panel)}
+.dhl-conv-check{display:flex;align-items:flex-start;gap:8px;font-weight:600;margin:0}
+.dhl-conv-check input{margin-top:3px}
+.dhl-conv-note{font-size:var(--fs-xs,.8rem);color:var(--muted);margin-top:6px}
 </style>
 </head>
 <body>
@@ -3074,6 +3080,16 @@ html.lang-en .ai-plan-card.recommended::before{content:"Top pick";}
         </select>
         <label>ส่วนร่วมจ่าย</label>
         <select id="dhl_option"></select>
+        <div id="dhl_conv_box" class="dhl-conv hidden">
+          <label class="dhl-conv-check"><input type="checkbox" id="dhl_conv_use"> ใช้สิทธิ Convertible Option (ลด Deductible โดยไม่ต้องแถลงสุขภาพใหม่)<span class="info-icon">i<span class="tooltip">ใช้สิทธิได้ช่วงอายุละ 1 ครั้ง คือช่วงอายุ 11–15 ปี และ 55–65 ปี ต้องถือ D Health Lite ต่อเนื่องมาแล้วอย่างน้อย 5 ปี ปรับได้เฉพาะลด Deductible ลง (เช่นเป็นไม่มี Deductible) ตั้งแต่อายุที่ปรับ เบี้ยจะคิดตามตารางของ Deductible ใหม่ตามอายุจริงปีนั้น</span></span></label>
+          <div id="dhl_conv_fields" class="hidden">
+            <label>ปรับตอนอายุ</label>
+            <select id="dhl_conv_age"></select>
+            <label>ปรับเป็น</label>
+            <select id="dhl_conv_to"></select>
+          </div>
+          <div class="dhl-conv-note" id="dhl_conv_note"></div>
+        </div>
       </div>
       <div class="field-err" id="dhlErr"></div>
 
@@ -3126,6 +3142,21 @@ html.lang-en .ai-plan-card.recommended::before{content:"Top pick";}
         </select>
       </div>
       <div class="field-err" id="ecpErr"></div>
+
+      <div class="check-row" style="margin-top:12px;">
+        <input type="checkbox" id="use_ec">
+        <label style="margin:0;flex:1;">Extra Care <span style="color:var(--muted);font-weight:400;">(เสริมค่ารักษา เน้นค่าห้อง)</span><span class="info-icon">i<span class="tooltip">ค่าห้องจ่ายตั้งแต่บาทแรก ไม่ติด Deductible ส่วนหมวด 2-5 และ 12 มี Deductible 20,000-40,000 บาท แล้วร่วมจ่าย 80:20 เหมาะกับคนที่มีสวัสดิการหรือประกันกลุ่มอยู่แล้ว ตอนนี้มีเบี้ยเฉพาะรายปี กลุ่มอาชีพ 1-2</span></span></label>
+      </div>
+      <div id="ec_fields" class="sub-fields hidden">
+        <label class="first">แผน</label>
+        <select id="ec_plan">
+          <option value="p1">แผน 1 (ห้อง 1,000 · วงเงิน 2 แสน · D20k)</option>
+          <option value="p2">แผน 2 (ห้อง 1,500 · วงเงิน 3 แสน · D30k)</option>
+          <option value="p3">แผน 3 (ห้อง 2,000 · วงเงิน 4 แสน · D40k)</option>
+          <option value="p4">แผน 4 (ห้อง 4,000 · วงเงิน 4 แสน · D40k)</option>
+        </select>
+      </div>
+      <div class="field-err" id="ecErr"></div>
 
       <div class="check-row" style="margin-top:12px;">
         <input type="checkbox" id="use_hsn">
@@ -4111,8 +4142,21 @@ html.lang-en .ai-plan-card.recommended::before{content:"Top pick";}
       <p class="meta">อายุรับ 11 – 90 ปี • วงเงิน 200,000 – 500,000 บาท/ครั้ง • Deductible 20,000/ครั้ง</p>
       <ul>
         <li>เบี้ยถูกกว่าเพราะมีความรับผิดส่วนแรก เหมาะกับคนมีสวัสดิการ/ประกันกลุ่มอยู่แล้ว</li>
+        <li><b>ค่าห้องจ่ายตั้งแต่บาทแรก</b> Deductible หักเฉพาะหมวด 2–5 และ 12 ไม่หักค่าห้อง</li>
       </ul>
       <button class="btn" style="margin-top:12px;padding:8px;font-size:.82rem;" onclick="showPlanDetail('ecp')">ดูรายละเอียดเต็ม + ตารางเบี้ย &rarr;</button>
+    </div>
+
+    <div class="plan-card">
+      <div class="cat">เสริมค่ารักษา · เน้นค่าห้อง</div>
+      <h3>Extra Care</h3>
+      <p class="meta">อายุรับ 11 – 90 ปี • ค่าห้อง 1,000 – 4,000 บาท/วัน • วงเงิน 200,000 – 400,000 บาท/ครั้ง</p>
+      <ul>
+        <li><b>ค่าห้องจ่ายตั้งแต่บาทแรก</b> ไม่ติด Deductible และไม่ร่วมจ่าย</li>
+        <li>ค่ารักษาหมวด 2–5 และ 12 มี Deductible 20,000–40,000 บาท แล้วร่วมจ่าย 80:20 เบี้ยจึงถูก</li>
+        <li>ใช้เสริมสวัสดิการหรือประกันกลุ่มที่มีอยู่แล้ว ไม่ใช่แผนหลักค่ารักษา</li>
+      </ul>
+      <button class="btn" style="margin-top:12px;padding:8px;font-size:.82rem;" onclick="showPlanDetail('ec')">ดูรายละเอียดเต็ม + ตารางเบี้ย &rarr;</button>
     </div>
 
     <div class="plan-card">
@@ -4877,7 +4921,7 @@ html.lang-en .ai-plan-card.recommended::before{content:"Top pick";}
 
 
 <script>
-const DATA_VERSION = '2026-11-17a';   // bump เมื่อแก้ไฟล์ใน data/ เพื่อบังคับให้โหลดใหม่
+const DATA_VERSION = '2026-11-30a';   // bump เมื่อแก้ไฟล์ใน data/ เพื่อบังคับให้โหลดใหม่
 const ratesRequest = new XMLHttpRequest();
 ratesRequest.open("GET", "/data/premium-rates.json?v=" + DATA_VERSION, false);
 ratesRequest.send(null);
@@ -5047,6 +5091,7 @@ bindCheckboxToggle('use_ehp','ehp_fields');
 bindCheckboxToggle('use_maochai','maochai_fields');
 bindCheckboxToggle('use_ecp','ecp_fields');
 bindCheckboxToggle('use_hsn','hsn_fields');
+bindCheckboxToggle('use_ec','ec_fields');
 bindCheckboxToggle('use_opd_krang','opd_krang_fields');
 bindCheckboxToggle('use_opd_mao','opd_mao_fields');
 
@@ -5068,6 +5113,71 @@ function rebuildDhlOptions(){
 }
 document.getElementById('dhl_sum').addEventListener('change', rebuildDhlOptions);
 rebuildDhlOptions();
+
+/* ---------- D Health Lite: Convertible Option ----------
+   เงื่อนไขจากบริษัท: ปรับลด Deductible ได้ช่วงอายุละ 1 ครั้ง คือ 11–15 ปี และ 55–65 ปี
+   ต้องถือ D Health Lite ต่อเนื่องมาแล้วอย่างน้อย 5 ปี และใช้ได้เฉพาะแบบ Deductible
+   เครื่องคำนวณจำลองการปรับ 1 ครั้ง ตั้งแต่อายุที่ปรับ เบี้ยเปลี่ยนไปใช้ตารางของ Deductible ใหม่ตามอายุจริง */
+const DHL_CONV_WINDOWS = [[11, 15], [55, 65]];
+const DHL_CONV_MIN_YEARS = 5;
+const DHL_DEDUCT_ORDER = {'1m':['d0','d20k','d50k'], '5m':['d0','d30k','d50k','d100k']};
+function dhlConvAges(entryAge){
+  const out = [];
+  DHL_CONV_WINDOWS.forEach(([a, b]) => { for(let x = a; x <= b; x++) if(x >= entryAge + DHL_CONV_MIN_YEARS) out.push(x); });
+  return out;
+}
+function dhlConvTargets(sum, deduct){
+  const order = DHL_DEDUCT_ORDER[sum] || [];
+  const i = order.indexOf(deduct);
+  return i > 0 ? order.slice(0, i) : [];
+}
+function dhlConvEntryAge(){
+  const by = parseInt((document.getElementById('birthYear') || {}).value, 10);
+  return Number.isFinite(by) ? currentBEYear() - by : null;
+}
+function refreshDhlConv(){
+  const box = document.getElementById('dhl_conv_box');
+  if(!box) return;
+  const sum = document.getElementById('dhl_sum').value;
+  const [mode, deduct] = String(document.getElementById('dhl_option').value || '').split('_', 2);
+  const entryAge = dhlConvEntryAge();
+  const targets = mode === 'deduct' ? dhlConvTargets(sum, deduct) : [];
+  box.classList.toggle('hidden', !targets.length);
+  const note = document.getElementById('dhl_conv_note');
+  const use = document.getElementById('dhl_conv_use');
+  const ages = entryAge == null ? [] : dhlConvAges(entryAge);
+  const ageSel = document.getElementById('dhl_conv_age'), toSel = document.getElementById('dhl_conv_to');
+  const keep = (sel, opts) => { const prev = sel.value; sel.innerHTML = opts.map(([v,l]) => `<option value="${v}">${l}</option>`).join(''); if(prev && opts.some(o => o[0] === prev)) sel.value = prev; };
+  keep(ageSel, ages.map(a => [String(a), `อายุ ${a} ปี (ปีกรมธรรม์ที่ ${a - entryAge + 1})`]));
+  // ค่าเริ่มต้น: ใช้ช่วงวัยเกษียณ (อายุ 60) ถ้าเลือกได้ เพราะเป็นกรณีที่ใช้บ่อยที่สุด
+  if(!ageSel.dataset.touched && ages.includes(60) && !use.checked) ageSel.value = '60';
+  keep(toSel, targets.map(d => [d, d === 'd0' ? 'ไม่มี Deductible' : 'Deductible ' + (DHL_DEDUCT_TXT_CONV[d] || d)]));
+  use.disabled = !ages.length;
+  if(!ages.length && use.checked){ use.checked = false; }
+  document.getElementById('dhl_conv_fields').classList.toggle('hidden', !use.checked || !ages.length);
+  if(note){
+    note.textContent = !targets.length ? '' : !ages.length
+      ? 'อายุปัจจุบันเลยช่วงที่จะถือครบ 5 ปีก่อนช่วงใช้สิทธิแล้ว (ช่วงใช้สิทธิ 11–15 ปี และ 55–65 ปี) ถ้าจะลด Deductible ภายหลังต้องแถลงสุขภาพใหม่'
+      : 'ใช้สิทธิได้ช่วงอายุ 11–15 ปี และ 55–65 ปี (ช่วงละ 1 ครั้ง) หลังถือมาแล้วอย่างน้อย 5 ปี ตารางเบี้ยด้านล่างจะเปลี่ยนเป็นเบี้ยของ Deductible ใหม่ตั้งแต่อายุที่ปรับ';
+  }
+}
+const DHL_DEDUCT_TXT_CONV = {d20k:'20,000', d30k:'30,000', d50k:'50,000', d100k:'100,000'};
+['dhl_sum','dhl_option','birthYear','use_dhl'].forEach(id => { const el = document.getElementById(id); if(el){ el.addEventListener('change', refreshDhlConv); el.addEventListener('input', refreshDhlConv); } });
+document.getElementById('dhl_conv_use').addEventListener('change', refreshDhlConv);
+document.getElementById('dhl_conv_age').addEventListener('change', e => { e.target.dataset.touched = '1'; });
+refreshDhlConv();
+
+/* เบี้ย D Health Lite ณ อายุนั้น หลังคิดการใช้ Convertible Option แล้ว */
+function dhlConvText(cfg){
+  if(!cfg || cfg.type !== 'dhl' || !cfg.convertAge || !cfg.convertTo) return '';
+  return `ใช้สิทธิ Convertible ที่อายุ ${cfg.convertAge} ปี → ${cfg.convertTo === 'd0' ? 'ไม่มี Deductible' : 'Deductible ' + (DHL_DEDUCT_TXT_CONV[cfg.convertTo] || cfg.convertTo)}`;
+}
+function healthCfgAtAge(cfg, age){
+  if(cfg && cfg.type === 'dhl' && cfg.mode === 'deduct' && cfg.convertAge && cfg.convertTo && age >= cfg.convertAge){
+    return Object.assign({}, cfg, {deduct: cfg.convertTo});
+  }
+  return cfg;
+}
 
 document.getElementById('use_hb').addEventListener('change', function(){
   document.getElementById('hb_fields').classList.toggle('hidden', !this.checked);
@@ -5925,6 +6035,15 @@ function healthRiderPremium(cfg, gender, age, occupationClass, freq){
     const v = table ? rateAtStart(table[gender+'_'+cfg.plan], age, RATES.ecp.payment_schedules.age_start ?? 11) : null;
     return {label:'Extra Care Plus', premium:v};
   }
+  if(cfg.type === 'ec'){
+    /* Extra Care: แหล่งข้อมูลมีเฉพาะเบี้ยรายปี กลุ่มอาชีพ 1&2 อายุ 11-90
+       งวดอื่นหรืออาชีพ 3 คืนค่าว่าง ห้ามหาร/คูณจากเบี้ยรายปีเอง */
+    const occ = occKeyFor(occupationClass);
+    const g = RATES.extra_care && RATES.extra_care.payment_schedules;
+    const table = occ ? g?.occupations?.[occ]?.[freq] : null;
+    const v = (table && age >= 11 && age <= 90) ? rateAtStart(table[gender+'_'+cfg.plan], age, g.age_start ?? 11) : null;
+    return {label:'Extra Care', premium:v};
+  }
   if(cfg.type === 'hsn'){
     // แยกค่าใช้จ่าย H&S (N): เบี้ยจริงตามช่วงอายุ 11-80 (75-80 เป็นเบี้ยต่ออายุ) แยกกลุ่มอาชีพ 1-2 / 3 ทุกงวด
     const occ = occKeyFor(occupationClass);
@@ -6444,6 +6563,12 @@ function readInputs(){
     const cfg = {type:'dhl', sum, mode};
     if(mode === 'deduct') cfg.deduct = rest;
     else cfg.copay = rest;
+    const convUse = document.getElementById('dhl_conv_use');
+    if(mode === 'deduct' && convUse && convUse.checked && !convUse.disabled){
+      const ca = parseInt(document.getElementById('dhl_conv_age').value, 10);
+      const ct = document.getElementById('dhl_conv_to').value;
+      if(Number.isFinite(ca) && ct){ cfg.convertAge = ca; cfg.convertTo = ct; }
+    }
     healthList.push(cfg);
   }
   if(document.getElementById('use_ehp').checked){
@@ -6455,6 +6580,9 @@ function readInputs(){
   }
   if(document.getElementById('use_ecp').checked){
     healthList.push({type:'ecp', plan: document.getElementById('ecp_plan').value});
+  }
+  if(document.getElementById('use_ec') && document.getElementById('use_ec').checked){
+    healthList.push({type:'ec', plan: document.getElementById('ec_plan').value});
   }
   if(document.getElementById('use_hsn') && document.getElementById('use_hsn').checked){
     healthList.push({type:'hsn', plan: document.getElementById('hsn_plan').value});
@@ -6735,7 +6863,11 @@ function renderAll(){
   // labels are static; premiums for every rider below are recalculated EACH policy year
   // using the insured's attained age that year (rates increase with age).
   // Main whole-life and HB are level premiums fixed at entry age; HB does not step up each year.
-  const healthLabels = inp.healthList.map(cfg => healthRiderPremium(cfg, gender, entryAge, occupationClass, freq).label);
+  const healthLabels = inp.healthList.map(cfg => {
+    const l = healthRiderPremium(cfg, gender, entryAge, occupationClass, freq).label;
+    const c = dhlConvText(cfg);
+    return l && c ? `${l} (${c})` : l;
+  });
   const opdLabels = inp.opdList.map(cfg => opdPremium(cfg, gender, entryAge, freq, occupationClass).label);
   const careplusPlanNames = CAREPLUS_PLAN_NAMES;
 
@@ -6790,7 +6922,7 @@ function renderAll(){
     // Every function below already returns the true published premium for the
     // selected งวดชำระ (freq) directly from that product's own payment_schedules —
     // never a division/multiplication of the annual rate.
-    inp.healthList.forEach((cfg, i) => { if(healthLabels[i]) row.values['health_'+i] = healthRiderPremium(cfg, gender, age, occupationClass, freq).premium; });
+    inp.healthList.forEach((cfg, i) => { if(healthLabels[i]) row.values['health_'+i] = healthRiderPremium(healthCfgAtAge(cfg, age), gender, age, occupationClass, freq).premium; });
     inp.opdList.forEach((cfg, i) => { if(opdLabels[i]) row.values['opd_'+i] = opdPremium(cfg, gender, age, freq, occupationClass).premium; });
     if(inp.useCareplus) inp.careplusPlans.forEach(pl => { row.values['careplus_'+pl] = careplusPremium(inp.careplusSum, pl, gender, age, occupationClass, freq); });
     if(inp.useCipc) row.values.cipc = cipcPremium(inp.cipcCapital, gender, age, freq);
@@ -7007,10 +7139,11 @@ async function exportPremiumTableExcel(){
   const title = i18nEN() ? `Premium table: ${i18nT(mainPlanDisplayName(inp.mainPlan, inp.mainCapital))}` : `ตารางเบี้ยประกัน ${mainPlanDisplayName(inp.mainPlan, inp.mainCapital)}`;
   const mainLabel = mainPlanDisplayName(inp.mainPlan, inp.mainCapital);
   const healthLabels = inp.healthList.map(cfg => {
-    if(cfg.type === 'dhl') return `D Health Lite — ${cfg.sum === '5m' ? 'วงเงิน 5 ล้านบาท/ครั้ง' : 'วงเงิน 1 ล้านบาท/ครั้ง'} (${cfg.mode === 'deduct' ? `Deductible ${cfg.deduct}` : `Copayment ${cfg.copay}`})`;
+    if(cfg.type === 'dhl') return `D Health Lite — ${cfg.sum === '5m' ? 'วงเงิน 5 ล้านบาท/ครั้ง' : 'วงเงิน 1 ล้านบาท/ครั้ง'} (${cfg.mode === 'deduct' ? `Deductible ${cfg.deduct}` : `Copayment ${cfg.copay}`})${dhlConvText(cfg) ? ' · ' + dhlConvText(cfg) : ''}`;
     if(cfg.type === 'ehp') return `Elite Health Plus — แผน ${cfg.plan} (${EHP_REGIONS[ehpRegionKey(cfg.region)].short})`;
     if(cfg.type === 'maochai') return `เหมาจ่าย Extra — แผน ${cfg.plan}`;
     if(cfg.type === 'hsn') return `แยกค่าใช้จ่าย H&S (N) — แผน ${fmt(Number(cfg.plan))}`;
+    if(cfg.type === 'ec') return `Extra Care — แผน ${String(cfg.plan).replace('p','')}`;
     return `Extra Care Plus — แผน ${cfg.plan}`;
   });
   const opdLabels = inp.opdList.map(cfg => cfg.type === 'krang' ? `OPD รายครั้ง — ${fmt(cfg.plan)} บาท/ครั้ง` : `OPD เหมาจ่ายรายปี — ${fmt(cfg.plan)} บาท/ปี`);
@@ -7367,7 +7500,7 @@ function pdfSelectedTier(id, inp){
   const v = {
     dhl: h && pdfTierAmount(h.sum && h.sum.replace('m', 'M')),
     ehp: h && pdfTierAmount(h.plan && h.plan.replace('m', 'M')),
-    maochai: h && pdfTierAmount(h.plan), ecp: h && pdfTierAmount(h.plan), hsn: h && pdfTierAmount(h.plan),
+    maochai: h && pdfTierAmount(h.plan), ecp: h && pdfTierAmount(h.plan), hsn: h && pdfTierAmount(h.plan), ec: h && pdfTierAmount(h.plan),
     opd: (inp.opdList.find(o => o.type === 'krang') || {}).plan,
     cancer: inp.useCancer && pdfTierAmount(String(inp.cancerPlan).replace('m', 'M')),
     purecancer: inp.usePureCancer && pdfTierAmount(String(inp.pureCancerPlan).replace('m', 'M')),
@@ -7620,6 +7753,7 @@ function renderContractSummary(inp, rows, cols, entryAge, gender){
       } else {
         const d = DHL_DEDUCT_TXT[cfg.deduct];
         bits.push(d ? `มีความรับผิดส่วนแรก (Deductible) ${d} บาท/ครั้ง` : 'ไม่มีความรับผิดส่วนแรกและไม่มีส่วนร่วมจ่าย');
+        if(dhlConvText(cfg)) bits.push(dhlConvText(cfg) + ' (เบี้ยหลังปรับคิดตามตารางของ Deductible ใหม่ตามอายุจริง ไม่ต้องแถลงสุขภาพใหม่ ตามเงื่อนไขถือครบ 5 ปี)');
       }
       bits.push('ค่าแพทย์ ค่าผ่าตัด ค่า ICU และค่ายาจ่ายตามจริงภายในวงเงิน');
       bits.push('มีสิทธิ์เข้า MTL Smile Hospital Network เพิ่มผลประโยชน์สูงสุด 1.2 เท่า และขยายวันค่าห้อง/ค่าหมอเป็น 365 วัน/ครั้ง');
@@ -7647,6 +7781,13 @@ function renderContractSummary(inp, rows, cols, entryAge, gender){
               `ค่าห้อง ${p.room} บาท/วัน`,
               'มีความรับผิดส่วนแรก (Deductible) 20,000 บาท/ครั้งการรักษา'].join(' • ');
     }
+    if(cfg.type === 'ec'){
+      const p = (RATES.extra_care && RATES.extra_care.plans || {})[cfg.plan] || {};
+      return [`แผน ${String(cfg.plan).replace('p','')}`,
+              `ค่าห้อง ${fmt(p.room)} บาท/วัน จ่ายตั้งแต่บาทแรก ไม่ติด Deductible`,
+              `ค่ารักษาหมวด 2-5 และ 12 มี Deductible ${fmt(p.deductible)} บาท/ครั้ง แล้วร่วมจ่าย 80:20`,
+              `วงเงินหมวด 2-5 และ 12 สูงสุด ${fmt(p.max_per_admission)} บาท/ครั้ง`].join(' • ');
+    }
     if(cfg.type === 'hsn'){
       const i = ['1000','2000','3000','5000'].indexOf(String(cfg.plan));
       const b = (RATES.hsn && RATES.hsn.benefits) || {};
@@ -7659,7 +7800,7 @@ function renderContractSummary(inp, rows, cols, entryAge, gender){
     }
     return '';
   }
-  const healthName = {dhl:'D Health Lite', ehp:'Elite Health Plus', maochai:'เหมาจ่าย Extra', ecp:'Extra Care Plus', hsn:'แยกค่าใช้จ่าย H&S (N)'};
+  const healthName = {dhl:'D Health Lite', ehp:'Elite Health Plus', maochai:'เหมาจ่าย Extra', ecp:'Extra Care Plus', hsn:'แยกค่าใช้จ่าย H&S (N)', ec:'Extra Care'};
   inp.healthList.forEach((cfg, i) => {
     const key = 'health_'+i;
     if(y1[key] !== undefined){
@@ -7975,11 +8116,28 @@ function applyInlineFieldValidation(inp, entryAge, gender, riderTotalYear1){
   }
 
   // each selected health rider: purchasable at current entry age?
-  const errIdByType = {dhl:'dhlErr', ehp:'ehpErr', maochai:'maochaiErr', ecp:'ecpErr', hsn:'hsnErr'};
-  const fieldIdByType = {dhl:'dhl_sum', ehp:'ehp_plan', maochai:'maochai_plan', ecp:'ecp_plan', hsn:'hsn_plan'};
-  ['dhl','ehp','maochai','ecp','hsn'].forEach(type => {
+  const errIdByType = {dhl:'dhlErr', ehp:'ehpErr', maochai:'maochaiErr', ecp:'ecpErr', hsn:'hsnErr', ec:'ecErr'};
+  const fieldIdByType = {dhl:'dhl_sum', ehp:'ehp_plan', maochai:'maochai_plan', ecp:'ecp_plan', hsn:'hsn_plan', ec:'ec_plan'};
+  ['dhl','ehp','maochai','ecp','hsn','ec'].forEach(type => {
     const cfg = inp.healthList.find(h => h.type === type);
-    if(cfg && type === 'hsn'){
+    if(cfg && type === 'dhl' && cfg.convertAge){
+      const okAge = dhlConvAges(entryAge).includes(cfg.convertAge);
+      const okTo = dhlConvTargets(cfg.sum, cfg.deduct).includes(cfg.convertTo);
+      const base = healthRiderPremium(cfg, gender, entryAge, inp.occupationClass);
+      setErr('dhl_conv_age', 'dhlErr', !okAge || !okTo || base.premium === null,
+        base.premium === null ? 'ไม่สามารถแนบแผนนี้ได้ที่อายุปัจจุบัน (เกินช่วงอายุที่ทำได้)'
+        : 'อายุที่ใช้สิทธิ Convertible ต้องอยู่ในช่วง 11–15 หรือ 55–65 ปี และถือครบ 5 ปีก่อน และต้องลด Deductible ลงเท่านั้น');
+    } else if(cfg && type === 'ec'){
+      // ข้อมูลที่มีตอนนี้: เบี้ยรายปี กลุ่มอาชีพ 1-2 อายุ 11-90 เท่านั้น
+      const occOk = occKeyFor(inp.occupationClass) === '1_2';
+      const freqOk = inp.paymentFrequency === 'annual';
+      const ageOk = entryAge >= 11 && entryAge <= 90;
+      const msg = !ageOk ? 'Extra Care รับทำอายุ 11–90 ปี'
+        : !occOk ? 'Extra Care ตอนนี้มีเบี้ยเฉพาะกลุ่มอาชีพ 1–2 (กลุ่ม 3 ยังไม่มีข้อมูล)'
+        : !freqOk ? 'Extra Care ตอนนี้มีเบี้ยเฉพาะงวดรายปี เปลี่ยนงวดชำระเป็นรายปีก่อน'
+        : '';
+      setErr('ec_plan', 'ecErr', !!msg, msg);
+    } else if(cfg && type === 'hsn'){
       // H&S (N) ตารางมีถึงอายุ 80 แต่ 75-80 เป็นเบี้ยต่ออายุ รับทำใหม่ 11-74 ปี
       const test = healthRiderPremium(cfg, gender, entryAge, inp.occupationClass);
       const badAge = entryAge < 11 || entryAge > 74;
@@ -9561,11 +9719,38 @@ function ecpBenefitRows(){
     ['12. รถพยาบาลฉุกเฉิน', '2,000', '4,000', '4,000'],
     ['13. ผ่าตัดเล็ก', 'ไม่ครอบคลุมในแผนนี้', 'ไม่ครอบคลุมในแผนนี้', 'ไม่ครอบคลุมในแผนนี้'],
     ['ผลประโยชน์สูงสุดต่อครั้ง', '200,000', '200,000', '500,000'],
-    ['Deductible', '20,000/ครั้ง', '20,000/ครั้ง', '20,000/ครั้ง'],
+    ['Deductible (หักเฉพาะหมวด 2–5 และ 12 · ค่าห้องหมวด 1 จ่ายตั้งแต่บาทแรก)', '20,000/ครั้ง', '20,000/ครั้ง', '20,000/ครั้ง'],
   ];
 }
 function ecpBenefitTable(){
   return renderBenefitTable(['แผน 1','แผน 2','แผน 3'], ecpBenefitRows());
+}
+/* Extra Care: ตัวเลขทั้งหมดอ่านจาก RATES.extra_care.plans ไม่พิมพ์ซ้ำ */
+function ecBenefitRows(){
+  const P = (RATES.extra_care && RATES.extra_care.plans) || {};
+  const ids = ['p1','p2','p3','p4'];
+  const col = f => ids.map(id => P[id] ? f(P[id]) : '-');
+  const same = t => ids.map(() => t);
+  return [
+    ['1. ค่าห้อง ค่าอาหาร และค่าบริการโรงพยาบาล (สูงสุด 120 วัน, ICU 2 เท่า สูงสุด 15 วัน) — <b>จ่ายตั้งแต่บาทแรก ไม่หัก Deductible</b>', ...col(p => fmt(p.room) + '/วัน')],
+    ['2. ค่าบริการทางการแพทย์ผู้ป่วยใน (ยากลับบ้าน 1,000 บาท สูงสุด 7 วัน)', ...same('จ่ายตามจริง*')],
+    ['3. ค่าแพทย์ตรวจรักษา', ...same('จ่ายตามจริง*')],
+    ['4. ค่าผ่าตัด/หัตถการ', ...same('จ่ายตามจริง*')],
+    ['5. Day Surgery', ...same('จ่ายตามจริง*')],
+    ['6.1–6.2 ตรวจก่อน-หลังนอนโรงพยาบาล / OPD ต่อเนื่อง', ...same('ไม่คุ้มครอง')],
+    ['7. อุบัติเหตุ OPD ภายใน 24 ชั่วโมง', ...same('ไม่คุ้มครอง')],
+    ['8. เวชศาสตร์ฟื้นฟู', ...same('ไม่คุ้มครอง')],
+    ['9–11. ล้างไต / รังสีรักษา / เคมีบำบัด', ...same('ไม่คุ้มครอง')],
+    ['12. รถพยาบาลฉุกเฉิน', ...col(p => fmt(p.ambulance) + '*')],
+    ['13. ผ่าตัดเล็ก', ...same('ไม่คุ้มครอง')],
+    ['Deductible สำหรับหมวด 2–5 และ 12 (ต่อครั้ง)', ...col(p => fmt(p.deductible))],
+    ['ร่วมจ่ายหลังหัก Deductible (บริษัท : ผู้เอาประกัน)', ...col(p => p.copay)],
+    ['วงเงินหมวด 2–5 และ 12 สูงสุดต่อครั้ง', ...col(p => fmt(p.max_per_admission))],
+  ];
+}
+function ecBenefitTable(){
+  return renderBenefitTable(['แผน 1','แผน 2','แผน 3','แผน 4'], ecBenefitRows())
+    + '<p class="small" style="margin-top:6px;color:var(--muted);">* หักความรับผิดส่วนแรก (Deductible) ก่อน แล้วร่วมจ่าย 80:20 ส่วนค่าห้องหมวด 1 จ่ายตั้งแต่บาทแรก</p>';
 }
 
 const PLAN_COVER_IMAGES = {
@@ -10969,15 +11154,17 @@ const PLAN_DETAILS = {
     title: 'Extra Care Plus', category: 'สุขภาพ วงเงินต่อครั้งการรักษา (มีส่วนร่วมจ่าย)',
     fit: ['อยากได้เบี้ยที่ถูกลงโดยยอมมีส่วนร่วมจ่ายทุกครั้งที่เคลม', 'มั่นใจว่าจะไม่เคลมบ่อย และมีเงินสำรองพร้อมจ่ายส่วนร่วมจ่ายเมื่อเกิดเหตุ'],
     notFit: 'ไม่ชอบความไม่แน่นอนของยอดที่ต้องควักเอง ควรดูแบบที่ไม่มีส่วนร่วมจ่ายแทน',
-    overview: 'ประกันสุขภาพเหมาจ่ายที่มีความรับผิดส่วนแรก (Deductible 20,000 บาท/ครั้ง) ทำให้เบี้ยถูกกว่าเหมาจ่าย Extra มาก เหมาะกับคนที่มีสวัสดิการหรือประกันกลุ่มช่วยรับผิดชอบส่วนแรกอยู่แล้ว',
+    overview: 'ประกันสุขภาพเหมาจ่ายที่มีความรับผิดส่วนแรก (Deductible 20,000 บาท/ครั้ง) ทำให้เบี้ยถูกกว่าเหมาจ่าย Extra มาก เหมาะกับคนที่มีสวัสดิการหรือประกันกลุ่มช่วยรับผิดชอบส่วนแรกอยู่แล้ว จุดที่คนมักเข้าใจผิดคือ <b>ค่าห้องจ่ายตั้งแต่บาทแรก</b> Deductible หักเฉพาะค่ารักษาหมวด 2–5 และ 12 ไม่หักค่าห้อง',
     images: [PLAN_COVER_IMAGES.ecp],
     coverage: [
-      'ค่าห้อง ค่าแพทย์ ค่าผ่าตัด ผู้ป่วยใน ส่วนที่เกินจาก Deductible 20,000 บาท/ครั้ง',
+      '<b>ค่าห้อง ค่าอาหาร ค่าบริการโรงพยาบาล (หมวด 1) จ่ายตั้งแต่บาทแรก ไม่ติด Deductible</b> แผน 1 ห้อง 2,000 บาท/วัน แผน 2–3 ห้อง 4,000 บาท/วัน',
+      'ค่ายา ค่าบริการทางการแพทย์ ค่าแพทย์ ค่าผ่าตัด Day Surgery และรถพยาบาล (หมวด 2–5 และ 12) จ่ายส่วนที่เกิน Deductible 20,000 บาท/ครั้ง ภายในวงเงิน 200,000–500,000 บาท/ครั้ง',
+      'ตัวอย่าง: นอน 3 คืน ค่าห้อง 4,000 บาท/คืน และค่ารักษาอื่น 50,000 บาท แผน 2 จ่ายค่าห้อง 12,000 บาทเต็ม และจ่ายค่ารักษา 30,000 บาท (50,000 − 20,000) สวัสดิการเดิมใช้จ่าย 20,000 บาทส่วนแรกได้',
     ],
     benefitTable: () => ecpBenefitTable(),
     conditions: [
       'อายุรับประกัน 11 – 90 ปี',
-      'มี Deductible 20,000 บาท ทุกแผน (ไม่มีตัวเลือก D0)',
+      'มี Deductible 20,000 บาท ทุกแผน (ไม่มีตัวเลือก D0) หักเฉพาะหมวด 2–5 และ 12 ส่วนค่าห้องหมวด 1 จ่ายตั้งแต่บาทแรก',
       'ระยะเวลารอคอย 30/120 วัน',
       'อาณาเขตความคุ้มครอง: เอกสารที่มีอยู่ระบุแค่คำว่า "ทั่วโลก" ไม่มีท้ายกรมธรรม์แนบมาให้ดูเงื่อนไข ระยะเวลาต่อทริป หรือข้อยกเว้นเพิ่มเติมแบบที่ Elite Health Plus มี ก่อนยืนยันกับลูกค้าให้เช็คกับบริษัทก่อนทุกครั้ง',
       'แผนนี้ไม่คุ้มครองหมวด 6-11 และ 13 อยากรู้รายละเอียดว่าแต่ละหมวดคุ้มครองอะไรบ้าง ดูได้ที่ <span class="mini-link" onclick="openLegacyDest({page:\'faq\',group:\'coverage\',key:\'cov-daysurg-followup\'})">FAQ หมวด 13 หมวดคุ้มครอง</span>',
@@ -10992,6 +11179,42 @@ const PLAN_DETAILS = {
       {label:'หญิง Plan3', arr: ageSeriesFromFn(11,90, age=>healthRiderPremium({type:'ecp',plan:'p3'}, 'f', age, '1', freq).premium)},
     ]),
   },
+
+  ec: {
+    title: 'Extra Care', category: 'สุขภาพเสริม วงเงินต่อครั้งการรักษา (มี Deductible + Co-pay)',
+    fit: ['มีสวัสดิการบริษัท ประกันกลุ่ม หรือประกันสุขภาพเล่มอื่นอยู่แล้ว อยากได้ค่าห้องที่สูงขึ้นและวงเงินเสริมเวลานอนโรงพยาบาล', 'อยากได้เบี้ยต่ำมาก และรับได้กับการร่วมจ่าย 20% ของค่ารักษาส่วนที่เกิน Deductible', 'เน้นช่วยค่าห้องเป็นหลัก เพราะค่าห้องจ่ายตั้งแต่บาทแรก'],
+    notFit: 'ไม่มีสวัสดิการอะไรเลยและอยากได้แผนหลักค่ารักษา เพราะต้องจ่าย Deductible 20,000–40,000 บาทเองทุกครั้ง แล้วยังร่วมจ่ายอีก 20% และไม่คุ้มครอง OPD ล้างไต เคมีบำบัด ฉายแสง ควรดู D Health Lite หรือ Elite Health Plus เป็นแผนหลักแทน',
+    overview: 'ประกันสุขภาพเสริมเบี้ยประหยัด ใช้เติมค่ารักษาส่วนที่สวัสดิการเดิมจ่ายไม่พอ จุดเด่นคือ <b>ค่าห้องจ่ายตั้งแต่บาทแรก ไม่ติด Deductible และไม่ร่วมจ่าย</b> ส่วนค่ารักษาหมวด 2–5 และ 12 มี Deductible 20,000–40,000 บาทต่อครั้ง แล้วบริษัทร่วมจ่าย 80% ผู้เอาประกัน 20% เลือกได้ 4 แผน ค่าห้อง 1,000–4,000 บาท/วัน',
+    coverage: [
+      '<b>ค่าห้อง ค่าอาหาร ค่าบริการโรงพยาบาล (หมวด 1) จ่ายตั้งแต่บาทแรก</b> 1,000 / 1,500 / 2,000 / 4,000 บาท/วัน ตามแผน สูงสุด 120 วัน ห้อง ICU จ่าย 2 เท่า สูงสุด 15 วัน',
+      'ค่ายา ค่าบริการทางการแพทย์ ค่าแพทย์ ค่าผ่าตัด Day Surgery และรถพยาบาล (หมวด 2–5 และ 12) หัก Deductible 20,000 / 30,000 / 40,000 / 40,000 บาทต่อครั้ง แล้วร่วมจ่าย 80:20',
+      'วงเงินหมวด 2–5 และ 12 สูงสุด 200,000 / 300,000 / 400,000 / 400,000 บาทต่อครั้ง ไม่จำกัดวงเงินต่อปี',
+      'ตัวอย่าง (แผน 4): นอน 3 คืน ค่าห้อง 6,000 บาท/คืน ค่ารักษาอื่น 210,000 บาท สวัสดิการเดิมจ่ายค่าห้อง 2,000 บาท/คืน และค่ารักษา 40,000 บาท Extra Care จ่ายค่าห้องอีก 4,000 บาท/คืน (12,000 บาท) และจ่ายค่ารักษา 80% ของ 170,000 บาท = 136,000 บาท ผู้เอาประกันร่วมจ่าย 34,000 บาท (ตัวอย่างจากโบรชัวร์บริษัท)',
+      'ไม่คุ้มครองหมวด 6–11 และ 13 (OPD ก่อน-หลังนอน รพ. อุบัติเหตุ OPD เวชศาสตร์ฟื้นฟู ล้างไต ฉายแสง เคมีบำบัด ผ่าตัดเล็ก)',
+    ],
+    benefitTable: () => ecBenefitTable(),
+    conditions: [
+      'อายุรับประกัน 11 – 90 ปี ต่ออายุได้ถึง 99 ปี หรือจนกว่าแบบประกันหลักสิ้นผล (ตามหน้าข้อมูลผลิตภัณฑ์) · โบรชัวร์ฉบับปี 2564 ระบุรับอายุ 30 วัน – 75 ปี คุ้มครองถึง 81 ปี ก่อนเสนอลูกค้าอายุเกิน 75 ปี ให้ยืนยันกับบริษัทก่อน',
+      'ต้องซื้อแนบกับแบบประกันชีวิตหลัก',
+      'ตารางเบี้ยที่มีตอนนี้เป็นเบี้ยรายปี กลุ่มอาชีพ 1–2 เท่านั้น งวดอื่นและกลุ่มอาชีพ 3 ยังไม่มีข้อมูล',
+      'ระยะเวลารอคอย: อุบัติเหตุคุ้มครองทันที โรคทั่วไป 30 วัน เนื้องอก ถุงน้ำ มะเร็ง ริดสีดวง ไส้เลื่อน ต้อ ทอนซิล นิ่ว เส้นเลือดขอด เยื่อบุโพรงมดลูกเจริญผิดที่ 120 วัน',
+      'ข้อยกเว้นแบบมาตรฐานใหม่ 21 ข้อ',
+      'ค่าห้อง (หมวด 1) จ่ายตั้งแต่บาทแรก แต่ Deductible และร่วมจ่ายคิดเฉพาะหมวด 2–5 และ 12 ส่วน Deductible ใช้สวัสดิการบริษัท ประกันกลุ่ม หรือประกันเล่มอื่นเบิกแทนได้',
+    ],
+    freqSupported: false,
+    rateTable: () => renderAgeTable(11, 90, [
+      {label:'ชาย แผน1', arr: ageSeriesFromFn(11,90, age=>healthRiderPremium({type:'ec',plan:'p1'}, 'm', age, '1', 'annual').premium)},
+      {label:'หญิง แผน1', arr: ageSeriesFromFn(11,90, age=>healthRiderPremium({type:'ec',plan:'p1'}, 'f', age, '1', 'annual').premium)},
+      {label:'ชาย แผน2', arr: ageSeriesFromFn(11,90, age=>healthRiderPremium({type:'ec',plan:'p2'}, 'm', age, '1', 'annual').premium)},
+      {label:'หญิง แผน2', arr: ageSeriesFromFn(11,90, age=>healthRiderPremium({type:'ec',plan:'p2'}, 'f', age, '1', 'annual').premium)},
+      {label:'ชาย แผน3', arr: ageSeriesFromFn(11,90, age=>healthRiderPremium({type:'ec',plan:'p3'}, 'm', age, '1', 'annual').premium)},
+      {label:'หญิง แผน3', arr: ageSeriesFromFn(11,90, age=>healthRiderPremium({type:'ec',plan:'p3'}, 'f', age, '1', 'annual').premium)},
+      {label:'ชาย แผน4', arr: ageSeriesFromFn(11,90, age=>healthRiderPremium({type:'ec',plan:'p4'}, 'm', age, '1', 'annual').premium)},
+      {label:'หญิง แผน4', arr: ageSeriesFromFn(11,90, age=>healthRiderPremium({type:'ec',plan:'p4'}, 'f', age, '1', 'annual').premium)},
+    ]),
+    rateNote: 'เบี้ยรายปี กลุ่มอาชีพ 1–2 จากหน้าข้อมูลผลิตภัณฑ์ (ดึง 30 พ.ย. 2569) เบี้ยปรับขึ้นทุกช่วงอายุ',
+  },
+
 
   hsn: {
     title: 'แยกค่าใช้จ่าย H&S (N)', category: 'สุขภาพ แยกวงเงินรายหมวด (ไม่มีส่วนแรก)',
@@ -11661,6 +11884,7 @@ const PLAN_ROUTES = {
   maochai: '/plans/maochai-extra',
   ecp: '/plans/extra-care-plus',
   hsn: '/plans/hs-n',
+  ec: '/plans/extra-care',
   opd: '/plans/opd',
   opdmaochai: '/plans/opd-maochai',
   careplus: '/plans/care-plus',
@@ -11792,6 +12016,7 @@ const PLAN_CARD_EXTRA = {
   // ถ้าปล่อยให้ไปหยิบจาก COMPARE_PRODUCTS ใบเหมาจ่ายจะได้เบี้ยของแบบรายครั้งมาแทน
   opdmaochai: {note:'วงเงินรวม 15,000 บาทต่อปี', calc:(g,a)=>opdMaoPremium(15000, g, a, PLAN_CARD_CASE.occClass, 'annual')},
   hsn:        {note:'แผน 1,000 (ค่าห้อง 1,000 บาท/วัน)', calc:(g,a)=>healthRiderPremium({type:'hsn', plan:'1000'}, g, a, PLAN_CARD_CASE.occClass, 'annual').premium},
+  ec:         {note:'แผน 1 (ค่าห้อง 1,000 บาท/วัน)', calc:(g,a)=>healthRiderPremium({type:'ec', plan:'p1'}, g, a, PLAN_CARD_CASE.occClass, 'annual').premium},
 };
 
 function planCardAge(id){
@@ -14457,7 +14682,7 @@ function setValue(id, val){
   el.dispatchEvent(new Event('change', {bubbles:true}));
 }
 function resetCalculatorSelections(){
-  ['use_dhl','use_ehp','use_maochai','use_ecp','use_hsn','use_opd_krang','use_opd_mao','use_careplus','use_cipc','use_mci','use_cancer','use_pure_cancer','use_smart_silver','use_hb'].forEach(id=>setChecked(id,false));
+  ['use_dhl','use_ehp','use_maochai','use_ecp','use_ec','use_hsn','use_opd_krang','use_opd_mao','use_careplus','use_cipc','use_mci','use_cancer','use_pure_cancer','use_smart_silver','use_hb'].forEach(id=>setChecked(id,false));
   dcareClearRows();
   setValue('pa_plan','none');
 }
@@ -14759,6 +14984,7 @@ function applyAiPackage(idx){
     if(it.kind==='maochai'){ setChecked('use_maochai', true); setValue('maochai_plan', it.plan); }
     if(it.kind==='ecp'){ setChecked('use_ecp', true); setValue('ecp_plan', it.plan); }
     if(it.kind==='hsn'){ setChecked('use_hsn', true); setValue('hsn_plan', String(it.plan)); }
+    if(it.kind==='ec'){ setChecked('use_ec', true); setValue('ec_plan', it.plan); }
     if(it.kind==='opd_mao'){ setChecked('use_opd_mao', true); setValue('opd_mao_plan', it.plan); }
     if(it.kind==='opd_krang'){ setChecked('use_opd_krang', true); setValue('opd_krang_plan', it.plan); }
     if(it.kind==='careplus'){ setChecked('use_careplus', true); ['ca','ckd','cackd'].forEach(pl => { const el = document.getElementById('cp_'+pl); if(el){ el.disabled = false; el.checked = (it.plan === pl) || (pl === 'cackd' && !['ca','ckd'].includes(it.plan)); } }); syncCareplusPlanChecks(); setValue('careplus_sum', it.sum === '1m' ? '1m' : '5m'); }
@@ -19268,7 +19494,35 @@ const COMPARE_PRODUCTS = {
       rows.sum_insured = `${fmt(sums[cfg.plan])} บาทต่อการเจ็บป่วยครั้งใดครั้งหนึ่ง`;
       rows.deductible = '20,000 บาทต่อการเจ็บป่วยครั้งใดครั้งหนึ่ง';
       rows.copay_pct = 'ไม่มี';
+      rows.n1 = rows.n1 + '<span class="benefit-subnote">จ่ายตั้งแต่บาทแรก ไม่หัก Deductible</span>';
       return rows;
+    },
+  },
+  ec: {
+    title:'Extra Care',
+    tiers:[
+      {value:'p1', label:'แผน 1 (ห้อง 1,000 · 2 แสน/ครั้ง · D20k)', cfg:{plan:'p1'}},
+      {value:'p2', label:'แผน 2 (ห้อง 1,500 · 3 แสน/ครั้ง · D30k)', cfg:{plan:'p2'}},
+      {value:'p3', label:'แผน 3 (ห้อง 2,000 · 4 แสน/ครั้ง · D40k)', cfg:{plan:'p3'}},
+      {value:'p4', label:'แผน 4 (ห้อง 4,000 · 4 แสน/ครั้ง · D40k)', cfg:{plan:'p4'}},
+    ],
+    defaultValue:'p4',
+    getPremium(cfg, gender, age, occ, freq){ return healthRiderPremium(Object.assign({type:'ec'}, cfg), gender, age, occ, freq).premium; },
+    // อ่านจาก RATES.extra_care.plans ชุดเดียวกับหน้ารายละเอียด
+    getRows(cfg){
+      const p = (RATES.extra_care.plans || {})[cfg.plan] || {};
+      const f = v => fmt(v);
+      const after = 'จ่ายตามจริง<span class="benefit-subnote">หลังหัก Deductible แล้วร่วมจ่าย 80:20</span>';
+      return {
+        sum_insured:`${f(p.max_per_admission)} บาทต่อครั้ง (หมวด 2–5 และ 12)`,
+        deductible:`${f(p.deductible)} บาทต่อครั้ง เฉพาะหมวด 2–5 และ 12`,
+        copay_pct:'20% ของส่วนที่เกิน Deductible',
+        n1:`${f(p.room)}/วัน (สูงสุด 120 วัน · ICU 2 เท่า ไม่เกิน 15 วัน)<span class="benefit-subnote">จ่ายตั้งแต่บาทแรก ไม่หัก Deductible</span>`,
+        n2:after, n2_4:'1,000 บาท/ครั้ง (สูงสุด 7 วัน)', n3:after, n4:after, n5:after,
+        n6_1:'ไม่คุ้มครอง', n6_2:'ไม่คุ้มครอง', n7:'ไม่คุ้มครอง', n8:'ไม่คุ้มครอง',
+        n9:carePlusLinkText(), n10:carePlusLinkText(), n11:carePlusLinkText(),
+        n12:`${f(p.ambulance)}<span class="benefit-subnote">หลังหัก Deductible แล้วร่วมจ่าย 80:20</span>`, n13:'ไม่คุ้มครอง',
+      };
     },
   },
   hsn: {
@@ -19351,7 +19605,7 @@ const COMPARE_PRODUCTS = {
     },
   },
 };
-const COMPARE_SELECTABLE_IDS = ['dhl','ehp','maochai','ecp','hsn','careplus','opd',
+const COMPARE_SELECTABLE_IDS = ['dhl','ehp','maochai','ecp','ec','hsn','careplus','opd',
   'main9920','main9999','main9999smart','main997','main8010','flexi995','lifetimeprotection',
   'waigao9090','waigao9910','easyprotection',
   'happyreturn997','happyreturn999','premierlegacy995','premierlegacy9910','legacywealth995',
@@ -19363,7 +19617,7 @@ const COMPARE_SELECTABLE_IDS = ['dhl','ehp','maochai','ecp','hsn','careplus','op
    หัวข้อที่ต้องเทียบจึงเป็นคนละชุด เอามาวางคอลัมน์เดียวกันจะได้ตารางที่ว่างเกือบหมด
    ระบบจึงแยกเป็นกลุ่ม และห้ามเลือกข้ามกลุ่ม พร้อมบอกเหตุผลให้ผู้ใช้เข้าใจ */
 const COMPARE_GROUPS = {
-  health: {label:'สัญญาเพิ่มเติมสุขภาพและค่ารักษา', ids:['dhl','ehp','maochai','ecp','hsn','careplus','opd']},
+  health: {label:'สัญญาเพิ่มเติมสุขภาพและค่ารักษา', ids:['dhl','ehp','maochai','ecp','ec','hsn','careplus','opd']},
   life:   {label:'สัญญาหลักประกันชีวิต', ids:['main9920','main9999','main9999smart','main997','main8010','flexi995',
              'lifetimeprotection','waigao9090','waigao9910','easyprotection',
              'happyreturn997','happyreturn999','premierlegacy995','premierlegacy9910','legacywealth995',
