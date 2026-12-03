@@ -1699,6 +1699,32 @@
     background:var(--bar-bg,#f7f2f4);border-left:5px solid var(--bar,#8f0d40);border-radius:9px;
     padding:8px 13px;margin:18px 0 10px;}
   .faq-a .faq-lead + .faq-sub{margin-top:12px;}
+  /* ---------- กล่องบทความแนะนำ เลื่อนซ้ายขวา ---------- */
+  .art-strip{padding-bottom:14px;}
+  .art-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:10px;}
+  .art-head h2{margin:0;}
+  .art-sub{margin:4px 0 0;font-size:.84rem;color:var(--muted);line-height:1.6;}
+  .art-nav{display:flex;gap:6px;flex:none;}
+  .art-btn{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:#fff;color:var(--pink-deep);
+    font-size:1.3rem;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;}
+  .art-btn:hover{background:#fbeef4;}
+  .art-track{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 10px;
+    scrollbar-width:thin;-webkit-overflow-scrolling:touch;}
+  .art-card{flex:0 0 236px;scroll-snap-align:start;display:flex;flex-direction:column;gap:7px;
+    border:1px solid var(--line);border-top:4px solid var(--art,#8f0d40);border-radius:14px;padding:13px 14px;
+    background:#fff;text-decoration:none;color:inherit;box-shadow:0 2px 8px rgba(80,20,45,.06);
+    transition:transform .18s ease, box-shadow .18s ease;}
+  .art-card:hover{transform:translateY(-3px);box-shadow:0 8px 18px rgba(80,20,45,.12);}
+  .art-card:focus-visible{outline:2px solid var(--pink-deep);outline-offset:2px;}
+  .art-health{--art:#8f0d40;--art-bg:#fbeef4;}
+  .art-life{--art:#2f6fae;--art-bg:#ecf4fc;}
+  .art-all{--art:#6f5f68;--art-bg:#f6f3f5;background:#fdfafb;justify-content:center;}
+  .art-tag{align-self:flex-start;font-size:.7rem;font-weight:800;color:var(--art);background:var(--art-bg);
+    padding:2px 9px;border-radius:999px;}
+  .art-t{font-weight:800;font-size:.93rem;line-height:1.5;color:#3d2b33;}
+  .art-d{font-size:.8rem;line-height:1.65;color:#6b5a63;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;}
+  .art-more{margin-top:auto;font-size:.8rem;font-weight:800;color:var(--art);}
+  @media (max-width:560px){ .art-card{flex-basis:78%;} .art-nav{display:none;} }
   .hg-block p{font-size:.9rem;line-height:1.95;margin:0 0 12px;color:#3f4756;}
   .hg-block .hg-ol{font-size:.9rem;line-height:1.95;color:#3f4756;margin:0 0 12px;padding-left:22px;}
   .hg-block .hg-ol li{margin-bottom:8px;}
@@ -3746,6 +3772,9 @@ html.lang-en .ai-plan-card.recommended::before{content:"Top pick";}
     <h2>เทียบแบบเร็ว ๆ ว่าแต่ละงบได้อะไร</h2>
     <div id="homeSizeBody"></div>
   </div>
+
+  <!-- บทความแนะนำ สุ่มลำดับทุกครั้งที่เปิด ดู articleStripHtml() -->
+  <div id="homeArticles"></div>
 
   <div class="content-card">
     <div class="home-hero">
@@ -12267,6 +12296,96 @@ function renderPlanCardPremiums(){
   });
 }
 
+/* =========================================================================
+   กล่องบทความแนะนำ (เลื่อนซ้ายขวาได้)
+   โชว์ที่หน้าแรกและท้ายหน้าแบบประกันทุกหน้า ให้คนเห็นว่าเว็บมีบทความอะไรบ้าง
+   สุ่มลำดับทุกครั้งที่เปิด · หน้าแบบประกันสุขภาพเอาบทความสุขภาพขึ้นก่อน
+   หน้าแบบประกันชีวิตเอาบทความประกันชีวิตขึ้นก่อน
+   ทุกการ์ดต้องชี้ไปหัวข้อที่มีอยู่จริง มีเทสต์ตรวจคีย์ไว้
+   ========================================================================= */
+const ARTICLE_SHORTCUTS = [
+  {topic:'health', tag:'ระยะรอคอย', t:'ทำประกันแล้วป่วยเลย เคลมได้ไหม', d:'ระยะรอคอย 30 / 120 / 180 วัน โรคไหนอยู่ชั้นไหน นับวันยังไง ต้องรู้ก่อนเซ็น', dest:{page:'faq', group:'exclude', key:'waiting-period'}},
+  {topic:'health', tag:'ข้อยกเว้น', t:'อะไรบ้างที่ประกันสุขภาพไม่จ่าย', d:'ไล่ข้อยกเว้นของสัญญามาตรฐานทีละข้อ ดีกว่าไปรู้ตอนเคลม', dest:{page:'faq', group:'exclude', key:'health-exclusions'}},
+  {topic:'health', tag:'การเคลม', t:'แฟกซ์เคลมไม่ผ่าน แปลว่าเคลมไม่ได้หรือเปล่า', d:'ทำไมบางครั้งยังต้องสำรองจ่าย บริษัทสืบประวัติได้นานแค่ไหน และควรทำอะไรต่อ', dest:{page:'faq', group:'claim', key:'fax-claim'}},
+  {topic:'health', tag:'การเคลม', t:'เคลมประกันสุขภาพ ตั้งแต่ป่วยจนเงินเข้า', d:'หกด่านที่ฝ่ายสินไหมตรวจ และสิ่งที่ต้องทำในวันที่ต้องนอนโรงพยาบาล', dest:{page:'knowledge', anchor:'g-claim'}},
+  {topic:'health', tag:'การเคลม', t:'นอนโรงพยาบาลนาน ต้องระวังอะไร', d:'วันที่ไม่มีการรักษาชัดเจน อาจถูกมองเป็นการพักฟื้นที่ไม่คุ้มครอง', dest:{page:'faq', group:'claim', key:'claim-long-stay'}},
+  {topic:'health', tag:'สิทธิรัฐ', t:'มีสิทธิข้าราชการหรือประกันสังคมแล้ว ยังต้องมีประกันไหม', d:'สิทธิรัฐจ่ายอะไร ไม่จ่ายอะไร และประกันเข้ามาช่วยตรงไหน พร้อมตัวเลขตัวอย่าง', dest:{page:'faq', group:'welfare', key:'wf-overview'}},
+  {topic:'health', tag:'สิทธิรัฐ', t:'ข้าราชการเบิกคู่กับประกันได้ 4 วิธี', d:'แฟกซ์เคลม เบิกจ่ายตรง หรือสำรองจ่าย วิธีไหนไม่ต้องควักเงิน มีแผนภาพทีละขั้น', dest:{page:'faq', group:'welfare', key:'wf-cs-4ways'}},
+  {topic:'health', tag:'สิทธิรัฐ', t:'ประกันสังคมใช้คู่กับประกันเอกชนยังไง', d:'โรงพยาบาลตามสิทธิ ฉุกเฉินที่อื่นเบิกได้เท่าไร และส่วนต่างห้องพิเศษเบิกที่ไหน', dest:{page:'faq', group:'welfare', key:'wf-sso'}},
+  {topic:'health', tag:'สิทธิรัฐ', t:'ข้าราชการไปโรงพยาบาลเอกชน เบิกได้แค่ไหน', d:'สิทธิราชการคุ้มครองโรงพยาบาลเอกชนแค่ 3 แบบ นอกนั้นต้องจ่ายเองทั้งก้อน', dest:{page:'faq', group:'welfare', key:'wf-cs-private'}},
+  {topic:'health', tag:'Copayment', t:'Copayment คืออะไร ใครโดนบ้าง', d:'เกณฑ์ใหม่ต้องเข้าทั้งสองเงื่อนไขพร้อมกัน ถึงจะต้องร่วมจ่ายตอนต่ออายุ', dest:{page:'faq', group:'copay', key:'copayment'}},
+  {topic:'health', tag:'สลักหลัง', t:'โดนยกเว้นโรคหนึ่ง กระทบโรคอื่นด้วยไหม', d:'สลักหลังยกเว้นครอบคลุมแค่ไหน และอะไรที่ไม่ควรถูกเหมารวมไปด้วย', dest:{page:'faq', group:'exclmean', key:'exclusion-scope'}},
+  {topic:'health', tag:'ก่อนสมัคร', t:'บริษัทสืบประวัติย้อนหลังได้แค่ไหน', d:'ประกันชีวิต สุขภาพ และโรคร้ายแรง ใช้ผลของประวัติต่างกันอย่างไร ปกปิดแล้วเสียอะไร', dest:{page:'faq', group:'prep', key:'history-check'}},
+  {topic:'health', tag:'มีโรคอยู่แล้ว', t:'โรคไหนมักถูกยกเว้น และตัวเลข 5 ปีหมายถึงอะไร', d:'รู้ก่อนสมัครว่าโรคประจำตัวของเราน่าจะได้ผลแบบไหน', dest:{page:'faq', group:'exist', key:'exist-five-year'}},
+  {topic:'health', tag:'มีโรคอยู่แล้ว', t:'ซีสต์ในรังไข่ ทำประกันสุขภาพได้ไหม', d:'ซีสต์แบบไหนยุบเองได้ แบบไหนที่บริษัทมักขอยกเว้น', dest:{page:'faq', group:'exist', key:'gyn-ovarian-cyst'}},
+  {topic:'health', tag:'ความคุ้มครอง', t:'ค่าห้องในกรมธรรม์ ไม่ได้รวมทุกอย่างที่ใบเสร็จเรียกว่าค่าห้อง', d:'หมวด 1 จ่ายอะไรบ้าง พร้อมตัวอย่างค่าห้องจริงของโรงพยาบาลเอกชนในกรุงเทพฯ', dest:{page:'faq', group:'coverage', key:'cov-room'}},
+  {topic:'health', tag:'ความคุ้มครอง', t:'ไม่ซื้อ OPD ได้ไหม', d:'OPD แบบไหนที่ค่าใช้จ่ายสูงจนไม่ควรมองข้าม', dest:{page:'faq', group:'coverage', key:'cov-opd-expensive'}},
+  {topic:'health', tag:'ความคุ้มครอง', t:'อุปกรณ์ที่หมอสั่ง แต่เบิกประกันไม่ได้', d:'รายการที่หลายคนคิดว่าเบิกได้ แต่สัญญาสุขภาพไม่จ่าย', dest:{page:'faq', group:'exclude', key:'medical-supplies'}},
+  {topic:'health', tag:'ความคุ้มครอง', t:'ป่วยที่ต่างประเทศ ประกันสุขภาพจ่ายไหม', d:'อาณาเขตความคุ้มครองของแต่ละแผนต่างกัน และกรณีฉุกเฉินมีเงื่อนไขเรื่องเวลา', dest:{page:'faq', group:'exclude', key:'territory-coverage'}},
+  {topic:'health', tag:'เลือกแบบประกัน', t:'แผนสุขภาพมีกี่แบบ ต่างกันตรงไหน', d:'เหมาจ่าย แยกค่าใช้จ่าย มี Deductible แบบไหนเหมาะกับใคร', dest:{page:'knowledge', anchor:'g-type'}},
+  {topic:'health', tag:'เลือกแบบประกัน', t:'เงินก้อนไหนควรโอนให้ประกัน ก้อนไหนถือเองคุ้มกว่า', d:'ประกันคุ้มที่สุดกับความเสี่ยงก้อนใหญ่ ไม่ใช่ค่าใช้จ่ายเล็ก ๆ ที่เกิดบ่อย', dest:{page:'knowledge', anchor:'g-bucket'}},
+  {topic:'health', tag:'เลือกแบบประกัน', t:'เก้าเรื่องที่ต้องเคลียร์ก่อนเซ็นใบคำขอ', d:'จุดที่ทำให้เคลมสะดุดในอนาคต ส่วนใหญ่ตัดสินกันตั้งแต่วันกรอกใบคำขอ', dest:{page:'knowledge', anchor:'g-trap'}},
+  {topic:'life', tag:'ประกันชีวิต', t:'มีเงินเก็บแล้ว ยังต้องมีประกันชีวิตไหม', d:'ประกันชีวิตแก้ปัญหาอะไรที่เงินเก็บแก้ไม่ได้', dest:{page:'faq', topic:'life', group:'lwhy'}},
+  {topic:'life', tag:'ประกันชีวิต', t:'ทุนประกันชีวิตเท่าไรถึงพอ', d:'คิดจากภาระจริงของครอบครัว ไม่ใช่ตัวเลขที่อยากได้', dest:{page:'faq', topic:'life', group:'lsum'}},
+  {topic:'life', tag:'ประกันชีวิต', t:'ตลอดชีพ ชั่วระยะเวลา หรือควบโรคร้ายแรง เลือกแบบไหน', d:'แต่ละแบบแก้ปัญหาคนละเรื่อง งบจำกัดควรเริ่มที่อะไรก่อน', dest:{page:'faq', topic:'life', group:'lpick'}},
+  {topic:'life', tag:'สิทธิ์ในกรมธรรม์', t:'จ่ายเบี้ยต่อไม่ไหว ไม่จำเป็นต้องยกเลิก', d:'เวนคืน ใช้เงินสำเร็จ ขยายเวลา หรือกู้กรมธรรม์ ต่างกันยังไง', dest:{page:'faq', topic:'life', group:'lright'}},
+  {topic:'life', tag:'ผู้รับประโยชน์', t:'เจ้าหนี้ยึดเงินประกันชีวิตได้ไหม', d:'ระบุใครเป็นผู้รับประโยชน์ได้ และเคลมเสียชีวิตต้องใช้เอกสารอะไร', dest:{page:'faq', topic:'life', group:'lheir'}},
+];
+function artHref(d){ return d.page === 'knowledge' ? '/health-knowledge' : '/faq'; }
+function artOpen(i){
+  const a = ARTICLE_SHORTCUTS[i];
+  if(!a) return;
+  const d = a.dest;
+  if(d.page === 'faq' && d.key){ openLegacyDest({page:'faq', topic:d.topic || 'health', group:d.group, key:d.key}); return; }
+  if(d.page === 'faq'){
+    showPage('faq');
+    if(typeof faqSetTopic === 'function') faqSetTopic(d.topic || 'health');
+    if(d.group && typeof faqSetGroup === 'function') faqSetGroup(d.group);
+    const hero = document.querySelector('#page-faq .faq-hero');
+    if(hero) requestAnimationFrame(() => hero.scrollIntoView({behavior:'smooth', block:'start'}));
+    return;
+  }
+  showPage(d.page);
+  if(d.anchor) setTimeout(() => { const e = document.getElementById(d.anchor); if(e) e.scrollIntoView({behavior:'smooth', block:'start'}); }, 350);
+}
+function artShuffle(list){
+  const a = list.slice();
+  for(let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
+}
+/* topic = 'health' | 'life' | '' (หน้าแรก ผสมทุกเรื่อง) */
+function articleStripHtml(topic, count = 10){
+  const idx = ARTICLE_SHORTCUTS.map((a, i) => i);
+  const first = artShuffle(idx.filter(i => topic && ARTICLE_SHORTCUTS[i].topic === topic));
+  const rest = artShuffle(idx.filter(i => !first.includes(i)));
+  const pick = first.concat(rest).slice(0, count);
+  const cards = pick.map(i => {
+    const a = ARTICLE_SHORTCUTS[i];
+    return `<a class="art-card art-${a.topic}" href="${artHref(a.dest)}" onclick="event.preventDefault();artOpen(${i})">`
+      + `<span class="art-tag">${a.tag}</span><span class="art-t">${a.t}</span><span class="art-d">${a.d}</span>`
+      + `<span class="art-more">อ่านต่อ →</span></a>`;
+  }).join('');
+  return `<section class="content-card art-strip" aria-label="บทความที่น่าอ่าน">
+    <div class="art-head"><div><h2>บทความที่น่าอ่าน</h2><p class="art-sub">เรื่องที่ลูกค้าถามบ่อย เขียนจากเงื่อนไขสัญญาจริงและมุมมองแพทย์ เลื่อนดูได้เลย</p></div>
+      <div class="art-nav"><button type="button" class="art-btn" aria-label="เลื่อนไปทางซ้าย" onclick="artScroll(this,-1)">‹</button><button type="button" class="art-btn" aria-label="เลื่อนไปทางขวา" onclick="artScroll(this,1)">›</button></div></div>
+    <div class="art-track">${cards}<a class="art-card art-all" href="/faq" onclick="event.preventDefault();showPage('faq')"><span class="art-t">ดูคำถามทั้งหมด</span><span class="art-d">รวมทุกหัวข้อทั้งประกันสุขภาพและประกันชีวิต ค้นหาได้</span><span class="art-more">ไปที่ FAQ →</span></a></div>
+  </section>`;
+}
+function artScroll(btn, dir){
+  const track = btn.closest('.art-strip').querySelector('.art-track');
+  track.scrollBy({left: dir * Math.max(240, track.clientWidth * 0.8), behavior:'smooth'});
+}
+/* แบบประกันกลุ่มสุขภาพ โรคร้ายแรง ชดเชย อุบัติเหตุ ทุพพลภาพ = health · ที่เหลือคือประกันชีวิต */
+function planArticleTopic(p){
+  return /สุขภาพ|ผู้ป่วย|โรค|ชดเชย|อุบัติเหตุ|ทุพพลภาพ|มะเร็ง|เบาหวาน/.test((p && p.category) || '') ? 'health' : 'life';
+}
+function renderHomeArticles(){
+  const host = document.getElementById('homeArticles');
+  if(host) host.innerHTML = articleStripHtml('');
+}
+/* หน้าแรกเปิดอยู่แล้วตอนโหลด อาจไม่ผ่าน showPage จึงเรนเดอร์ครั้งแรกไว้ตรงนี้ */
+if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', renderHomeArticles); else renderHomeArticles();
+
 function showPlanDetail(id, options = {}){
   const p = PLAN_DETAILS[id];
   const el = document.getElementById('planDetailContent');
@@ -12315,6 +12434,7 @@ function showPlanDetail(id, options = {}){
       <h2>คำถามที่พบบ่อย</h2>
       ${p.faq.map(f=>`<details class="faq" open><summary>${f.q}</summary><p>${f.a}</p></details>`).join('')}
     </div>` : ''}
+    ${articleStripHtml(planArticleTopic(p))}
   `;
   showPage('plan-detail', {updateUrl:false});
   applyHnwSkin('plan-detail', id);
@@ -18437,6 +18557,7 @@ function showPage(name, options = {}){
   if(name === 'knowledge' && typeof setKnowTab === 'function') setKnowTab(knowTab);
   if(name === 'faq' && typeof renderFaq === 'function') renderFaq();
   if(name === 'home' && typeof setHomeGender === 'function') setHomeGender(homeSampleGender);
+  if(name === 'home' && typeof renderHomeArticles === 'function') renderHomeArticles();
   if(name === 'tax' && typeof renderTaxPage === 'function') renderTaxPage();
   if(name === 'unitlinked' && typeof renderUnitLinkedPage === 'function') renderUnitLinkedPage();
   if(name === 'hospitals' && typeof hnInit === 'function') hnInit();
