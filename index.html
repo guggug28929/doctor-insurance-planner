@@ -1682,8 +1682,25 @@
   .hg-callout th,.hg-callout td{border-bottom:1px solid #f2e6ea;padding:6px 8px;text-align:left;}
   .hg-callout th{background:#fdeef4;color:var(--pink-deep);}
   .hg-block h3{font-size:.95rem;color:var(--ink);margin:0 0 8px;}
-  .hg-block p{font-size:.86rem;line-height:1.85;margin:0 0 10px;color:#4a5568;}
-  .hg-block .hg-ol{font-size:.86rem;line-height:1.85;color:#4a5568;margin:0 0 12px;padding-left:22px;}
+  /* ---------- แถบหัวข้อสี ----------
+     เนื้อหายาวเป็นพืดอ่านแล้วตาลาย จึงให้ทุกหัวข้อย่อยเป็นแถบสีเต็มความกว้าง
+     สลับ 5 สีตามลำดับหัวข้อ ตาจะจับได้ทันทีว่าเรื่องใหม่เริ่มตรงไหน */
+  .hg-c0,.faq-c0{--bar:#8f0d40;--bar-bg:#fbeef4;}
+  .hg-c1,.faq-c1{--bar:#2f6fae;--bar-bg:#ecf4fc;}
+  .hg-c2,.faq-c2{--bar:#1f7a4d;--bar-bg:#eaf6ef;}
+  .hg-c3,.faq-c3{--bar:#9a6d22;--bar-bg:#fbf3e4;}
+  .hg-c4,.faq-c4{--bar:#6b4fa0;--bar-bg:#f2eefa;}
+  .hg-block > h3{display:block;font-size:1rem;font-weight:800;line-height:1.55;color:var(--bar,#3d2b33);
+    background:var(--bar-bg,#f7f2f4);border-left:5px solid var(--bar,#8f0d40);border-radius:10px;
+    padding:10px 14px;margin:0 0 12px;}
+  .hg-block.hg-callout > h3{background:transparent;border-left:none;padding:0;color:var(--pink-deep);}
+  .hg-block{margin-top:26px;}
+  .faq-sub{display:block;font-size:.93rem;font-weight:800;line-height:1.6;color:var(--bar,#3d2b33);
+    background:var(--bar-bg,#f7f2f4);border-left:5px solid var(--bar,#8f0d40);border-radius:9px;
+    padding:8px 13px;margin:18px 0 10px;}
+  .faq-a .faq-lead + .faq-sub{margin-top:12px;}
+  .hg-block p{font-size:.9rem;line-height:1.95;margin:0 0 12px;color:#3f4756;}
+  .hg-block .hg-ol{font-size:.9rem;line-height:1.95;color:#3f4756;margin:0 0 12px;padding-left:22px;}
   .hg-block .hg-ol li{margin-bottom:8px;}
   .hg-block .table-wrap{margin:8px 0 14px;max-height:none;}
   .hg-block .hg-table{width:100%;}
@@ -1997,6 +2014,9 @@
     font-weight:700;font-size:.82rem;vertical-align:top;}
   .faq-table td{padding:9px 12px;border-bottom:1px solid #f2e3e9;color:#4a3841;vertical-align:top;}
   .faq-table tbody tr:last-child td{border-bottom:none;}
+  /* ข้อความหลายบรรทัดในตาราง ถ้าจัดกึ่งกลางตาจะหาต้นบรรทัดไม่เจอ ต้องชิดซ้ายเสมอ */
+  .faq-table th,.faq-table td{text-align:left !important;}
+  .faq-table td:first-child{font-weight:700;color:#3d2b33;}
   .faq-table tbody tr:nth-child(even){background:rgba(143,13,64,.022);}
   .faq-table-wide{table-layout:fixed;}
   .faq-table-wide th,.faq-table-wide td{white-space:normal;overflow-wrap:break-word;}
@@ -17112,6 +17132,7 @@ function faqClearSearch(){
      >  กล่องข้อความให้คัดลอกไปใช้ต่อ */
 function faqBodyHtml(txt){
   const out = [];
+  let sub = 0;
   let rows = null;
   const flush = () => {
     if(!rows) return;
@@ -17134,6 +17155,9 @@ function faqBodyHtml(txt){
       continue;
     }
     flush();
+    /* บรรทัดที่เป็นตัวหนาทั้งบรรทัด คือหัวข้อย่อย แสดงเป็นแถบสีสลับกัน */
+    const hm = t.match(/^<b>([^<]+)<\/b>$/);
+    if(hm){ out.push(`<h4 class="faq-sub faq-c${sub++ % 5}">${hm[1]}</h4>`); continue; }
     /* %flow:คีย์ และ %split:คีย์ คือแผนภาพ ดู FAQ_FLOWS / FAQ_SPLITS */
     const fm = t.match(/^%(flow|split):([\w-]+)$/);
     if(fm){ out.push(fm[1] === 'flow' ? faqFlowHtml(fm[2]) : faqSplitHtml(fm[2])); continue; }
@@ -17602,7 +17626,7 @@ function renderHealthGuide(){
       <p class="hg-lead">${sec.lead}</p>
       ${sec.infographic ? healthGuideBucketsHtml() : ''}
       ${sec.typeTable ? healthGuideTypeTableHtml() : ''}
-      ${(sec.blocks||[]).map(b => `<div class="hg-block${b.box ? ' hg-callout' : ''}"${b.anchor ? ` id="${b.anchor}"` : ''}><h3>${b.h}</h3>${b.html ? b.html : b.p.map(x=>`<p>${x}</p>`).join('')}</div>`).join('')}
+      ${(sec.blocks||[]).map((b, bi) => `<div class="hg-block hg-c${bi % 5}${b.box ? ' hg-callout' : ''}"${b.anchor ? ` id="${b.anchor}"` : ''}><h3>${b.h}</h3>${b.html ? b.html : b.p.map(x=>`<p>${x}</p>`).join('')}</div>`).join('')}
       ${(sec.traps||[]).length ? `<div class="hg-traps">${sec.traps.map((t,i)=>`
         <div class="hg-trap"><div class="hg-trap-n">${i+1}</div><div><div class="hg-trap-t">${t.t}</div><p>${t.d}</p></div></div>`).join('')}</div>` : ''}
       ${(sec.steps||[]).length ? `<div class="hg-steps">${sec.steps.map(st=>`
