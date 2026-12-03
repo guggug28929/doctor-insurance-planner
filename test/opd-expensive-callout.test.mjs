@@ -15,7 +15,8 @@ test('ตัวเลข OPD ของ Elite ในกรอบตรงกั�
 
 test('กรอบอยู่ในหัวข้อ 2 ของคู่มือ และมีลิงก์จากใต้ตารางจุดคุ้มทุน OPD', () => {
   assert.match(html, /box:true, anchor:'hg-opd-expensive'/);
-  assert.match(html, /class="hg-block\$\{b\.box \? ' hg-callout' : ''\}"/);
+  // หัวข้อในคู่มือมีคลาสสีสลับ (hg-cN) นำหน้าคลาสกรอบ
+  assert.match(html, /class="hg-block hg-c\$\{bi % 5\}\$\{b\.box \? ' hg-callout' : ''\}"/);
   assert.match(html, /getElementById\('hg-opd-expensive'\)\.scrollIntoView/);
 });
 

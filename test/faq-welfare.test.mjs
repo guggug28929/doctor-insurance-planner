@@ -74,3 +74,14 @@ test('แผนภาพต้องค้นหาเจอ ไม่ใช่�
   assert.match(html, /function faqExpandForSearch\(body\)/);
   assert.match(html, /faqExpandForSearch\(item\.body\)/);
 });
+
+test('หัวข้อย่อยทุกหัวข้อเป็นแถบสี ทั้งใน FAQ และในคู่มือ', () => {
+  // บรรทัดตัวหนาทั้งบรรทัดในคำตอบ FAQ ต้องกลายเป็นแถบหัวข้อ
+  assert.match(html, /const hm = t\.match\(\/\^<b>\(\[\^<\]\+\)<\\\/b>\$\/\);/);
+  assert.match(html, /<h4 class="faq-sub faq-c\$\{sub\+\+ % 5\}">/);
+  // หัวข้อในคู่มือสลับสีตามลำดับ
+  assert.match(html, /hg-block hg-c\$\{bi % 5\}/);
+  for(let i = 0; i < 5; i++) assert.match(html, new RegExp(`\\.hg-c${i},\\.faq-c${i}\\{--bar:`));
+  // ตารางคำตอบต้องชิดซ้าย อ่านง่ายกว่าจัดกึ่งกลาง
+  assert.match(html, /\.faq-table th,\.faq-table td\{text-align:left !important;\}/);
+});
