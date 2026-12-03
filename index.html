@@ -12375,9 +12375,12 @@ function artScroll(btn, dir){
   const track = btn.closest('.art-strip').querySelector('.art-track');
   track.scrollBy({left: dir * Math.max(240, track.clientWidth * 0.8), behavior:'smooth'});
 }
-/* แบบประกันกลุ่มสุขภาพ โรคร้ายแรง ชดเชย อุบัติเหตุ ทุพพลภาพ = health · ที่เหลือคือประกันชีวิต */
-function planArticleTopic(p){
-  return /สุขภาพ|ผู้ป่วย|โรค|ชดเชย|อุบัติเหตุ|ทุพพลภาพ|มะเร็ง|เบาหวาน/.test((p && p.category) || '') ? 'health' : 'life';
+/* แบบประกันกลุ่มสุขภาพ โรคร้ายแรง ชดเชย อุบัติเหตุ ทุพพลภาพ = health · ที่เหลือคือประกันชีวิต
+   ใช้รายชื่อชัด ๆ แทนการเดาจากชื่อหมวด เพราะแบบประกันชีวิตบางแบบมีคำว่า "โรค" ในคำอธิบาย */
+const ART_HEALTH_PLAN_IDS = ['dhl','ehp','maternity','wellbeing','maochai','ecp','ec','hsn','opd','opdmaochai',
+  'careplus','cipc','multipleci','cancer','purecancer','happylady','happyladyplus','diabetes','dcare','hb','tpd','pa'];
+function planArticleTopic(id){
+  return ART_HEALTH_PLAN_IDS.includes(id) ? 'health' : 'life';
 }
 function renderHomeArticles(){
   const host = document.getElementById('homeArticles');
@@ -12434,7 +12437,7 @@ function showPlanDetail(id, options = {}){
       <h2>คำถามที่พบบ่อย</h2>
       ${p.faq.map(f=>`<details class="faq" open><summary>${f.q}</summary><p>${f.a}</p></details>`).join('')}
     </div>` : ''}
-    ${articleStripHtml(planArticleTopic(p))}
+    ${articleStripHtml(planArticleTopic(id))}
   `;
   showPage('plan-detail', {updateUrl:false});
   applyHnwSkin('plan-detail', id);
