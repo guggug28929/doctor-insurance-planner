@@ -37,9 +37,16 @@ test('ทุกการ์ดชี้ไปหัวข้อหรือห�
   assert.ok(cards.some(c => c.topic === 'life') && cards.some(c => c.topic === 'health'));
 });
 
+test('รายชื่อแบบประกันสุขภาพต้องมีอยู่จริงทุกตัว', () => {
+  const ids = Function(`return ${html.match(/const ART_HEALTH_PLAN_IDS = (\[[\s\S]*?\]);/)[1]}`)();
+  const start = html.indexOf('const PLAN_DETAILS = {');
+  const block = html.slice(start, html.indexOf('\n};\n', start));
+  for(const id of ids) assert.match(block, new RegExp(`\n  ${id}: \\{\n`), `ไม่มีแบบ ${id}`);
+});
+
 test('อยู่ที่หน้าแรกและท้ายหน้าแบบประกันทุกหน้า และสุ่มลำดับ', () => {
   assert.match(html, /<div id="homeArticles"><\/div>/);
-  assert.match(html, /\$\{articleStripHtml\(planArticleTopic\(p\)\)\}\n  `;\n  showPage\('plan-detail'/);
+  assert.match(html, /\$\{articleStripHtml\(planArticleTopic\(id\)\)\}\n  `;\n  showPage\('plan-detail'/);
   assert.match(html, /function artShuffle\(list\)/);
   // เลื่อนซ้ายขวาได้ ทั้งปัดนิ้วและปุ่มลูกศร
   assert.match(html, /\.art-track\{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;/);
