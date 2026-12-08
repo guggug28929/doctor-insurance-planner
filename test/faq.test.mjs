@@ -15,7 +15,7 @@ test("หน้า FAQ ต้องมีครบ ทั้ง route หน้�
 test("ต้องมีครบทุกหมวดทั้งสองแท็บ ไม่มีหมวดร้าง", () => {
   const groups = [...html.matchAll(/\{id:'(\w+)',\s*t:'\w+',\s*icon:/g)].map((m) => m[1]);
   assert.deepEqual(groups, [
-    "coverage", "prep", "exist", "exclmean", "exclude", "copay", "claim", "welfare", "premium",
+    "coverage", "prep", "exist", "exclmean", "exclude", "copay", "claim", "welfare", "smn", "premium",
     "lwhy", "lsum", "lpick", "lapply", "lright", "lheir",
   ]);
   for (const g of groups) {
@@ -26,8 +26,8 @@ test("ต้องมีครบทุกหมวดทั้งสองแ�
 
 test("ทุกคำถามต้องมีทั้งคำตอบสั้นและคำตอบเต็ม ห้ามมีแต่หัวข้อ", () => {
   // คำถามที่เคยเป็นลิงก์เก่าจะมีฟิลด์ k คั่นอยู่ ตัวแกะจึงต้องยอมให้มีหรือไม่มีก็ได้
-  const items = [...html.matchAll(/\{g:'\w+',(?: k:'[\w-]+',)? q:'([^']+)',\s*\n\s*lead:'([^']+)',\s*\n\s*body:`([^`]+)`/g)];
-  assert.equal(items.length, 108, `แกะได้ ${items.length} คำถาม ควรได้ 108`);
+  const items = [...html.matchAll(/\{g:'\w+',(?: k:'[\w-]+',)?(?: cat:'\w+',)? q:'([^']+)',\s*\n\s*lead:'([^']+)',\s*\n\s*body:`([^`]+)`/g)];
+  assert.equal(items.length, 120, `แกะได้ ${items.length} คำถาม ควรได้ 120`);
   for (const [, q, lead, body] of items) {
     assert.ok(lead.length >= 25, `คำตอบสั้นของ "${q}" สั้นเกินไป`);
     assert.ok(body.length >= 120, `คำตอบเต็มของ "${q}" สั้นเกินไป จะกลายเป็นย่อจนไม่ได้สาระ`);
