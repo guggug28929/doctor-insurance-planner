@@ -52,6 +52,10 @@
       "destination": "/index.html"
     },
     {
+      "source": "/smile-club",
+      "destination": "/index.html"
+    },
+    {
       "source": "/calculator",
       "destination": "/index.html"
     },
