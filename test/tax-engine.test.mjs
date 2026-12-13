@@ -133,7 +133,8 @@ test('กบข. PVD ประกันสังคม ต้องมีอย�
   // กบข. เพดานตัวเอง 500,000 เมื่อไม่มีตัวอื่นในกลุ่มมาแย่งโควตา
   assert.equal(ded({ gpf: 600000 }).lines.find(l => l.label.includes('กบข')).amount, 500000);
   // ประกันสังคมอยู่นอกกลุ่มเกษียณ จึงไม่โดนโควตากลุ่มแย่ง
-  assert.equal(ded({ socialSecurity: 20000 }).lines.find(l => l.label.includes('ประกันสังคม')).amount, 9000);
+  // ปี 2569 ฐานค่าจ้างสูงสุด 17,500 สมทบสูงสุด 875 × 12 = 10,500
+  assert.equal(ded({ socialSecurity: 20000 }).lines.find(l => l.label.includes('ประกันสังคม')).amount, 10500);
   // PVD ไม่เกิน 15% ของค่าจ้าง
   assert.equal(ded({ pvd: 100000, salaryIncome: 400000 }).lines
     .find(l => l.label.includes('สำรองเลี้ยงชีพ')).amount, 60000);

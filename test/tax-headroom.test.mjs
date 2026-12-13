@@ -132,7 +132,8 @@ test('ไม่ส่งสิทธิที่เหลือเข้าไ�
    ขาดแค่ 40,000 ทุกขั้นเลยขึ้นว่าทำไม่ได้หมด หน้าเว็บจึงไม่เหลือคำแนะนำสักอัน
    ทั้งที่ใส่ค่าลดหย่อนเต็มสิทธิยังประหยัดภาษีได้ 225,000 บาท */
 test('ถึงข้ามฐานไม่ได้ ก็ต้องบอกว่าใส่เต็มสิทธิแล้วประหยัดเท่าไร', () => {
-  assert.match(html, /const fullTaxAfter = taxOf\(Math\.max\(0, r\.netIncome - headroom\.buyable\), TAX_RULES\)\.tax;/);
+  // ภาษีวิธีที่ 2 เป็นพื้น ลดหย่อนเท่าไรก็ไม่ต่ำกว่านั้น
+  assert.match(html, /const fullTaxAfter = Math\.max\(taxOf\(Math\.max\(0, r\.netIncome - headroom\.buyable\), TAX_RULES\)\.tax, r\.method2Tax \|\| 0\);/);
   assert.match(html, /const fullSaved = r\.tax - fullTaxAfter;/);
   // ต้องขึ้นเมื่อยังมีสิทธิเหลือและประหยัดได้จริงเท่านั้น ไม่ใช่ขึ้นตลอด
   assert.match(html, /\(headroom\.buyable > 0 && fullSaved > 0\) \? `<div class="tx-full">/);
@@ -161,7 +162,7 @@ test('หน้าเว็บต้องติดป้ายแนะนำ�
   assert.match(html, /const bestIdx = opts\.findIndex\(o => o\.reachable && o\.targetRate <= comfort\);/);
   assert.match(html, /tx-tag-off">สิทธิลดหย่อนไม่พอ/);
   assert.match(html, /const headroom = taxHeadroom\(taxState, r, TAX_RULES\);/);
-  assert.match(html, /taxPlanOptions\(r\.netIncome, TAX_RULES, headroom\)/);
+  assert.match(html, /taxPlanOptions\(r\.netIncome, TAX_RULES, headroom, r\.method2Tax\)/);
   // ยอดรวมที่ซื้อเพิ่มได้ ต้องโชว์ให้เห็น ไม่งั้นลูกค้าไม่รู้ว่ากำแพงอยู่ตรงไหน
   assert.match(html, /<div class="tx-room-k">รวมแล้วซื้อเพิ่มได้อีก<\/div>/);
   assert.match(html, /fmt\(Math\.round\(headroom\.buyable\)\)/);

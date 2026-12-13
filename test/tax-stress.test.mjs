@@ -71,10 +71,17 @@ for(const d of DEDS){
 
   if(r.netIncome < 0) bug('เงินได้สุทธิติดลบ '+r.netIncome, ctx);
   if(r.tax < 0) bug('ภาษีติดลบ '+r.tax, ctx);
-  if(r.tax > r.netIncome + 0.01) bug('ภาษีมากกว่าเงินได้สุทธิ', ctx);
+  // ตรวจภาษีวิธีที่ 1 (ขั้นบันได) แยกจากวิธีที่ 2 เพราะวิธีที่ 2 คิดจากเงินได้พึงประเมิน ไม่ใช่เงินได้สุทธิ
+  // จึงสูงกว่าเงินได้สุทธิหรืออัตราขั้นสูงสุดได้ตามกฎหมาย
+  const eff1 = r.income.gross > 0 ? r.tax1 / r.income.gross : 0;
+  if(r.tax1 > r.netIncome + 0.01) bug('ภาษีมากกว่าเงินได้สุทธิ', ctx);
   if(r.income.expense > r.income.gross + 0.01) bug('ค่าใช้จ่ายมากกว่าเงินได้', ctx);
   if(r.effectiveRate > 0.351) bug('ภาระภาษีจริงเกิน 35% = '+r.effectiveRate, ctx);
-  if(r.effectiveRate > r.topRate + 1e-9) bug('ภาระจริงมากกว่าฐานสูงสุด', ctx);
+  if(eff1 > r.topRate + 1e-9) bug('ภาระจริงมากกว่าฐานสูงสุด', ctx);
+  // ภาษีที่ต้องเสียคือยอดที่สูงกว่าระหว่างสองวิธี วิธีที่ 2 ถ้ามีต้องเกินยอดยกเว้นและไม่เกิน 0.5% ของเงินได้
+  if(Math.abs(r.tax - Math.max(r.tax1, r.method2Tax)) > 0.01) bug('ภาษีไม่ใช่ยอดที่สูงกว่าของสองวิธี', ctx);
+  if(r.method2Tax && (r.method2Tax <= RULES.method2.exemptIfTaxNotOver || r.method2Tax > r.income.gross * RULES.method2.rate + 0.01))
+    bug('ภาษีวิธีที่ 2 เพี้ยน '+r.method2Tax, ctx);
 
   // เพดานกลุ่มห้ามเกิน
   for(const g of r.deductions.groups)

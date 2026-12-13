@@ -1,5 +1,5 @@
 // ความครบของโหมด EN: ทุกข้อความไทยที่หน้าจอเหล่านี้แสดง ต้องมีคำแปลในพจนานุกรม (data/i18n-en.json)
-// ครอบคลุม: แท็บ Smile Club, แผงสิทธิ์ MTL Smile Hospital Network + กล่องในหน้าแผน, ทุกกลุ่มของ FAQ
+// ครอบคลุม: หน้าวางแผนภาษี แท็บ Smile Club, แผงสิทธิ์ MTL Smile Hospital Network + กล่องในหน้าแผน, ทุกกลุ่มของ FAQ
 // เทสต์นี้จำลองตัวแปลใน index.html (window.I18N) แบบออฟไลน์ ถ้าเพิ่มข้อความไทยใหม่โดยไม่เพิ่มคำแปล เทสต์จะบอกข้อความที่ขาด
 import assert from "node:assert/strict";
 import test from "node:test";
@@ -126,6 +126,29 @@ this.__faq = function(){
   const parts = c.A.map(a => '<i>' + a.tag + '</i><b>' + a.t + '</b><u>' + a.d + '</u>').join('');
   sets.article_cards = untranslated(parts + '<h2>บทความที่น่าอ่าน</h2><p>เรื่องที่ลูกค้าถามบ่อย เขียนจากเงื่อนไขสัญญาจริงและมุมมองแพทย์ เลื่อนดูได้เลย</p><span>อ่านต่อ →</span>');
   sets.static_html = untranslated(html);
+}
+
+{
+  // หน้าวางแผนภาษี วาดด้วย JS ทั้งหน้า จึงจำลองหลายสถานะ: ว่าง ข้อมูลตัวอย่าง ปุ่มลองวางแผน ภาษีวิธีที่ 2 และเงินปันผล
+  const rulesTxt = readFileSync(new URL('../data/tax-rules.json', import.meta.url), 'utf8');
+  const els = {};
+  const mk = id => (els[id] = els[id] || {id, innerHTML:'', hidden:false, scrollIntoView(){}, contains(){ return false; }});
+  class XHR { open(){} send(){ this.status = 200; this.responseText = rulesTxt; } }
+  const c = { document:{ getElementById: mk, activeElement:null, querySelectorAll: () => [] }, XMLHttpRequest: XHR,
+    plannerEscapeHtml: x => String(x), DATA_VERSION:'t', setTimeout: () => 0, clearTimeout(){} };
+  vm.createContext(c);
+  const cut = (a, b) => { const i = html.indexOf(a), j = html.indexOf(b, i); return html.slice(i, j); };
+  vm.runInContext(cut('function fmt(n){', '\n}\n') + '\n}\n' + cut('function hintIcon(', '\n}\n') + '\n}\n'
+    + cut('let TAX_RULES = null;', '/* ---------- หน้าค้นหาโรงพยาบาลคู่สัญญา'), c);
+  const snap = [];
+  const run = code => { vm.runInContext(code, c); snap.push(['taxContent','taxResult','taxTry','taxTryOut'].map(k => mk(k).innerHTML).join('')); };
+  run('renderTaxPage()');
+  run('taxFillSample()');
+  run("taxTryFill('next')");
+  run("taxTryFill('full')");
+  run("taxClear(); taxState.mode='full'; taxState.income.s40_6={amount:2000000,option:'medical',wht:60000}; Object.assign(taxState.deductions,{life:100000,pensionInsurance:200000,rmf:300000,thaiEsg:300000}); renderTaxPage();");
+  run("taxClear(); taxState.mode='full'; taxState.dividend={amount:50000,rateId:'r30',mode:'exclude'}; taxState.income.s40_1={amount:500000,wht:30000}; renderTaxPage();");
+  sets.tax_page = untranslated(snap.join('\n'));
 }
 
 // ตัวแยกแท็กแบบง่ายสะดุดที่ "=>" ในแอตทริบิวต์ onclick ของลิงก์คู่มือ (ข้อความจริงมีคำแปลแล้ว) จึงข้ามบรรทัดที่เป็นโค้ด
