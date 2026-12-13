@@ -35,11 +35,12 @@ function tr(s){
   }
   return null;
 }
-const ent = s => s.replace(/&nbsp;/g,' ').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/&amp;/g,'&');
+const ent = s => s.replace(/&rarr;/g,'→').replace(/&larr;/g,'←').replace(/&middot;/g,'·').replace(/&nbsp;/g,' ').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/&amp;/g,'&');
 const VOID = new Set(['br','hr','img','input','meta','link','wbr']);
 const SKIPTAG = new Set(['script','style','noscript','textarea','code','pre']);
 /* คืนรายการข้อความไทยทั้งหมด (ตามลำดับเอกสาร) ที่บนหน้าจอจะถูกแปล ไม่รวมส่วน data-noi18n */
 function thaiNodes(h){
+  h = h.replace(/<script\b[\s\S]*?<\/script>/gi, '').replace(/<style\b[\s\S]*?<\/style>/gi, '');   // JS/CSS เป็นข้อความดิบ ตัวแยกแท็กอย่างง่ายอ่านผิดถ้าไม่ตัดออกก่อน
   const out = [];
   const stack = [];   // {tag, skip}
   const re = /<!--[\s\S]*?-->|<\/?[a-zA-Z][^>]*>|[^<]+|</g;
@@ -117,6 +118,14 @@ this.__faq = function(){
   const r = c2.__faq();
   sets.faq_headings = untranslated(r.head);
   for(const [g, arr] of Object.entries(r.bySet)) sets['faq_' + g] = untranslated(arr.join('\n'));
+}
+
+{
+  // การ์ดบทความแนะนำ (หน้าแรกและท้ายหน้าแบบประกัน) + ข้อความถาวรทั้งหมดใน HTML ที่ไม่ใช่โค้ด
+  const c = sliceVm('const ARTICLE_SHORTCUTS = [', 'function artHref(d){', 'this.A = ARTICLE_SHORTCUTS;');
+  const parts = c.A.map(a => '<i>' + a.tag + '</i><b>' + a.t + '</b><u>' + a.d + '</u>').join('');
+  sets.article_cards = untranslated(parts + '<h2>บทความที่น่าอ่าน</h2><p>เรื่องที่ลูกค้าถามบ่อย เขียนจากเงื่อนไขสัญญาจริงและมุมมองแพทย์ เลื่อนดูได้เลย</p><span>อ่านต่อ →</span>');
+  sets.static_html = untranslated(html);
 }
 
 // ตัวแยกแท็กแบบง่ายสะดุดที่ "=>" ในแอตทริบิวต์ onclick ของลิงก์คู่มือ (ข้อความจริงมีคำแปลแล้ว) จึงข้ามบรรทัดที่เป็นโค้ด
