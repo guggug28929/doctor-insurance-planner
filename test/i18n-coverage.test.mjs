@@ -170,6 +170,30 @@ this.__faq = function(){
   sets.retire_page = untranslated(snap.join('\n'));
 }
 
+{
+  // หน้ารีวิวกรมธรรม์: เช็กเอง (ว่าง ตัวอย่าง ทุกแบบประกันสุขภาพ) และกรอกจากเล่ม (ทุกประเภทสัญญาหลักและสัญญาเพิ่มเติม)
+  const rulesTxt = readFileSync(new URL('../data/review-rules.json', import.meta.url), 'utf8');
+  const els = {};
+  const mk = id => (els[id] = els[id] || {id, innerHTML:'', textContent:''});
+  class XHR { open(){} send(){ this.status = 200; this.responseText = rulesTxt; } }
+  const c = { document:{ getElementById: mk, querySelector: () => null }, XMLHttpRequest: XHR, DATA_VERSION:'t',
+    plannerEscapeHtml: x => String(x), setTimeout: () => 0, clearTimeout(){}, currentBEYear: () => 2569 };
+  vm.createContext(c);
+  const cut = (a, b) => { const i = html.indexOf(a), j = html.indexOf(b, i); return html.slice(i, j); };
+  vm.runInContext(cut('function fmt(n){', '\n}\n') + '\n}\n' + cut('function hintIcon(', '\n}\n') + '\n}\n'
+    + cut('/* ---------- หน้าวางแผนเกษียณ', '/* ---------- หน้าค้นหาโรงพยาบาลคู่สัญญา'), c);
+  const snap = [];
+  const run = code => { vm.runInContext(code, c); snap.push(mk('reviewContent').innerHTML + mk('reviewReport').innerHTML); };
+  run('renderReviewPage()');
+  run('reviewFillSample()');
+  for(const t of ['none', 'lump', 'unknown']) run(`reviewState.q.healthType='${t}'; reviewState.q.healthLimit=5000000; reviewState.q.lifeSum=90000000; reviewState.q.ciSum=9000000; reviewState.q.paSum=1000; reviewState.q.premiumYear=900000; renderReviewPage();`);
+  run("reviewReset(); reviewState.age=30; reviewState.monthlyIncome=20000; reviewState.q.healthType='lump'; reviewState.q.healthLimit=400000; reviewState.q.lifeSum=0; reviewState.q.paSum=0; reviewState.q.premiumYear=40000; reviewState.retireSaved=99000000; renderReviewPage();");
+  run('reviewFillSampleDetail()');
+  run("reviewState.name='x'; reviewState.policies[0].type='ul'; reviewState.policies[1].type='annuity'; reviewState.policies[1].pensionYear=50000; reviewAddPolicy(); reviewState.policies[2].type='standalone'; reviewState.policies[2].riders=Object.keys(REVIEW_RIDER_TYPES).map(t=>({type:t,amount:1000,room:0,endAge:null,premium:10})); reviewState.groupIpd=100; reviewState.groupLife=100; renderReviewPage();");
+  run("for(const t of Object.keys(REVIEW_POLICY_TYPES)){ reviewAddPolicy(); reviewState.policies[reviewState.policies.length-1].type=t; } renderReviewPage();");
+  sets.review_page = untranslated(snap.join('\n'));
+}
+
 // ตัวแยกแท็กแบบง่ายสะดุดที่ "=>" ในแอตทริบิวต์ onclick ของลิงก์คู่มือ (ข้อความจริงมีคำแปลแล้ว) จึงข้ามบรรทัดที่เป็นโค้ด
 for (const [name, all] of Object.entries(sets)) {
   const missing = all.filter(s => !/scrollIntoView/.test(s));

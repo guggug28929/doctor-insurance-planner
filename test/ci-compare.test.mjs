@@ -81,7 +81,8 @@ test("หน้าใหม่ถูกต่อเข้าระบบคร�
   assert.match(html, /'ci-compare': '\/plans\/compare-ci'/);
   assert.match(html, /if\(name === 'ci-compare'/);
   // ต้องมีปุ่มเข้าจากทั้งหน้าแผนประกันและหน้าประกันสุขภาพ
-  assert.equal((html.match(/showPage\('ci-compare'\)/g) || []).length, 2);
+  // (หน้ารีวิวกรมธรรม์ก็ส่งต่อมาที่หน้านี้ได้ด้วย จึงนับอย่างน้อย 2)
+  assert.ok((html.match(/showPage\('ci-compare'\)/g) || []).length >= 2);
   for (const id of ["ciCompareTable", "ciAdvisorOut", "ciCrossoverOut", "ciAgeGuide", "ciReduceGuide"]) {
     assert.match(html, new RegExp(`id="${id}"`), `ไม่พบกล่อง ${id}`);
   }
