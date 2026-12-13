@@ -48,6 +48,10 @@
       "destination": "/index.html"
     },
     {
+      "source": "/retirement-planner",
+      "destination": "/index.html"
+    },
+    {
       "source": "/unit-linked",
       "destination": "/index.html"
     },

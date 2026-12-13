@@ -2018,6 +2018,8 @@
   .tx-note-card p{font-size:.85rem;line-height:1.8;margin-bottom:8px;}
   .tx-removed{background:#fff7fa;border-radius:9px;padding:10px 12px;font-size:.8rem !important;}
   .tx-note-list{margin:0 0 10px;padding-left:18px;font-size:.85rem;line-height:1.8;}
+  .tx-prod{margin-top:6px;padding:8px 10px;border-radius:9px;background:#fdf6f9;display:flex;flex-direction:column;align-items:flex-start;gap:2px;}
+  .tx-prod-q{font-size:.76rem;color:#6b5a62;font-weight:700;}
   .tx-note-list li{margin-bottom:4px;}
   .tx-try-btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;}
   .tx-try-btns .btn{width:auto;padding:10px 18px;margin:0;text-decoration:none;display:inline-flex;align-items:center;}
@@ -2033,8 +2035,25 @@
   .tx-pay-t{margin-top:14px;}
   .tx-info{margin-top:10px;padding:10px 13px;border-radius:10px;background:#fdf6f9;font-size:.84rem;line-height:1.75;}
   .tx-info-n{font-size:.76rem;color:#8b7480;margin-top:3px;}
-  /* หมายเหตุตารางเบี้ยท้ายเว็บเป็นของหน้าคำนวณเบี้ย ไม่เกี่ยวกับภาษี */
-  body:has(#page-tax.active) .foot-note{display:none;}
+  /* หมายเหตุตารางเบี้ยท้ายเว็บเป็นของหน้าคำนวณเบี้ย ไม่เกี่ยวกับภาษีหรือการวางแผนเกษียณ */
+  body:has(#page-tax.active) .foot-note, body:has(#page-retire.active) .foot-note{display:none;}
+  .rt-line{margin-top:12px;font-size:.88rem;color:#6b5a62;}
+  .rt-line b{color:var(--pink-deep);font-size:1.05rem;}
+  .rt-tablewrap{overflow-x:auto;}
+  .rt-assets input{width:100%;min-width:90px;border:1px solid var(--line);border-radius:8px;padding:7px 9px;font-family:inherit;font-size:.86rem;}
+  .rt-assets td{vertical-align:middle;}
+  .rt-del{background:none;border:1px solid #ecd5de;color:#a33;border-radius:8px;cursor:pointer;padding:4px 10px;font-size:.9rem;}
+  .rt-del-wide{grid-column:1/-1;justify-self:start;margin-top:2px;}
+  .rt-income{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-top:14px;
+    padding:12px;border:1px dashed #ecdae2;border-radius:12px;}
+  .rt-gap{background:#fff1f3 !important;}
+  .rt-gap .tx-headline-v{color:#b3261e;}
+  .rt-ok{background:#f0faf4 !important;}
+  .rt-ok .tx-headline-v{color:#1f7a45;}
+  .rt-bars{margin-top:14px;}
+  .rt-bar-have span{background:#2a8f6a !important;}
+  .rt-next{margin-top:14px;padding:14px 16px;border-radius:12px;border:1.5px solid var(--pink-deep);background:#fff;}
+  .rt-next p{font-size:.88rem;line-height:1.75;margin:6px 0;}
   .uw-card.uw-ok{border-left:4px solid var(--ok,#1f9d55);}
   .uw-card.uw-over{border-left:4px solid var(--danger,#c0392b);}
   .uw-grid{display:grid;gap:10px;margin-top:14px;}
@@ -3179,6 +3198,7 @@ html.lang-en .ai-plan-card.recommended::before{content:"Top pick";}
       </div>
       <button data-page="hospitals">ค้นหา รพ.</button>
       <button data-page="tax">วางแผนภาษี</button>
+      <button data-page="retire">วางแผนเกษียณ</button>
       <button data-page="smileclub">Smile Club</button>
       <button data-page="contact">ติดต่อหมอกึ๊ก</button>
       <!-- แผน HNW ย้ายไปเป็นทางเข้าในหน้าแผนทั้งหมด แต่ยังต้องอยู่ใน #navbar
@@ -3734,38 +3754,40 @@ html.lang-en .ai-plan-card.recommended::before{content:"Top pick";}
     <div class="content-card">
       <h2>ผู้ช่วยออกแบบประกันบำนาญ</h2>
       <p style="color:var(--muted);">บอกอายุที่อยากเกษียณ กับเงินบำนาญที่อยากได้ต่อเดือน (หรือจะบอกงบต่อปีแทนก็ได้) ระบบจะคัด 3 แบบที่เหมาะที่สุดจากทั้ง 9 แบบ พร้อมบอกผลตอบแทน จุดคุ้มทุน และภาษีที่ประหยัดได้</p>
+      <p class="adv-readfirst">ยังไม่รู้ว่าต้องมีบำนาญเดือนละเท่าไร
+        <button type="button" class="adv-info-link" onclick="showPage('retire')">วางแผนเกษียณก่อน ดูว่ายังขาดอีกเท่าไร &rarr;</button></p>
       <div class="pension-form" style="margin-top:14px;">
         <div class="pf-row"><label>เพศ</label>
-          <select onchange="setPensionAdvisorField('gender',this.value)">
+          <select id="pa_gender" onchange="setPensionAdvisorField('gender',this.value)">
             <option value="male">ชาย</option><option value="female">หญิง</option>
           </select></div>
         <div class="pf-row"><label>ปี พ.ศ. เกิด</label>
           <input type="number" id="pa_birthYear" onchange="setPensionAdvisorField('birthYear',this.value)"></div>
         <div class="pf-row"><label>อยากเริ่มรับบำนาญตอนอายุ</label>
-          <select onchange="setPensionAdvisorField('startAge',this.value)">
+          <select id="pa_startAge" onchange="setPensionAdvisorField('startAge',this.value)">
             <option value="55">55 ปี</option><option value="60" selected>60 ปี</option><option value="65">65 ปี</option>
           </select></div>
         <div class="pf-row"><label>รูปแบบการชำระเบี้ย</label>
-          <select onchange="setPensionAdvisorField('payStyle',this.value)">
+          <select id="pa_payStyle" onchange="setPensionAdvisorField('payStyle',this.value)">
             <option value="any" selected>แบบไหนก็ได้</option>
             <option value="single">จ่ายครั้งเดียวจบ</option>
             <option value="short">จ่ายสั้น 5 ปี</option>
             <option value="long">จ่ายยาวถึงก่อนเกษียณ</option>
           </select></div>
         <div class="pf-row"><label>ระบุจาก</label>
-          <select onchange="setPensionAdvisorField('mode',this.value)">
+          <select id="pa_mode" onchange="setPensionAdvisorField('mode',this.value)">
             <option value="pension" selected>เงินบำนาญที่ต้องการ</option>
             <option value="budget">งบประมาณต่อปี</option>
           </select></div>
         <div class="pf-row" id="pa_wantRow"><label>อยากได้บำนาญ</label>
           <div style="display:flex;gap:6px;">
-            <input type="number" step="1000" value="20000" style="flex:1;" onchange="setPensionAdvisorField('wantPerMonth',this.value)">
-            <select style="width:auto;" onchange="setPensionAdvisorField('wantUnit',this.value)">
+            <input type="number" id="pa_want" step="1000" value="20000" style="flex:1;" onchange="setPensionAdvisorField('wantPerMonth',this.value)">
+            <select id="pa_wantUnit" style="width:auto;" onchange="setPensionAdvisorField('wantUnit',this.value)">
               <option value="month">บาท/เดือน</option><option value="year">บาท/ปี</option>
             </select>
           </div></div>
         <div class="pf-row" id="pa_budgetRow" style="display:none;"><label>งบต่อปี (บาท)</label>
-          <input type="number" step="1000" value="60000" onchange="setPensionAdvisorField('budget',this.value)"></div>
+          <input type="number" id="pa_budget" step="1000" value="60000" onchange="setPensionAdvisorField('budget',this.value)"></div>
         <div class="pf-row"><label>ต้องแนบสัญญาสุขภาพด้วยไหม</label>
           <select onchange="setPensionAdvisorField('needRider',this.value)">
             <option value="no" selected>ไม่จำเป็น</option><option value="yes">ต้องแนบได้</option>
@@ -4668,7 +4690,7 @@ html.lang-en .ai-plan-card.recommended::before{content:"Top pick";}
       <button class="btn" style="margin-top:12px;padding:8px;font-size:.82rem;" onclick="showPage('accident')">ดูทั้ง 8 แบบ + ตารางเทียบและเบี้ย &rarr;</button>
     </div>
 
-    <div id="grp-pension" class="group-break group-break-with-action"><div class="group-break-text"><h2>ประกันชีวิตแบบบำนาญ</h2><p>เปลี่ยนเงินออมวันนี้ให้เป็นรายรับประจำหลังเกษียณ เลือกอายุเริ่มรับบำนาญและระยะจ่ายเบี้ยได้ ทุกแบบยกเว้นแฮปปี้ รีไทร์ 60 ใช้สิทธิลดหย่อนภาษีกลุ่มบำนาญได้สูงสุด 300,000 บาท — ทุกหน้ามีเครื่องคำนวณเบี้ย ตารางบำนาญรายปี ผลตอบแทน IRR และภาษีที่ประหยัดได้</p></div><button class="btn-compare-toggle" onclick="showPage('pension-compare')">เปรียบเทียบแบบบำนาญ</button></div>
+    <div id="grp-pension" class="group-break group-break-with-action"><div class="group-break-text"><h2>ประกันชีวิตแบบบำนาญ</h2><p>เปลี่ยนเงินออมวันนี้ให้เป็นรายรับประจำหลังเกษียณ เลือกอายุเริ่มรับบำนาญและระยะจ่ายเบี้ยได้ ทุกแบบยกเว้นแฮปปี้ รีไทร์ 60 ใช้สิทธิลดหย่อนภาษีกลุ่มบำนาญได้สูงสุด 300,000 บาท — ทุกหน้ามีเครื่องคำนวณเบี้ย ตารางบำนาญรายปี ผลตอบแทน IRR และภาษีที่ประหยัดได้</p><p class="adv-readfirst">ยังไม่รู้ว่าต้องมีบำนาญเดือนละเท่าไร <button type="button" class="adv-info-link" onclick="showPage('retire')">วางแผนเกษียณก่อน ดูว่ายังขาดอีกเท่าไร &rarr;</button></p></div><button class="btn-compare-toggle" onclick="showPage('pension-compare')">เปรียบเทียบแบบบำนาญ</button></div>
 
     <nav class="plan-subnav" aria-label="หมวดย่อย"><a href="#sub-pen-annual" onclick="return jumpToPlanGroup('sub-pen-annual');">ชำระเบี้ยหลายปี</a><a href="#sub-pen-single" onclick="return jumpToPlanGroup('sub-pen-single');">ชำระเบี้ยครั้งเดียว</a><a href="#sub-pen-mix" onclick="return jumpToPlanGroup('sub-pen-mix');">สะสมทรัพย์ + บำนาญ</a></nav>
 
@@ -5027,6 +5049,8 @@ html.lang-en .ai-plan-card.recommended::before{content:"Top pick";}
   <div class="content-card" style="margin-top:14px;">
     <h2>เปรียบเทียบประกันชีวิตแบบบำนาญ</h2>
     <p style="color:var(--muted);">เลือกได้สูงสุด 4 แบบ ระบบจะเทียบเงื่อนไข อัตราบำนาญ ความคุ้มครองชีวิต และคำนวณเบี้ยกับผลตอบแทนจากอายุและทุนประกันที่กรอกให้ทันที</p>
+    <p class="adv-readfirst">ยังไม่รู้ว่าต้องมีบำนาญเดือนละเท่าไร
+      <button type="button" class="adv-info-link" onclick="showPage('retire')">วางแผนเกษียณก่อน ดูว่ายังขาดอีกเท่าไร &rarr;</button></p>
     <div id="pensionCompareBox" data-reorder="pension" style="margin-top:14px;"></div>
   </div>
 </div>
@@ -5130,6 +5154,10 @@ html.lang-en .ai-plan-card.recommended::before{content:"Top pick";}
 
 <div id="page-tax" class="page">
   <div class="wrap"><div id="taxContent"></div></div>
+</div>
+
+<div id="page-retire" class="page">
+  <div class="wrap"><div id="retireContent"></div></div>
 </div>
 
 <div id="page-unitlinked" class="page">
@@ -12168,6 +12196,7 @@ const PAGE_ROUTES = {
   knowledge: '/health-knowledge',
   faq: '/faq',
   tax: '/tax-planner',
+  retire: '/retirement-planner',
   unitlinked: '/unit-linked',
   smileclub: '/smile-club',
   hospitals: '/hospitals',
@@ -19454,6 +19483,7 @@ function showPage(name, options = {}){
   if(name === 'home' && typeof setHomeGender === 'function') setHomeGender(homeSampleGender);
   if(name === 'home' && typeof renderHomeArticles === 'function') renderHomeArticles();
   if(name === 'tax' && typeof renderTaxPage === 'function') renderTaxPage();
+  if(name === 'retire' && typeof renderRetirePage === 'function') renderRetirePage();
   if(name === 'unitlinked' && typeof renderUnitLinkedPage === 'function') renderUnitLinkedPage();
   if(name === 'smileclub' && typeof renderSmileClubPage === 'function') renderSmileClubPage();
   if(name === 'hospitals' && typeof renderSmnPanel === 'function') renderSmnPanel(); /* วางก่อน hnInit เพื่อให้แผงขึ้นแม้ตัวค้นหาโหลดข้อมูลไม่สำเร็จ */
@@ -20294,7 +20324,7 @@ function taxAllocate(amount, headroom){
   for(const x of headroom.buy){
     if(left <= 0 || x.room <= 0) continue;
     const take = Math.min(left, x.room);
-    out.push({label: x.label, amount: take, lock: x.lock || '', invest: x.invest || '',
+    out.push({id: x.id, label: x.label, amount: take, lock: x.lock || '', invest: x.invest || '',
               planLink: x.planLink || ''});
     left -= take;
   }
@@ -20610,6 +20640,48 @@ function taxBarHtml(g){
   </div>`;
 }
 
+/* ---------- ส่งก้อนลดหย่อนไปให้ผู้ช่วยเลือกแบบประกันจริง ----------
+   หน้าภาษีรู้แค่ว่าควรใส่ก้อนไหนเท่าไร แต่ไม่รู้เพศ สุขภาพ และความคุ้มครองที่มีอยู่
+   จึงไม่เลือกแบบประกันเอง แต่ส่งงบกับอายุไปให้ผู้ช่วยที่มีเกณฑ์เลือกแบบอยู่แล้ว
+   ก้อนประกันชีวิตและสุขภาพต้องถามก่อนว่ามีประกันสุขภาพหรือยัง เพราะคนที่ยังไม่มี ควรได้ความคุ้มครองค่ารักษาก่อน */
+function taxProductButtons(id, amount){
+  const a = Math.round(Number(amount) || 0);
+  if(a <= 0) return '';
+  if(id === 'insurance' || id === 'lifeHealth') return `<div class="tx-prod">
+      <div class="tx-prod-q">ตอนนี้มีประกันสุขภาพที่วงเงินพอแล้วหรือยัง</div>
+      <button type="button" class="tx-lock-link" onclick="taxToHealthAdvisor(${a})">ยังไม่มี หรือยังไม่พอ → จัดแผนประกันสุขภาพในงบนี้</button>
+      <button type="button" class="tx-lock-link" onclick="taxToLifeAdvisor(${a})">มีพอแล้ว → จัดแผนประกันชีวิตในงบนี้</button>
+    </div>`;
+  if(id === 'pensionInsurance') return `<div class="tx-prod">
+      <button type="button" class="tx-lock-link" onclick="taxToPensionAdvisor(${a})">ให้ผู้ช่วยประกันบำนาญคัดแบบในงบนี้ →</button>
+    </div>`;
+  return '';
+}
+function taxAgeForAdvisor(){ return Math.max(0, Number(taxState.age) || 0); }
+function taxToHealthAdvisor(amount){
+  const b = document.getElementById('ai_budget'); if(b) b.value = Math.round(amount);
+  const age = taxAgeForAdvisor();
+  const by = document.getElementById('ai_birthYear'); if(by && age > 0) by.value = currentBEYear() - age;
+  if(typeof advSyncCiCapital === 'function') advSyncCiCapital();
+  advisorTab = 'health';
+  showPage('ai');
+  try{ if(typeof runAiPlanner === 'function') runAiPlanner(); }catch(e){}
+  const out = document.getElementById('aiPlannerOutput');
+  if(out) setTimeout(() => out.scrollIntoView({behavior:'smooth', block:'start'}), 350);
+}
+function taxToLifeAdvisor(amount){
+  lifeAdvisorState.budget = Math.round(amount);
+  lifeAdvisorState.freq = 'annual';
+  const age = taxAgeForAdvisor();
+  if(age > 0) lifeAdvisorState.birthYear = currentBEYear() - age;
+  advisorTab = 'life';
+  showPage('ai');
+}
+function taxToPensionAdvisor(amount){
+  const r = taxCompute(taxState, TAX_RULES);
+  openPensionAdvisorWith({mode: 'budget', budget: Math.round(amount), age: taxAgeForAdvisor() || null, tax: r.topRate});
+}
+
 /* ภาระภาษีทั้งปีติดลบได้ เมื่อเครดิตภาษีเงินปันผลมากกว่าภาษีที่คำนวณได้ ส่วนเกินขอคืนได้ */
 function taxBurdenText(v){
   return v < -0.5 ? `ได้เงินคืนสุทธิ ${fmt(Math.round(-v))} บาท` : `ภาระภาษีทั้งปี ${fmt(Math.round(Math.max(0, v)))} บาท`;
@@ -20750,6 +20822,7 @@ function renderTaxResult(){
         p.allocation.map(a => `<li>${a.label} <b>${fmt(Math.round(a.amount))}</b> บาท
           ${a.lock ? `<div class="tx-lock">สภาพคล่อง: ${a.lock}</div>` : ''}
           ${a.invest ? `<div class="tx-lock">${a.invest}</div>` : ''}
+          ${taxProductButtons(a.id, a.amount)}
           ${a.planLink ? `<button type="button" class="tx-lock-link" onclick="showPage('${a.planLink}')">ดูแบบประกันบำนาญและคำนวณเบี้ย →</button>` : ''}
           </li>`).join('')}</ul></div>` : ''}
       ${p.heavy ? `<div class="tx-pack-warn">ก้อนนี้กินสัดส่วนรายได้สูง ต้องมั่นใจว่าเงินสดหมุนไหวจริงก่อนตัดสินใจ</div>` : ''}
@@ -20951,6 +21024,12 @@ function renderTaxTryOut(){
       <div><div class="tx-headline-k">คิดเป็นเงินคืนต่อเงินที่จ่ายเพิ่ม</div><div class="tx-headline-v">${(Math.max(0, saved) / spent * 100).toFixed(1)}%</div></div>
     </div>
     ${wasted > 0.5 ? `<div class="tx-pack-warn">มี ${fmt(Math.round(wasted))} บาทที่ใช้ลดหย่อนไม่ได้ เพราะเกินเพดานหรือเงื่อนไขของรายการนั้น ดูรายละเอียดได้ในผลการคำนวณด้านบนหลังกรอกจริง</div>` : ''}
+    ${(() => {
+      const t = taxState.tryPlan, lh = (Number(t.life) || 0) + (Number(t.healthSelf) || 0), pen = Number(t.pensionInsurance) || 0;
+      const parts = taxProductButtons('lifeHealth', lh) + taxProductButtons('pensionInsurance', pen);
+      return parts ? `<div class="rt-next"><div class="tx-sec-t">เลือกแบบประกันในงบที่วางแผนไว้</div>
+        <p class="meta">ระบบส่งงบ${taxAgeForAdvisor() ? 'และอายุ' : ''}ไปให้ผู้ช่วยจัดแผน แล้วคัดแบบจากเกณฑ์และตารางเบี้ยจริง ไม่ได้หยิบแบบมาเอง</p>${parts}</div>` : '';
+    })()}
     <p class="meta" style="margin-top:10px;">ต้องจ่ายเบี้ยและซื้อกองทุนภายใน 31 ธ.ค. ${TAX_RULES.taxYear} จึงจะใช้สิทธิในปีภาษีนี้ได้
       ควรเลือกให้ตรงกับเป้าหมายการเงินและความเสี่ยงที่รับได้ ไม่ใช่เพื่อลดภาษีอย่างเดียว</p>`;
 }
@@ -21017,6 +21096,313 @@ function renderTaxPage(){
     </div>`;
   renderTaxTry();
   renderTaxResult();
+}
+
+/* ---------- หน้าวางแผนเกษียณ (Expense Method) ----------
+   ตอบคำถามเดียว: ถึงวันเกษียณต้องมีเงินก้อนเท่าไร ตอนนี้มีทางไปถึงเท่าไร และขาดอีกเท่าไร
+   ไม่ใช่หน้าขายแบบประกัน ส่วนที่ขาดจึงบอกเป็นเงินออมก่อน แล้วค่อยมีปุ่มพาไปดูว่าถ้าจะใช้ประกันบำนาญปิดบางส่วน ต้องเป็นแบบไหน
+   ตัวเลขทุกตัวเป็นสมมติฐานที่ผู้ใช้ปรับเองได้ ไม่มีอัตราเบี้ยหรือผลประโยชน์ของบริษัทอยู่ในหน้านี้ */
+const RETIRE_DEFAULT = {
+  gender: 'male', age: 35, retireAge: 60, lifeAge: 85,
+  monthlyExpense: 30000, inflation: 3,
+  medicalYear: 0, medicalInflation: 5,
+  postReturn: 4,
+  assets: [
+    {name: 'เงินฝาก / บัญชีออมทรัพย์', pv: 200000, ret: 1.5},
+    {name: 'กองทุนรวม / RMF', pv: 300000, ret: 5},
+  ],
+  pvd: {balance: 300000, ret: 5, salary: 50000, ee: 5, er: 5, growth: 3},
+  incomes: [],
+  saveReturn: 5,
+};
+const retireState = JSON.parse(JSON.stringify(RETIRE_DEFAULT));
+
+/** คำนวณทั้งหน้า แยกเป็นฟังก์ชันบริสุทธิ์เพื่อให้เทสต์เทียบสูตรได้ตรง ๆ */
+function retireCompute(s){
+  const n = x => Number(x) || 0, pct = x => n(x) / 100, pw = Math.pow;
+  const age = n(s.age), R = n(s.retireAge), D = n(s.lifeAge);
+  const nPre = Math.max(0, R - age), nPost = Math.max(0, D - R);
+  const rPost = pct(s.postReturn);
+  /* เงินที่ต้องจ่ายต้นปีทุกปีหลังเกษียณ และโตตามเงินเฟ้อ g ทุกปี
+     มูลค่า ณ วันเกษียณ = จ่ายปีแรก × ตัวคูณ โดยใช้อัตราผลตอบแทนที่แท้จริง i = (r − g) ÷ (1 + g) */
+  const dueFactor = g => {
+    if(nPost <= 0) return 0;
+    const i = (rPost - g) / (1 + g);
+    if(Math.abs(i) < 1e-12) return nPost;
+    return (1 - pw(1 + i, -nPost)) / i * (1 + i);
+  };
+  const inf = pct(s.inflation), medInf = pct(s.medicalInflation);
+  const expenseYearNow = n(s.monthlyExpense) * 12;
+  const expenseYearAtRetire = expenseYearNow * pw(1 + inf, nPre);
+  const needExpense = expenseYearAtRetire * dueFactor(inf);
+  const medicalYearAtRetire = n(s.medicalYear) * pw(1 + medInf, nPre);
+  const needMedical = medicalYearAtRetire * dueFactor(medInf);
+  const need = needExpense + needMedical;
+
+  const assets = (s.assets || []).map(a => ({name: a.name, pv: n(a.pv), ret: n(a.ret),
+    fv: n(a.pv) * pw(1 + pct(a.ret), nPre)}));
+  const assetsFV = assets.reduce((t, a) => t + a.fv, 0);
+
+  /* กองทุนสำรองเลี้ยงชีพ ยอดเดิมโตตามผลตอบแทน ส่วนเงินสะสมใหม่โตตามเงินเดือน
+     FV = เงินสมทบปีแรก × [(1 + r)^N − (1 + g)^N] ÷ (r − g) จ่ายปลายปี */
+  const P = s.pvd || {}, rP = pct(P.ret), gP = pct(P.growth);
+  const pvdBalanceFV = n(P.balance) * pw(1 + rP, nPre);
+  const pvdYear1 = n(P.salary) * 12 * (pct(P.ee) + pct(P.er));
+  let pvdContribFV = 0;
+  if(nPre > 0 && pvdYear1 > 0)
+    pvdContribFV = Math.abs(rP - gP) < 1e-12 ? pvdYear1 * nPre * pw(1 + rP, nPre - 1)
+      : pvdYear1 * (pw(1 + rP, nPre) - pw(1 + gP, nPre)) / (rP - gP);
+  const pvdFV = pvdBalanceFV + pvdContribFV;
+
+  /* รายได้อื่น รับต้นปีตั้งแต่อายุเริ่มถึงอายุสิ้นสุด (ไม่เกินอายุขัยที่ตั้งไว้)
+     ส่วนที่รับก่อนเกษียณนำไปสะสมด้วยผลตอบแทนของรายการนั้น ส่วนที่รับหลังเกษียณคิดลดกลับมาด้วยผลตอบแทนหลังเกษียณ */
+  const incomes = (s.incomes || []).map(x => {
+    let pvPost = 0, fvPre = 0;
+    const st = n(x.start), en = Math.min(n(x.end), D - 1), g = pct(x.growth), r = pct(x.ret);
+    for(let t = st; t <= en; t++){
+      const pay = n(x.amount) * pw(1 + g, t - st);
+      if(t >= R) pvPost += pay / pw(1 + rPost, t - R);
+      else if(t >= age) fvPre += pay * pw(1 + r, R - t);
+    }
+    return {name: x.name, pvPost, fvPre, total: pvPost + fvPre};
+  });
+  const incomesTotal = incomes.reduce((t, x) => t + x.total, 0);
+
+  const have = assetsFV + pvdFV + incomesTotal;
+  const gap = Math.max(0, need - have);
+  const surplus = Math.max(0, have - need);
+
+  // ออมเพิ่มปลายงวดจนถึงวันเกษียณ
+  const i = pct(s.saveReturn);
+  const annuityFV = (rate, periods) => periods <= 0 ? 0 : (Math.abs(rate) < 1e-12 ? periods : (pw(1 + rate, periods) - 1) / rate);
+  const saveYear = gap > 0 && nPre > 0 ? gap / annuityFV(i, nPre) : 0;
+  const saveMonth = gap > 0 && nPre > 0 ? gap / annuityFV(i / 12, nPre * 12) : 0;
+
+  /* ถ้าจะปิดส่วนที่ขาดด้วยเงินบำนาญคงที่ทุกปี (ประกันบำนาญจ่ายเป็นจำนวนตายตัว ไม่โตตามเงินเฟ้อ)
+     ต้องได้ปีละเท่าไร ตลอดช่วงหลังเกษียณ คิดลดด้วยผลตอบแทนหลังเกษียณ */
+  const level = nPost <= 0 ? 0 : (rPost > 0 ? (1 - pw(1 + rPost, -nPost)) / rPost * (1 + rPost) : nPost);
+  const pensionYear = gap > 0 && level > 0 ? gap / level : 0;
+
+  return {nPre, nPost, expenseYearNow, expenseYearAtRetire, needExpense, medicalYearAtRetire, needMedical, need,
+    assets, assetsFV, pvdBalanceFV, pvdContribFV, pvdFV, incomes, incomesTotal, have, gap, surplus,
+    saveYear, saveMonth, pensionYear, pensionMonth: pensionYear / 12,
+    coverage: need > 0 ? have / need : 1};
+}
+
+function setRetire(key, val){
+  retireState[key] = key === 'gender' ? val : (parseFloat(val) || 0);
+  retireDebounce();
+}
+function setRetireRow(list, i, key, val){
+  const row = (list === 'pvd' ? retireState.pvd : retireState[list][i]);
+  row[key] = key === 'name' ? val : (parseFloat(val) || 0);
+  retireDebounce();
+}
+function retireAddRow(list){
+  if(list === 'assets') retireState.assets.push({name: '', pv: 0, ret: 3});
+  else retireState.incomes.push({name: '', amount: 0, start: retireState.retireAge, end: retireState.lifeAge, growth: 0, ret: 0});
+  renderRetirePage();
+}
+function retireAddIncome(kind){
+  const R = retireState.retireAge, D = retireState.lifeAge;
+  const preset = {
+    sso: {name: 'บำนาญชราภาพประกันสังคม', amount: 0, start: Math.max(55, R), end: D, growth: 0, ret: 0},
+    gov: {name: 'บำนาญข้าราชการ', amount: 0, start: R, end: D, growth: 0, ret: 0},
+    rent: {name: 'ค่าเช่า / รายได้จากทรัพย์สิน', amount: 0, start: R, end: D, growth: 0, ret: 0},
+    annuity: {name: 'ประกันบำนาญที่มีอยู่แล้ว', amount: 0, start: R, end: Math.min(D, 85), growth: 0, ret: 0},
+  }[kind];
+  if(preset) retireState.incomes.push(preset);
+  renderRetirePage();
+}
+function retireDelRow(list, i){ retireState[list].splice(i, 1); renderRetirePage(); }
+function retireReset(){ Object.assign(retireState, JSON.parse(JSON.stringify(RETIRE_DEFAULT))); renderRetirePage(); }
+let retireTimer = null;
+function retireDebounce(){ clearTimeout(retireTimer); retireTimer = setTimeout(renderRetireOut, 160); }
+
+/* ส่งส่วนที่ขาดไปให้ผู้ช่วยประกันบำนาญคัดแบบ อายุเริ่มรับบำนาญในผู้ช่วยมีให้เลือก 55 60 65 จึงปัดไปค่าที่ใกล้ที่สุด */
+function retireToPensionAdvisor(){
+  const r = retireCompute(retireState);
+  const near = [55, 60, 65].reduce((b, x) => Math.abs(x - retireState.retireAge) < Math.abs(b - retireState.retireAge) ? x : b, 60);
+  openPensionAdvisorWith({
+    gender: retireState.gender, age: retireState.age, startAge: near,
+    mode: 'pension', wantPerMonth: Math.max(1000, Math.round(r.pensionMonth / 1000) * 1000), wantUnit: 'month',
+  });
+}
+
+function retireMoney(label, val, onInput, hint, step){
+  return `<div class="tx-field"><label>${label}${hint ? hintIcon(hint, 'tx-hint', '?') : ''}</label>
+    <input type="number" min="0" step="${step || 1000}" value="${val === 0 ? 0 : (val || '')}" oninput="${onInput}"></div>`;
+}
+
+function renderRetirePage(){
+  const el = document.getElementById('retireContent');
+  if(!el) return;
+  const s = retireState;
+  const assetRows = s.assets.map((a, i) => `<tr>
+      <td><input type="text" value="${String(a.name || '').replace(/"/g, '&quot;')}" placeholder="ชื่อสินทรัพย์" oninput="setRetireRow('assets',${i},'name',this.value)"></td>
+      <td><input type="number" min="0" step="10000" value="${a.pv || 0}" oninput="setRetireRow('assets',${i},'pv',this.value)"></td>
+      <td><input type="number" step="0.5" value="${a.ret}" oninput="setRetireRow('assets',${i},'ret',this.value)"></td>
+      <td class="tx-num rt-fv" data-asset="${i}"></td>
+      <td><button type="button" class="rt-del" aria-label="ลบรายการ" onclick="retireDelRow('assets',${i})">×</button></td></tr>`).join('');
+  const incomeRows = s.incomes.map((x, i) => `<div class="rt-income">
+      <div class="tx-field tx-field-wide"><label>รายการ</label><input type="text" value="${String(x.name || '').replace(/"/g, '&quot;')}" oninput="setRetireRow('incomes',${i},'name',this.value)"></div>
+      ${retireMoney('เงินที่ได้ต่อปี', x.amount, `setRetireRow('incomes',${i},'amount',this.value)`)}
+      ${retireMoney('ตั้งแต่อายุ', x.start, `setRetireRow('incomes',${i},'start',this.value)`, '', 1)}
+      ${retireMoney('ถึงอายุ', x.end, `setRetireRow('incomes',${i},'end',this.value)`, '', 1)}
+      ${retireMoney('เพิ่มขึ้นปีละ (%)', x.growth, `setRetireRow('incomes',${i},'growth',this.value)`, 'เช่น ค่าเช่าที่ปรับขึ้นทุกปี ถ้าเป็นจำนวนคงที่ให้ใส่ 0', 0.5)}
+      ${retireMoney('ผลตอบแทนถ้านำไปออมก่อนเกษียณ (%)', x.ret, `setRetireRow('incomes',${i},'ret',this.value)`, 'ใช้เฉพาะเงินที่ได้รับก่อนอายุเกษียณ', 0.5)}
+      <button type="button" class="rt-del rt-del-wide" onclick="retireDelRow('incomes',${i})">ลบรายการนี้</button>
+    </div>`).join('');
+  el.innerHTML = `
+    <div class="content-card">
+      <h2>วางแผนเกษียณ</h2>
+      <p class="meta">คิดจากค่าใช้จ่ายที่ต้องใช้จริงหลังเกษียณ (Expense Method) เทียบกับเงินที่มีอยู่และจะงอกเงยไปถึงวันนั้น
+        แล้วบอกว่ายังขาดอีกเท่าไร ต้องออมเพิ่มเดือนละเท่าไร ทุกตัวเลขเป็นสมมติฐานที่ปรับเองได้</p>
+      <div class="tx-try-btns"><button type="button" class="btn btn-ghost" onclick="retireReset()">กลับไปใช้ตัวเลขตัวอย่าง</button></div>
+    </div>
+    <div class="content-card">
+      <h2>1. ข้อมูลพื้นฐาน</h2>
+      <div class="tx-grid">
+        <div class="tx-field"><label>เพศ</label><select onchange="setRetire('gender',this.value)">
+          <option value="male"${s.gender === 'male' ? ' selected' : ''}>ชาย</option>
+          <option value="female"${s.gender === 'female' ? ' selected' : ''}>หญิง</option></select></div>
+        ${retireMoney('อายุปัจจุบัน (ปี)', s.age, "setRetire('age',this.value)", '', 1)}
+        ${retireMoney('อายุที่จะเกษียณ (ปี)', s.retireAge, "setRetire('retireAge',this.value)", '', 1)}
+        ${retireMoney('วางแผนเผื่อถึงอายุ (ปี)', s.lifeAge, "setRetire('lifeAge',this.value)",
+          'เงินต้องพอใช้ถึงอายุนี้ ยิ่งตั้งสูงยิ่งปลอดภัย การวางแผนส่วนใหญ่เผื่อถึง 85 ถึง 90 ปี', 1)}
+      </div>
+      <div class="rt-line" id="rtYears"></div>
+    </div>
+    <div class="content-card">
+      <h2>2. ค่าใช้จ่ายหลังเกษียณ</h2>
+      <div class="tx-grid">
+        ${retireMoney('ค่าใช้จ่ายต่อเดือน (มูลค่าวันนี้)', s.monthlyExpense, "setRetire('monthlyExpense',this.value)",
+          'ค่าครองชีพที่อยากมีหลังเกษียณ คิดเป็นราคาวันนี้ ระบบจะปรับด้วยเงินเฟ้อให้เอง ยังไม่ต้องรวมค่ารักษาพยาบาล')}
+        ${retireMoney('เงินเฟ้อ (% ต่อปี)', s.inflation, "setRetire('inflation',this.value)", '', 0.5)}
+        ${retireMoney('ค่ารักษาพยาบาลและเบี้ยประกันสุขภาพต่อปี (มูลค่าวันนี้)', s.medicalYear, "setRetire('medicalYear',this.value)",
+          'แยกจากค่าครองชีพ เพราะค่ารักษามักโตเร็วกว่าเงินเฟ้อทั่วไป และเบี้ยประกันสุขภาพหลังอายุ 60 สูงขึ้นมาก ถ้ายังไม่รู้ ลองใส่เบี้ยประกันสุขภาพที่จ่ายอยู่ตอนนี้ก่อน')}
+        ${retireMoney('ค่ารักษาเพิ่มขึ้น (% ต่อปี)', s.medicalInflation, "setRetire('medicalInflation',this.value)",
+          'สมมติฐานที่ปรับได้ ตั้งไว้สูงกว่าเงินเฟ้อทั่วไป เพราะค่ารักษาพยาบาลมักเพิ่มเร็วกว่าราคาสินค้าทั่วไป', 0.5)}
+        ${retireMoney('ผลตอบแทนเงินก้อนหลังเกษียณ (% ต่อปี)', s.postReturn, "setRetire('postReturn',this.value)",
+          'เงินก้อนที่เตรียมไว้ยังลงทุนต่อระหว่างทยอยใช้ หลังเกษียณควรตั้งแบบระมัดระวัง', 0.5)}
+      </div>
+      <div class="rt-line" id="rtNeed"></div>
+    </div>
+    <div class="content-card">
+      <h2>3. สินทรัพย์ที่มีอยู่</h2>
+      <p class="meta">เงินฝาก กองทุน หุ้น ทองคำ หรือเงินออมที่ตั้งใจเก็บไว้ใช้หลังเกษียณ</p>
+      <div class="rt-tablewrap"><table class="tx-table rt-assets">
+        <tr><td><b>รายการ</b></td><td class="tx-num">มูลค่าวันนี้</td><td class="tx-num">ผลตอบแทน % ต่อปี</td><td class="tx-num">มูลค่า ณ วันเกษียณ</td><td></td></tr>
+        ${assetRows}
+      </table></div>
+      <div class="tx-try-btns"><button type="button" class="btn btn-ghost" onclick="retireAddRow('assets')">+ เพิ่มรายการ</button></div>
+      <div class="rt-line" id="rtAssets"></div>
+    </div>
+    <div class="content-card">
+      <h2>4. กองทุนสำรองเลี้ยงชีพ (PVD) หรือ กบข.</h2>
+      <div class="tx-grid">
+        ${retireMoney('ยอดเงินในกองทุนวันนี้', s.pvd.balance, "setRetireRow('pvd',0,'balance',this.value)")}
+        ${retireMoney('ผลตอบแทนกองทุน (% ต่อปี)', s.pvd.ret, "setRetireRow('pvd',0,'ret',this.value)", '', 0.5)}
+        ${retireMoney('เงินเดือนปัจจุบัน', s.pvd.salary, "setRetireRow('pvd',0,'salary',this.value)")}
+        ${retireMoney('เงินสะสมส่วนของเรา (% ของเงินเดือน)', s.pvd.ee, "setRetireRow('pvd',0,'ee',this.value)", '', 0.5)}
+        ${retireMoney('เงินสมทบนายจ้าง (% ของเงินเดือน)', s.pvd.er, "setRetireRow('pvd',0,'er',this.value)", '', 0.5)}
+        ${retireMoney('เงินเดือนขึ้นปีละ (%)', s.pvd.growth, "setRetireRow('pvd',0,'growth',this.value)", '', 0.5)}
+      </div>
+      <div class="rt-line" id="rtPvd"></div>
+    </div>
+    <div class="content-card">
+      <h2>5. รายได้อื่น ทั้งก่อนและหลังเกษียณ</h2>
+      <p class="meta">เช่น บำนาญชราภาพประกันสังคม บำนาญข้าราชการ ค่าเช่า หรือประกันบำนาญที่ทำไว้แล้ว
+        ยอดบำนาญประกันสังคมดูได้จากแอปหรือเว็บของสำนักงานประกันสังคม</p>
+      <div class="tx-try-btns">
+        <button type="button" class="btn btn-ghost" onclick="retireAddIncome('sso')">+ บำนาญประกันสังคม</button>
+        <button type="button" class="btn btn-ghost" onclick="retireAddIncome('gov')">+ บำนาญข้าราชการ</button>
+        <button type="button" class="btn btn-ghost" onclick="retireAddIncome('annuity')">+ ประกันบำนาญที่มีอยู่</button>
+        <button type="button" class="btn btn-ghost" onclick="retireAddIncome('rent')">+ ค่าเช่า</button>
+        <button type="button" class="btn btn-ghost" onclick="retireAddRow('incomes')">+ รายการอื่น</button>
+      </div>
+      ${incomeRows}
+      <div class="rt-line" id="rtIncome"></div>
+    </div>
+    <div class="content-card">
+      <h2>6. สรุปส่วนที่ขาด และการออมเพิ่ม</h2>
+      <div class="tx-grid">${retireMoney('ผลตอบแทนของเงินที่ออมเพิ่ม (% ต่อปี)', s.saveReturn, "setRetire('saveReturn',this.value)", '', 0.5)}</div>
+      <div id="rtSummary"></div>
+    </div>
+    <div class="content-card tx-contact">
+      <h2>อยากให้ช่วยวางแผนเกษียณควบคู่กับประกัน</h2>
+      <p class="meta">ส่งตัวเลขจากหน้านี้มาคุยกันได้ ผมช่วยดูว่าส่วนไหนควรเป็นเงินออมที่ถอนได้ ส่วนไหนควรเป็นบำนาญที่การันตี
+        และส่วนไหนควรกันไว้เป็นค่ารักษาพยาบาล</p>
+      <div class="tx-try-btns">
+        <a class="btn tx-line-btn" href="https://line.me/R/ti/p/@doctorguginsurance" target="_blank" rel="noopener">💬 แอดไลน์ปรึกษา @doctorguginsurance</a>
+        <a class="btn btn-ghost" href="tel:0852312027">📞 085-231-2027</a>
+      </div>
+    </div>
+    <div class="content-card tx-note-card">
+      <div class="tx-note-t">ข้อจำกัดความรับผิดชอบ</div>
+      <ul class="tx-note-list">
+        <li>ผลลัพธ์เป็นการประมาณการตามสมมติฐานที่กรอก ไม่ใช่การรับประกันผลตอบแทน ผลตอบแทนและเงินเฟ้อจริงไม่คงที่ทุกปี</li>
+        <li>ไม่ใช่คำแนะนำการลงทุนหรือการซื้อผลิตภัณฑ์ใด ๆ ควรเลือกให้ตรงกับเป้าหมายและความเสี่ยงที่รับได้ และทบทวนแผนอย่างน้อยปีละครั้ง</li>
+        <li>ผมเป็นแพทย์และตัวแทนประกันชีวิต ไม่ใช่นักวางแผนการเงินที่ได้รับใบอนุญาต ถ้าสินทรัพย์มากหรือซับซ้อน ควรปรึกษาผู้เชี่ยวชาญด้วย</li>
+        <li>ตัวเลขที่กรอกในหน้านี้คำนวณบนเครื่องของท่านเท่านั้น ไม่ได้ส่งไปเก็บที่ใด</li>
+      </ul>
+    </div>`;
+  renderRetireOut();
+}
+
+function renderRetireOut(){
+  if(!document.getElementById('rtSummary')) return;
+  const s = retireState, r = retireCompute(s);
+  const set = (id, html) => { const e = document.getElementById(id); if(e) e.innerHTML = html; };
+  set('rtYears', `<span>อีก ${fmt(r.nPre)} ปีจะเกษียณ</span> · <span>ใช้เงินหลังเกษียณ ${fmt(r.nPost)} ปี</span>`);
+  set('rtNeed', `<table class="tx-table">
+      <tr><td>ค่าครองชีพต่อปี ณ วันนี้</td><td class="tx-num">${fmt(Math.round(r.expenseYearNow))}</td></tr>
+      <tr><td>ค่าครองชีพต่อปี ณ วันเกษียณ (ปรับเงินเฟ้อแล้ว)</td><td class="tx-num">${fmt(Math.round(r.expenseYearAtRetire))}</td></tr>
+      <tr><td>เงินก้อนสำหรับค่าครองชีพ ณ วันเกษียณ</td><td class="tx-num">${fmt(Math.round(r.needExpense))}</td></tr>
+      ${r.needMedical > 0 ? `<tr><td>ค่ารักษาพยาบาลต่อปี ณ วันเกษียณ</td><td class="tx-num">${fmt(Math.round(r.medicalYearAtRetire))}</td></tr>
+      <tr><td>เงินก้อนสำหรับค่ารักษาพยาบาล ณ วันเกษียณ</td><td class="tx-num">${fmt(Math.round(r.needMedical))}</td></tr>` : ''}
+      <tr><td><b>เงินก้อนที่ต้องมี ณ วันเกษียณ</b></td><td class="tx-num"><b>${fmt(Math.round(r.need))}</b></td></tr></table>`);
+  r.assets.forEach((a, i) => { const c = document.querySelector(`.rt-fv[data-asset="${i}"]`); if(c) c.textContent = fmt(Math.round(a.fv)); });
+  set('rtAssets', `<span>รวมสินทรัพย์ ณ วันเกษียณ</span> <b>${fmt(Math.round(r.assetsFV))}</b> <span>บาท</span>`);
+  set('rtPvd', `<table class="tx-table">
+      <tr><td>ยอดเดิม ณ วันเกษียณ</td><td class="tx-num">${fmt(Math.round(r.pvdBalanceFV))}</td></tr>
+      <tr><td>เงินสะสมและสมทบใหม่ ณ วันเกษียณ</td><td class="tx-num">${fmt(Math.round(r.pvdContribFV))}</td></tr>
+      <tr><td><b>รวมกองทุน ณ วันเกษียณ</b></td><td class="tx-num"><b>${fmt(Math.round(r.pvdFV))}</b></td></tr></table>`);
+  set('rtIncome', r.incomes.length ? `<span>รวมมูลค่ารายได้อื่น ณ วันเกษียณ</span> <b>${fmt(Math.round(r.incomesTotal))}</b> <span>บาท</span>` : '');
+  const pctHave = r.need > 0 ? Math.min(100, r.have / r.need * 100) : 100;
+  const enough = r.gap <= 0.5;
+  set('rtSummary', `
+    <div class="tx-try-cards">
+      <div><div class="tx-headline-k">เงินที่ต้องมี ณ วันเกษียณ</div><div class="tx-headline-v">${fmt(Math.round(r.need))}</div></div>
+      <div><div class="tx-headline-k">ทรัพยากรที่มี ณ วันเกษียณ</div><div class="tx-headline-v">${fmt(Math.round(r.have))}</div></div>
+      <div class="${enough ? 'rt-ok' : 'rt-gap'}"><div class="tx-headline-k">${enough ? 'เกินเป้าหมาย' : 'ส่วนที่ขาด'}</div>
+        <div class="tx-headline-v">${fmt(Math.round(enough ? r.surplus : r.gap))}</div></div>
+    </div>
+    <div class="rt-bars">
+      <div class="tx-bar-top"><span>เงินที่ต้องมี</span><span>100%</span></div><div class="tx-bar"><span style="width:100%"></span></div>
+      <div class="tx-bar-top"><span>ทรัพยากรที่มี</span><span>${Math.round(r.coverage * 100)}%</span></div><div class="tx-bar rt-bar-have"><span style="width:${pctHave}%"></span></div>
+    </div>
+    ${enough ? `<div class="tx-info">ตามสมมติฐานที่กรอก ทรัพยากรที่มีพอสำหรับค่าใช้จ่ายหลังเกษียณแล้ว ควรทบทวนทุกปีว่าผลตอบแทนและค่าใช้จ่ายยังเป็นไปตามที่ตั้งไว้</div>`
+    : (r.nPre <= 0 ? `<div class="tx-info">ถึงอายุเกษียณแล้ว จึงคำนวณเงินออมเพิ่มก่อนเกษียณไม่ได้ ควรทบทวนค่าใช้จ่ายหรือแหล่งรายได้หลังเกษียณ</div>`
+    : `<div class="tx-try-cards">
+        <div><div class="tx-headline-k">ต้องออมเพิ่มต่อปี</div><div class="tx-headline-v">${fmt(Math.round(r.saveYear))}</div></div>
+        <div><div class="tx-headline-k">ต้องออมเพิ่มต่อเดือน</div><div class="tx-headline-v">${fmt(Math.round(r.saveMonth))}</div></div>
+      </div>
+      <div class="rt-next">
+        <div class="tx-sec-t">ปิดส่วนที่ขาดยังไงได้บ้าง</div>
+        <p>ถ้าอยากให้ส่วนหนึ่งเป็นเงินที่การันตีจ่ายทุกปี ไม่ขึ้นกับตลาด ประกันบำนาญเป็นทางหนึ่ง
+          ส่วนที่ขาดนี้เทียบเท่ากับบำนาญคงที่ราว <b>${fmt(Math.round(r.pensionMonth))} บาทต่อเดือน</b> ตลอด ${fmt(r.nPost)} ปีหลังเกษียณ
+          ไม่จำเป็นต้องปิดด้วยประกันทั้งหมด ผสมกับ RMF หรือเงินออมอื่นได้</p>
+        <div class="tx-try-btns">
+          <button type="button" class="btn" onclick="retireToPensionAdvisor()">ให้ผู้ช่วยประกันบำนาญคัดแบบที่ได้บำนาญราวนี้ →</button>
+          <button type="button" class="btn btn-ghost" onclick="showPage('tax')">ดูว่าเบี้ยประกันบำนาญลดหย่อนภาษีได้เท่าไร →</button>
+        </div>
+        <p class="meta">ประกันบำนาญส่วนใหญ่จ่ายถึงอายุ 85 ถึง 90 ปี และเป็นจำนวนคงที่ ไม่ได้โตตามเงินเฟ้อ จึงควรมีเงินส่วนอื่นรองรับค่าครองชีพที่สูงขึ้นด้วย</p>
+      </div>`)}
+    <p class="meta" style="margin-top:10px;">สูตร: ค่าใช้จ่าย ณ วันเกษียณ = ค่าใช้จ่ายวันนี้ × (1 + เงินเฟ้อ)^ปีก่อนเกษียณ ·
+      เงินก้อนที่ต้องมีคิดจากการจ่ายต้นปีที่โตตามเงินเฟ้อ ด้วยผลตอบแทนที่แท้จริง (ผลตอบแทน − เงินเฟ้อ) ÷ (1 + เงินเฟ้อ) ·
+      ออมเพิ่มคิดแบบออมปลายงวดจนถึงวันเกษียณ</p>
+    <div class="tx-try-btns"><button type="button" class="btn btn-ghost" onclick="window.print()">พิมพ์ / บันทึกเป็น PDF</button></div>`);
 }
 
 /* ---------- หน้าค้นหาโรงพยาบาลคู่สัญญา ----------
@@ -24671,6 +25057,33 @@ function pensionAdvisorGoCalc(pid, vk, gender, age, sum, freq){
   try{ if(typeof calculate === 'function') calculate(); }catch(e){}
 }
 
+/* เปิดผู้ช่วยประกันบำนาญพร้อมค่าที่ส่งมาจากหน้าอื่น (หน้าวางแผนเกษียณ หน้าวางแผนภาษี)
+   ต้องตั้งทั้งสถานะและช่องบนฟอร์มให้ตรงกัน ไม่งั้นลูกค้าเห็นฟอร์มค่าหนึ่ง แต่ผลคำนวณจากอีกค่า */
+function openPensionAdvisorWith(o){
+  const st = pensionAdvisorState;
+  if(o.gender) st.gender = o.gender;
+  if(o.age) st.birthYear = currentBEYear() - Math.round(o.age);
+  if(o.startAge) st.startAge = o.startAge;
+  if(o.mode) st.mode = o.mode;
+  if(o.wantPerMonth) st.wantPerMonth = o.wantPerMonth;
+  if(o.wantUnit) st.wantUnit = o.wantUnit;
+  if(o.budget) st.budget = o.budget;
+  if(o.tax != null){
+    // เลือกฐานภาษีที่ใกล้ที่สุดในรายการของผู้ช่วย
+    const rates = (typeof TAX_BRACKETS !== 'undefined' ? TAX_BRACKETS : []).map(b => b.rate);
+    if(rates.length) st.tax = rates.reduce((b, x) => Math.abs(x - o.tax) < Math.abs(b - o.tax) ? x : b, rates[0]);
+  }
+  const v = (id, val) => { const e = document.getElementById(id); if(e && val != null) e.value = String(val); };
+  v('pa_gender', st.gender); v('pa_birthYear', st.birthYear); v('pa_startAge', st.startAge);
+  v('pa_mode', st.mode); v('pa_want', st.wantPerMonth); v('pa_wantUnit', st.wantUnit);
+  v('pa_budget', st.budget); v('pa_tax', st.tax);
+  const want = document.getElementById('pa_wantRow'), bud = document.getElementById('pa_budgetRow');
+  if(want) want.style.display = st.mode === 'pension' ? '' : 'none';
+  if(bud) bud.style.display = st.mode === 'budget' ? '' : 'none';
+  advisorTab = 'pension';
+  showPage('ai');
+}
+
 /* init ผู้ช่วยออกแบบบำนาญ */
 (function(){
   const by = document.getElementById('pa_birthYear');
@@ -24767,6 +25180,7 @@ function ssBuildIndex(){
     knowledge: 'ความรู้ประกันสุขภาพ บทความ',
     faq:       'คำถามที่พบบ่อย คำถาม ถามตอบ',
     tax:       'วางแผนภาษี ลดหย่อนภาษี ภาษี',
+    retire:    'วางแผนเกษียณ เกษียณ เงินหลังเกษียณ เงินออม บำนาญ ต้องมีเงินเท่าไร',
     smileclub: 'เมืองไทยสไมล์คลับ Fit Point ฟิตพอยท์ สไมล์พอยท์ Smile Point ส่วนลดเบี้ยปีต่ออายุ ของขวัญวันเกิด สิทธิพิเศษ บัตรสมาชิก MTL Click',
     hnw:       'แผน HNW ความคุ้มครองระดับสูง สินทรัพย์สูง',
     contact:   'ติดต่อหมอกึ๊ก ไลน์ นัดคุย ปรึกษา',
