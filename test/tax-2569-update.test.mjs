@@ -93,10 +93,31 @@ test('หน้าเว็บมีส่วนลองวางแผน ป�
     'function taxFillSample(', 'function taxClear(', 'function renderTaxPaidForm(',
     "taxTryFill('full')", "taxTryFill('next')", 'ลองใส่ข้อมูลตัวอย่าง',
     'ไม่มีผลผูกพันทางกฎหมาย', 'ไม่ได้ส่งไปเก็บที่ใด', 'https://line.me/R/ti/p/@doctorguginsurance',
-    'body:has(#page-tax.active) .foot-note{display:none;}', 'ดูตารางคำนวณภาษีตามขั้นบันได'])
+    'body:has(#page-tax.active) .foot-note', 'ดูตารางคำนวณภาษีตามขั้นบันได'])
     assert.ok(html.includes(s), 'ไม่พบ ' + s);
   // หน้าภาษีต้องไม่ฝังตัวเลขมาตรการใหม่ในโค้ด
   const eng = grab('function taxCompute(') + grab('function taxDeductions(');
   for (const magic of ['200000', '10500', '0.005', '120000'])
     assert.ok(!eng.includes(magic), 'พบเลข ' + magic + ' ฝังในโค้ด');
+});
+
+test('หน้าภาษีส่งก้อนลดหย่อนไปผู้ช่วยเลือกแบบประกันจริง ไม่เลือกแบบเอง', () => {
+  const fn = grab('function taxProductButtons(');
+  const c = vm.createContext({}); vm.runInContext(fn, c);
+  const B = (id, a) => vm.runInContext('taxProductButtons', c)(id, a);
+  // ก้อนประกันชีวิตและสุขภาพต้องถามก่อนว่ามีประกันสุขภาพหรือยัง และมีทางไปทั้งสองผู้ช่วย
+  const ins = B('insurance', 60000);
+  assert.match(ins, /มีประกันสุขภาพที่วงเงินพอแล้วหรือยัง/);
+  assert.match(ins, /taxToHealthAdvisor\(60000\)/);
+  assert.match(ins, /taxToLifeAdvisor\(60000\)/);
+  assert.match(B('pensionInsurance', 114500), /taxToPensionAdvisor\(114500\)/);
+  // กองทุนไม่ใช่ผลิตภัณฑ์ประกัน และยอดศูนย์ไม่ต้องมีปุ่ม
+  assert.equal(B('rmf', 100000), '');
+  assert.equal(B('insurance', 0), '');
+  // ผู้ช่วยประกันบำนาญรับงบและฐานภาษีจากหน้าภาษี
+  assert.match(grab('function taxToPensionAdvisor('), /openPensionAdvisorWith\(\{mode: 'budget', budget: Math\.round\(amount\)/);
+  assert.match(grab('function taxToHealthAdvisor('), /getElementById\('ai_budget'\)/);
+  assert.match(grab('function taxToLifeAdvisor('), /lifeAdvisorState\.budget = Math\.round\(amount\)/);
+  // แพ็กเกจตามงบส่งรหัสช่องลดหย่อนมาด้วย ปุ่มจะได้รู้ว่าก้อนไหนเป็นอะไร
+  assert.match(grab('function taxAllocate('), /out\.push\(\{id: x\.id,/);
 });

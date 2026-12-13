@@ -151,6 +151,25 @@ this.__faq = function(){
   sets.tax_page = untranslated(snap.join('\n'));
 }
 
+{
+  // หน้าวางแผนเกษียณ: เคสตั้งต้น มีรายได้หลังเกษียณ และเคสที่เงินพอแล้ว
+  const els = {};
+  const mk = id => (els[id] = els[id] || {id, innerHTML:'', textContent:''});
+  const c = { document:{ getElementById: mk, querySelector: () => null }, plannerEscapeHtml: x => String(x),
+    setTimeout: () => 0, clearTimeout(){}, currentBEYear: () => 2569 };
+  vm.createContext(c);
+  const cut = (a, b) => { const i = html.indexOf(a), j = html.indexOf(b, i); return html.slice(i, j); };
+  vm.runInContext(cut('function fmt(n){', '\n}\n') + '\n}\n' + cut('function hintIcon(', '\n}\n') + '\n}\n'
+    + cut('/* ---------- หน้าวางแผนเกษียณ', '/* ---------- หน้าค้นหาโรงพยาบาลคู่สัญญา'), c);
+  const snap = [];
+  const run = code => { vm.runInContext(code, c); snap.push(['retireContent','rtYears','rtNeed','rtAssets','rtPvd','rtIncome','rtSummary'].map(k => mk(k).innerHTML).join('')); };
+  run('renderRetirePage()');
+  run("retireState.medicalYear=30000; retireAddIncome('sso'); retireAddIncome('gov'); retireAddIncome('annuity'); retireAddIncome('rent'); retireAddRow('incomes'); renderRetirePage();");
+  run("retireState.assets[0].pv=90000000; renderRetirePage();");
+  run("retireState.age=70; retireState.assets[0].pv=0; renderRetirePage();");
+  sets.retire_page = untranslated(snap.join('\n'));
+}
+
 // ตัวแยกแท็กแบบง่ายสะดุดที่ "=>" ในแอตทริบิวต์ onclick ของลิงก์คู่มือ (ข้อความจริงมีคำแปลแล้ว) จึงข้ามบรรทัดที่เป็นโค้ด
 for (const [name, all] of Object.entries(sets)) {
   const missing = all.filter(s => !/scrollIntoView/.test(s));
