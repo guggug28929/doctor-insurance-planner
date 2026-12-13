@@ -1939,6 +1939,10 @@
   .tx-table{width:100%;border-collapse:collapse;margin-top:10px;}
   .tx-table td{padding:8px 4px;border-bottom:1px solid #f4e6ec;font-size:.9rem;}
   .tx-num{text-align:right;font-variant-numeric:tabular-nums;font-weight:700;}
+  /* ตารางทั่วไปของเว็บตั้ง nowrap และจัดกลางคอลัมน์ 1-2 ไว้สำหรับตารางเบี้ย ตารางภาษีเป็นข้อความยาว ต้องตัดบรรทัดและชิดซ้าย */
+  .tx-table td{white-space:normal;}
+  .tx-table td:first-child{text-align:left;color:inherit;}
+  .tx-table td.tx-num{text-align:right;color:inherit;white-space:nowrap;}
   .tx-headline{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-top:16px;}
   .tx-headline-k{font-size:.8rem;color:#8b7480;}
   .tx-headline-v{font-family:"Anuphan","Noto Sans Thai",sans-serif;font-size:1.5rem;font-weight:800;color:var(--pink-deep);}
@@ -2013,6 +2017,24 @@
   .tx-note-t{font-weight:800;color:var(--pink-deep);margin-bottom:6px;}
   .tx-note-card p{font-size:.85rem;line-height:1.8;margin-bottom:8px;}
   .tx-removed{background:#fff7fa;border-radius:9px;padding:10px 12px;font-size:.8rem !important;}
+  .tx-note-list{margin:0 0 10px;padding-left:18px;font-size:.85rem;line-height:1.8;}
+  .tx-note-list li{margin-bottom:4px;}
+  .tx-try-btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;}
+  .tx-try-btns .btn{width:auto;padding:10px 18px;margin:0;text-decoration:none;display:inline-flex;align-items:center;}
+  .tx-line-btn{background:#06c755 !important;border-color:#06c755 !important;color:#fff !important;}
+  .tx-try-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-top:12px;}
+  .tx-try-cards > div{background:#fdf6f9;border-radius:12px;padding:10px 13px;}
+  .tx-pay{margin-top:14px;padding:14px 16px;border-radius:14px;text-align:center;border:1.5px solid var(--pink-deep);background:#fff;}
+  .tx-pay-back{border-color:#1f9d55;background:#f3fbf6;}
+  .tx-pay-k{font-size:.86rem;color:#6b5a62;}
+  .tx-pay-v{font-family:"Anuphan","Noto Sans Thai",sans-serif;font-size:1.8rem;font-weight:800;color:var(--pink-deep);}
+  .tx-pay-back .tx-pay-v{color:#1f7a45;}
+  .tx-pay-n{font-size:.78rem;color:#6b5a62;}
+  .tx-pay-t{margin-top:14px;}
+  .tx-info{margin-top:10px;padding:10px 13px;border-radius:10px;background:#fdf6f9;font-size:.84rem;line-height:1.75;}
+  .tx-info-n{font-size:.76rem;color:#8b7480;margin-top:3px;}
+  /* หมายเหตุตารางเบี้ยท้ายเว็บเป็นของหน้าคำนวณเบี้ย ไม่เกี่ยวกับภาษี */
+  body:has(#page-tax.active) .foot-note{display:none;}
   .uw-card.uw-ok{border-left:4px solid var(--ok,#1f9d55);}
   .uw-card.uw-over{border-left:4px solid var(--danger,#c0392b);}
   .uw-grid{display:grid;gap:10px;margin-top:14px;}
@@ -5162,7 +5184,7 @@ html.lang-en .ai-plan-card.recommended::before{content:"Top pick";}
 
 
 <script>
-const DATA_VERSION = '2026-11-30a';   // bump เมื่อแก้ไฟล์ใน data/ เพื่อบังคับให้โหลดใหม่
+const DATA_VERSION = '2026-12-13a';   // bump เมื่อแก้ไฟล์ใน data/ เพื่อบังคับให้โหลดใหม่
 const ratesRequest = new XMLHttpRequest();
 ratesRequest.open("GET", "/data/premium-rates.json?v=" + DATA_VERSION, false);
 ratesRequest.send(null);
@@ -20051,6 +20073,15 @@ function taxDeductions(input, RULES){
     push(def.label, Math.min(v(key), def.cap), def.note || `เพดาน ${def.cap.toLocaleString()}`);
   }
 
+  /* ---------- มาตรการเฉพาะปี เช่น Solar Rooftop งานศิลปะ น้ำท่วม ----------
+     แต่ละรายการมีเพดานของตัวเอง ไม่นับรวมเพดานกลุ่มใด ปีหน้าแก้ที่ไฟล์กฎอย่างเดียว */
+  if(D.special2569){
+    for(const [key, def] of Object.entries(D.special2569.items)){
+      const raw = v(key), take = Math.min(raw, def.cap);
+      push(def.label, take, raw > take ? `ถูกตัดจาก ${raw.toLocaleString()} เพราะเพดาน ${def.cap.toLocaleString()}` : `เพดาน ${def.cap.toLocaleString()}`);
+    }
+  }
+
   const total = lines.reduce((s, l) => s + l.amount, 0);
   return {lines, groups, total};
 }
@@ -20082,27 +20113,83 @@ function taxOf(netIncome, RULES){
   return {tax: Math.round(tax * 100) / 100, topRate};
 }
 
-/** คำนวณทั้งกระบวน */
+/** คำนวณทั้งกระบวน
+ *  นอกจากภาษีตามขั้นบันได ยังคิดสามเรื่องที่ทำให้ "ยอดที่ต้องจ่ายจริง" ต่างจากภาษีที่คำนวณได้
+ *  1) ภาษีวิธีที่ 2 (0.5%) ของคนที่มีเงินได้ 40(2) ถึง 40(8) มาก ซึ่งกลุ่มแพทย์ที่รับ 40(6) เจอบ่อย
+ *  2) เงินปันผล เลือกได้ว่าจะจบที่ 10% หรือนำมารวมเพื่อขอเครดิตภาษี ระบบคิดทั้งสองแบบแล้วเลือกแบบที่จ่ายน้อยกว่า
+ *  3) ภาษีที่ถูกหัก ณ ที่จ่ายและ ภ.ง.ด.94 ที่จ่ายไปแล้ว เพื่อบอกว่าต้องจ่ายเพิ่มหรือได้คืน */
 function taxCompute(input, RULES){
-  const inc = taxIncomeSummary(input.income || {}, RULES);
-  const salary = Math.max(0, Number((input.income||{}).s40_1?.amount) || 0);
-  const ded = taxDeductions(Object.assign({}, input.deductions, {
-    assessableIncome: inc.gross, salaryIncome: salary,
-  }), RULES);
-  const baseBeforeDonation = inc.afterExpense - ded.total;
-  const don = taxDonation(input.deductions || {}, baseBeforeDonation, RULES);
-  const net = Math.max(0, baseBeforeDonation - don.total);
-  const t = taxOf(net, RULES);
-  return {income: inc, deductions: ded, donation: don, netIncome: net,
-          tax: t.tax, topRate: t.topRate,
-          effectiveRate: inc.gross > 0 ? t.tax / inc.gross : 0};
+  const pos = x => Math.max(0, Number(x) || 0);
+  const salary = pos((input.income||{}).s40_1?.amount);
+  const core = divGross => {
+    const inc = taxIncomeSummary(input.income || {}, RULES);
+    if(divGross > 0){
+      inc.gross += divGross; inc.afterExpense += divGross;
+      inc.lines.push({id:'dividend', label: RULES.dividend.label + ' (รวมเครดิตภาษีแล้ว)', amount: divGross,
+                      expense: 0, note: 'หักค่าใช้จ่ายไม่ได้'});
+    }
+    const ded = taxDeductions(Object.assign({}, input.deductions, {
+      assessableIncome: inc.gross, salaryIncome: salary,
+    }), RULES);
+    const baseBeforeDonation = inc.afterExpense - ded.total;
+    const don = taxDonation(input.deductions || {}, baseBeforeDonation, RULES);
+    const net = Math.max(0, baseBeforeDonation - don.total);
+    const t = taxOf(net, RULES);
+    /* วิธีที่ 2 ใช้เงินได้พึงประเมินที่ไม่ใช่ 40(1) ทั้งก้อน ค่าลดหย่อนช่วยไม่ได้
+       ถ้าคิดได้ไม่เกินยอดยกเว้นในไฟล์กฎ ไม่ต้องนำมาเทียบ */
+    const M = RULES.method2;
+    const other = Math.max(0, inc.gross - salary);
+    let m2 = 0;
+    if(M && other >= M.minOtherIncome){
+      const v = Math.round(other * M.rate * 100) / 100;
+      if(v > M.exemptIfTaxNotOver) m2 = v;
+    }
+    const tax = Math.max(t.tax, m2);
+    return {income: inc, deductions: ded, donation: don, netIncome: net,
+            tax1: t.tax, method2Tax: m2, method2Base: other, usedMethod2: m2 > t.tax,
+            tax, topRate: t.topRate,
+            effectiveRate: inc.gross > 0 ? tax / inc.gross : 0};
+  };
+
+  // ภาษีที่ถูกหักไว้แล้วของเงินได้แต่ละประเภท และ ภ.ง.ด.94 ที่ยื่นกลางปี
+  let withheld = 0;
+  for(const def of RULES.incomeTypes) withheld += pos((input.income||{})[def.id]?.wht);
+  const pnd94 = pos(input.pnd94);
+
+  const DV = RULES.dividend, div = input.dividend || {};
+  const divAmt = DV ? pos(div.amount) : 0;
+  const exc = core(0);
+  let r = exc, dividend = null;
+  if(divAmt > 0){
+    const opt = DV.rates.find(x => x.id === div.rateId) || DV.rates.find(x => x.id === DV.defaultRateId);
+    // เครดิตภาษีเงินปันผล = ปันผล × อัตราภาษีบริษัท ÷ (1 − อัตรานั้น) ตามมาตรา 47 ทวิ
+    const credit = opt.rate > 0 ? Math.round(divAmt * opt.rate / (1 - opt.rate) * 100) / 100 : 0;
+    const divWht = Math.round(divAmt * DV.withholdingRate * 100) / 100;
+    const inc = core(divAmt + credit);
+    const burdenExc = exc.tax + divWht;     // ไม่นำมารวม ภาษี 10% ที่ถูกหักเป็นภาษีสุดท้าย
+    const burdenInc = inc.tax - credit;     // นำมารวม เครดิตภาษีนำไปหักภาษีที่คำนวณได้
+    const better = burdenInc < burdenExc ? 'include' : 'exclude';
+    const mode = div.mode === 'include' || div.mode === 'exclude' ? div.mode : better;
+    r = mode === 'include' ? inc : exc;
+    dividend = {amount: divAmt, credit, wht: divWht, rate: opt.rate, rateLabel: opt.label,
+                burdenInc, burdenExc, better, mode, auto: !(div.mode === 'include' || div.mode === 'exclude')};
+  }
+  const included = !!(dividend && dividend.mode === 'include');
+  const credits = withheld + pnd94 + (included ? dividend.credit + dividend.wht : 0);
+  return Object.assign({}, r, {
+    dividend, withheld, pnd94, credits,
+    payable: r.tax - credits,                                   // บวกคือต้องจ่ายเพิ่ม ลบคือได้คืน
+    burden: r.tax - (included ? dividend.credit : 0) + (dividend && !included ? dividend.wht : 0),
+  });
 }
 
 /** ต้องลดหย่อนเพิ่มอีกเท่าไรจึงจะทำให้เงินได้สุทธิลงมาอยู่ที่ขั้นเป้าหมาย
  *  คืนรายการทางเลือกเรียงจากง่ายไปยาก */
-function taxPlanOptions(net, RULES, headroom){
+function taxPlanOptions(net, RULES, headroom, floorTax){
   const opts = [];
   const cur = taxOf(net, RULES);
+  /* ถ้าภาษีวิธีที่ 2 สูงกว่า ลดหย่อนเท่าไรภาษีก็ไม่ต่ำกว่ายอดนั้น ต้องคิดการประหยัดจากยอดนี้ */
+  const floor = Math.max(0, Number(floorTax) || 0);
   const limit = headroom && headroom.buyable != null ? headroom.buyable : null;
   for(let i = 0; i < RULES.brackets.length; i++){
     const b = RULES.brackets[i];
@@ -20113,9 +20200,10 @@ function taxPlanOptions(net, RULES, headroom){
     const after = taxOf(ceiling, RULES);
     opts.push({
       targetRate: b.rate, targetCeiling: ceiling, extraDeduction: need,
-      taxNow: cur.tax, taxAfter: after.tax, saved: cur.tax - after.tax,
+      taxNow: Math.max(cur.tax, floor), taxAfter: Math.max(after.tax, floor),
+      saved: Math.max(cur.tax, floor) - Math.max(after.tax, floor),
       // คุ้มแค่ไหน คือประหยัดภาษีได้กี่บาทต่อเงินที่ต้องเอาไปลดหย่อนหนึ่งบาท
-      savedPerBaht: need > 0 ? (cur.tax - after.tax) / need : 0,
+      savedPerBaht: need > 0 ? (Math.max(cur.tax, floor) - Math.max(after.tax, floor)) / need : 0,
       // สิทธิลดหย่อนมีเพดาน บางขั้นจึงลงไม่ถึงต่อให้มีเงิน ต้องบอกตรง ๆ ไม่ใช่เสนอลอย ๆ
       reachable: limit == null ? true : need <= limit + 0.5,
       shortfall: limit == null ? 0 : Math.max(0, need - limit),
@@ -20220,6 +20308,9 @@ function taxNoPackReason(r, headroom, RULES){
     return 'ปีนี้คำนวณแล้วไม่ต้องเสียภาษีอยู่แล้ว จึงไม่จำเป็นต้องซื้ออะไรเพิ่มเพื่อลดหย่อน';
   if(headroom.buyable <= 0)
     return 'ใช้สิทธิลดหย่อนเต็มทุกช่องแล้ว ปีนี้ทำเพิ่มไม่ได้';
+  if(r.usedMethod2)
+    return `ภาษีปีนี้ถูกคิดตามวิธีที่ 2 (0.5% ของเงินได้ที่ไม่ใช่เงินเดือน) ซึ่งสูงกว่าวิธีปกติ
+    ค่าลดหย่อนจึงไม่ทำให้ภาษีลดลง ถ้าจะซื้อประกันตอนนี้ ควรซื้อเพราะต้องการความคุ้มครอง ไม่ใช่เพราะเรื่องภาษี`;
   const pct = Math.round(r.topRate * 100);
   return `ฐานภาษีขั้นสูงสุดของคุณอยู่ที่ ${pct}% การเอาเงินไปล็อกในกองทุนหรือประกันหลายปี
     เพื่อได้คืนราว ${pct} สตางค์ต่อบาท ยังไม่คุ้มพอจะแนะนำ
@@ -20241,13 +20332,15 @@ function taxPackages(r, headroom, RULES, budget){
     ['balanced', 'สมดุล', P.tierPct.balanced, 'จุดที่คนส่วนใหญ่อยู่ได้จริง ลดภาษีได้พอควรและยังมีเงินหมุน'],
     ['max', 'เต็มที่', P.tierPct.max, 'ใช้สิทธิให้คุ้มที่สุด เท่าที่บาทสุดท้ายยังได้คืนไม่ต่ำกว่าเกณฑ์'],
   ];
+  // ภาษีวิธีที่ 2 สูงกว่าอยู่แล้ว ลดหย่อนเท่าไรก็ไม่ช่วย ไม่ควรเสนอให้ควักเงิน
+  if(r.method2Tax && r.tax1 <= r.method2Tax) return [];
   const out = [], seen = new Set();
   for(const [id, label, pct, why] of tiers){
     const amount = id === 'max' ? Math.round(cap) : Math.min(cap, step(cap * pct));
     if(amount <= 0 || seen.has(amount)) continue;
     seen.add(amount);
     const after = taxOf(Math.max(0, r.netIncome - amount), RULES);
-    const saved = r.tax - after.tax;
+    const saved = r.tax - Math.max(after.tax, r.method2Tax || 0);
     out.push({
       id, label, why, amount, saved,
       netCash: amount - saved,                       // เงินที่หายจากกระเป๋าจริงหลังหักภาษีที่ประหยัดได้
@@ -20270,12 +20363,19 @@ const taxState = {
   income: { s40_1:{amount:0}, s40_2:{amount:0}, s40_3:{amount:0}, s40_4:{amount:0},
             s40_5:{amount:0, option:'building'}, s40_6:{amount:0, option:'medical'},
             s40_7:{amount:0}, s40_8:{amount:0, option:'rate60'} },
+  pnd94: 0,
+  dividend: { amount:0, rateId:'r20', mode:'auto' },
+  // ช่องลองวางแผน แยกจากค่าลดหย่อนที่มีอยู่จริง เพื่อเทียบก่อนกับหลังได้
+  tryPlan: { life:0, healthSelf:0, parentHealth:0, pensionInsurance:0, rmf:0, thaiEsg:0, eDonation:0 },
   deductions: { hasSpouseNoIncome:false, childFirst:0, childSecondFrom2561:0, maternity:0,
     parentCount:0, disabledCount:0, life:0, healthSelf:0, spouseLife:0, parentHealth:0,
     pvd:0, gpf:0, privateTeacher:0, nsf:0, rmf:0, pensionInsurance:0, thaiEsg:0,
     mortgageInterest:0, socialSecurity:0, socialEnterprise:0, politicalParty:0,
-    eDonation:0, generalDonation:0 },
+    eDonation:0, generalDonation:0,
+    thaiEsgxFromLtf:0, solarRooftop:0, artPurchase:0, floodHome:0, floodCar:0 },
 };
+// เก็บค่าตั้งต้นไว้ ปุ่มล้างข้อมูลจะได้กลับมาสภาพเดิมทุกช่อง ไม่ใช่ไล่ตั้งศูนย์ทีละตัว
+const TAX_STATE_DEFAULT = JSON.parse(JSON.stringify(taxState));
 /* โหมดเร็วโชว์เฉพาะช่องที่คนส่วนใหญ่มีจริง ที่เหลือซ่อนไว้จนกว่าจะกดกาง
    ถ้าโชว์ 8 ประเภทเงินได้กับ 20 ช่องลดหย่อนตั้งแต่แรก คนกรอกไม่จบแน่ */
 // 40(2) เจอบ่อยพอ ๆ กับเงินเดือน และแชร์เพดาน 100,000 กับ 40(1) จึงต้องอยู่ในโหมดกรอกเร็วด้วย
@@ -20286,7 +20386,7 @@ const TAX_QUICK_DED = ['life', 'healthSelf', 'pensionInsurance', 'rmf', 'thaiEsg
 let taxTimer = null;
 function setTaxIncome(id, field, val){
   taxState.income[id] = taxState.income[id] || {};
-  const numeric = field === 'amount' || field === 'actual';
+  const numeric = field === 'amount' || field === 'actual' || field === 'wht';
   taxState.income[id][field] = numeric ? (parseFloat(val)||0) : val;
   // ยอดเงินได้เปลี่ยน บรรทัดที่บอกว่าหักได้เท่าไรต้องเปลี่ยนตาม
   taxDebounce(); taxRefreshExpenseLines();
@@ -20321,6 +20421,36 @@ function setTaxDed(key, val, isBool){
   taxDebounce();
 }
 function setTaxMode(m){ taxState.mode = m; renderTaxPage(); }
+function setTaxPaid(val){ taxState.pnd94 = Math.max(0, parseFloat(val) || 0); taxDebounce(); }
+function setTaxDividend(field, val){
+  taxState.dividend[field] = field === 'amount' ? Math.max(0, parseFloat(val) || 0) : val;
+  taxDebounce();
+}
+function setTaxTry(key, val){
+  taxState.tryPlan[key] = Math.max(0, parseFloat(val) || 0);
+  clearTimeout(taxTryTimer); taxTryTimer = setTimeout(renderTaxTryOut, 180);
+}
+let taxTryTimer = null;
+
+/* ข้อมูลตัวอย่าง ให้คนที่เพิ่งเข้ามาเห็นภาพว่าหน้านี้ตอบอะไรได้บ้าง ก่อนกรอกของตัวเอง
+   เป็นเคสสมมติของแพทย์ที่มีเงินเดือนและรายได้วิชาชีพอิสระ ไม่ใช่ข้อมูลของใคร */
+function taxFillSample(){
+  const st = JSON.parse(JSON.stringify(TAX_STATE_DEFAULT));
+  st.mode = 'full';
+  st.income.s40_1 = {amount: 1200000, wht: 85000};
+  st.income.s40_6 = {amount: 600000, option: 'medical', wht: 18000};
+  st.dividend = {amount: 60000, rateId: 'r20', mode: 'auto'};
+  Object.assign(st.deductions, {parentCount: 2, life: 60000, healthSelf: 20000,
+    parentHealth: 10000, pvd: 60000, socialSecurity: 10500});
+  Object.assign(taxState, st);
+  renderTaxPage();
+  const el = document.getElementById('taxResult');
+  if(el) el.scrollIntoView({behavior:'smooth', block:'start'});
+}
+function taxClear(){
+  Object.assign(taxState, JSON.parse(JSON.stringify(TAX_STATE_DEFAULT)));
+  renderTaxPage();
+}
 // งบที่จ่ายไหวต่อปี ถ้าไม่กรอกจะใช้สมมติฐานจากรายได้ ไม่ใช่เสนอเต็มเพดานให้ทุกคน
 function setTaxBudget(val){ taxState.budget = Math.max(0, parseFloat(val) || 0); taxDebounce(); }
 // อายุใช้ตัดสินว่า RMF หรือ Thai ESG ควรมาก่อน เพราะ RMF ปลดล็อกตอนอายุ 55
@@ -20345,10 +20475,38 @@ function renderTaxIncomeForm(){
     const row = taxState.income[t.id] || {};
     return `<div class="tx-income-row">
       ${taxMoneyField(t.label, row.amount, `setTaxIncome('${t.id}','amount',this.value)`, t.hint)}
+      ${taxMoneyField('ภาษีที่ถูกหัก ณ ที่จ่ายไว้แล้ว', row.wht, `setTaxIncome('${t.id}','wht',this.value)`,
+        'ดูยอดจากหนังสือรับรองการหักภาษี ณ ที่จ่าย (50 ทวิ) ของเงินได้ประเภทนี้ ไม่มีก็เว้นว่างไว้')}
       ${taxExpenseControl(t, row)}
       ${taxExpensePreview(t)}
     </div>`;
   }).join('');
+}
+
+/* ภาษีที่จ่ายไปแล้วนอกจากหัก ณ ที่จ่าย และเงินปันผล
+   เงินปันผลแยกจาก 40(4) อื่น เพราะมีทางเลือกเครดิตภาษีที่ต้องเทียบให้ */
+function renderTaxPaidForm(){
+  if(!TAX_RULES) return '';
+  const DV = TAX_RULES.dividend, dv = taxState.dividend, full = taxState.mode === 'full';
+  const divBlock = (full && DV) ? `
+    ${taxMoneyField(DV.label + ' (ยอดก่อนหักภาษี)', dv.amount, "setTaxDividend('amount',this.value)", DV.note)}
+    <div class="tx-field"><label>อัตราภาษีเงินได้นิติบุคคลของบริษัทที่จ่ายปันผล</label>
+      <select onchange="setTaxDividend('rateId',this.value)">
+        ${DV.rates.map(o => `<option value="${o.id}"${dv.rateId === o.id ? ' selected' : ''}>${o.label}</option>`).join('')}
+      </select></div>
+    <div class="tx-field"><label>นำเงินปันผลมารวมคำนวณหรือไม่</label>
+      <select onchange="setTaxDividend('mode',this.value)">
+        <option value="auto"${dv.mode === 'auto' ? ' selected' : ''}>ให้ระบบเลือกแบบที่เสียภาษีน้อยกว่า</option>
+        <option value="include"${dv.mode === 'include' ? ' selected' : ''}>นำมารวมคำนวณ ขอเครดิตภาษี</option>
+        <option value="exclude"${dv.mode === 'exclude' ? ' selected' : ''}>ไม่นำมารวม ภาษีที่ถูกหัก 10% เป็นภาษีสุดท้าย</option>
+      </select></div>` : '';
+  return `<div class="tx-sec"><div class="tx-sec-t">ภาษีที่จ่ายไปแล้ว${full ? ' และเงินปันผล' : ''}</div>
+    <p class="meta">ใช้คำนวณว่าตอนยื่นแบบต้องจ่ายเพิ่มหรือได้เงินคืน</p>
+    <div class="tx-grid">
+      ${taxMoneyField('ภาษีที่ชำระไว้แล้วตาม ภ.ง.ด.94 (ครึ่งปี)', taxState.pnd94, 'setTaxPaid(this.value)',
+        'ผู้มีเงินได้ 40(5) ถึง 40(8) ที่ยื่นแบบครึ่งปีไว้แล้ว ไม่มีก็เว้นว่าง')}
+      ${divBlock}
+    </div></div>`;
 }
 
 /* วิธีหักค่าใช้จ่ายของแต่ละประเภทเงินได้ ต้องเลือกได้เอง
@@ -20432,6 +20590,9 @@ function renderTaxDeductionForm(){
         + (full ? F('mortgageInterest', D.others.mortgageInterest.label, 'เพดาน 100,000') : '')
         + (full ? F('socialEnterprise', D.others.socialEnterprise.label, 'เพดาน 100,000') : '')
         + (full ? F('politicalParty', D.others.politicalParty.label, 'เพดาน 10,000') : ''))
+    + sec((D.special2569 && D.special2569.label) || '', (full && D.special2569)
+        ? Object.entries(D.special2569.items).map(([k, it]) => F(k, it.label, it.note)).join('')
+        : '')
     + sec('เงินบริจาค', full
         ? taxMoneyField('บริจาคผ่าน e-Donation (การศึกษา กีฬา โรงพยาบาลรัฐ)', d.eDonation, "setTaxDed('eDonation',this.value)", 'หักได้ 2 เท่าของที่จ่ายจริง แต่เพดานรวมยังคิดที่ 10% ของเงินได้หลังหักทุกอย่าง')
           + taxMoneyField('เงินบริจาคทั่วไป', d.generalDonation, "setTaxDed('generalDonation',this.value)", 'หักตามจริง เพดานรวม 10%')
@@ -20449,16 +20610,29 @@ function taxBarHtml(g){
   </div>`;
 }
 
+/* ภาระภาษีทั้งปีติดลบได้ เมื่อเครดิตภาษีเงินปันผลมากกว่าภาษีที่คำนวณได้ ส่วนเกินขอคืนได้ */
+function taxBurdenText(v){
+  return v < -0.5 ? `ได้เงินคืนสุทธิ ${fmt(Math.round(-v))} บาท` : `ภาระภาษีทั้งปี ${fmt(Math.round(Math.max(0, v)))} บาท`;
+}
+
 function renderTaxResult(){
   const box = document.getElementById('taxResult');
   if(!box || !TAX_RULES) return;
   const r = taxCompute(taxState, TAX_RULES);
+  // จำช่องที่กำลังพิมพ์อยู่ไว้ วาดใหม่แล้ววางเคอร์เซอร์กลับที่เดิม ไม่งั้นพิมพ์งบหรืออายุแล้วเคอร์เซอร์หลุด
+  const act = document.activeElement;
+  const keepId = act && box.contains(act) && act.id ? act.id : null;
+  const keepPos = keepId && typeof act.selectionStart === 'number' ? act.selectionStart : null;
+  const tryBox = document.getElementById('taxTry');
   if(r.income.gross <= 0){
-    box.innerHTML = `<div class="content-card"><p class="meta">กรอกรายได้ด้านบนแล้วผลลัพธ์จะขึ้นตรงนี้ทันที ไม่ต้องกดปุ่ม</p></div>`;
+    box.innerHTML = `<div class="content-card"><p class="meta">กรอกรายได้ด้านบนแล้วผลลัพธ์จะขึ้นตรงนี้ทันที ไม่ต้องกดปุ่ม
+      หรือกด "ลองใส่ข้อมูลตัวอย่าง" ด้านบนเพื่อดูว่าหน้านี้ตอบอะไรได้บ้าง</p></div>`;
+    if(tryBox) tryBox.hidden = true;
     return;
   }
+  if(tryBox){ tryBox.hidden = false; renderTaxTryOut(); }
   const headroom = taxHeadroom(taxState, r, TAX_RULES);
-  const opts = taxPlanOptions(r.netIncome, TAX_RULES, headroom);
+  const opts = taxPlanOptions(r.netIncome, TAX_RULES, headroom, r.method2Tax);
   const comfort = TAX_RULES.planner.comfortRateMax;
   /* แจงการหักค่าใช้จ่ายรายประเภท เพราะยอดรวมก้อนเดียวตรวจไม่ได้ว่าถูกหรือผิด
      โดยเฉพาะเพดานรวม 40(1) กับ 40(2) ที่ 100,000 ซึ่งเครื่องคำนวณหลายเจ้าทำผิด */
@@ -20467,7 +20641,7 @@ function renderTaxResult(){
     <table class="tx-table">
       ${r.income.lines.map(l => `<tr><td>${l.label}<div class="tx-expbreak-n">${l.note || ''}</div></td>
         <td class="tx-num">${fmt(Math.round(l.amount))}</td>
-        <td class="tx-num">-${fmt(Math.round(l.expense))}</td></tr>`).join('')}
+        <td class="tx-num">${l.expense > 0.5 ? '-' : ''}${fmt(Math.round(l.expense))}</td></tr>`).join('')}
       <tr><td><b>รวม</b></td><td class="tx-num"><b>${fmt(Math.round(r.income.gross))}</b></td>
         <td class="tx-num"><b>-${fmt(Math.round(r.income.expense))}</b></td></tr>
     </table>
@@ -20480,6 +20654,70 @@ function renderTaxResult(){
     ['หักเงินบริจาค', -r.donation.total],
     ['<b>เงินได้สุทธิ</b>', r.netIncome],
   ];
+  /* ส่วนที่สอง: จากภาษีที่คำนวณได้ ไปเป็นยอดที่ต้องจ่ายหรือได้คืนตอนยื่นแบบ */
+  const dv = r.dividend, divIn = !!(dv && dv.mode === 'include');
+  const payRows = [['ภาษีตามอัตราขั้นบันได (วิธีที่ 1)', r.tax1]];
+  if(r.method2Tax > 0) payRows.push(['ภาษีวิธีที่ 2 (0.5% ของเงินได้ที่ไม่ใช่เงินเดือน)', r.method2Tax]);
+  payRows.push(['<b>ภาษีที่ต้องเสีย</b>', r.tax]);
+  if(r.withheld > 0) payRows.push(['หักภาษีที่ถูกหัก ณ ที่จ่ายไว้แล้ว', -r.withheld]);
+  if(r.pnd94 > 0) payRows.push(['หักภาษีที่ชำระไว้ตาม ภ.ง.ด.94', -r.pnd94]);
+  if(divIn) payRows.push(['หักภาษีเงินปันผลที่ถูกหัก 10%', -dv.wht], ['หักเครดิตภาษีเงินปันผล', -dv.credit]);
+  const showPay = r.credits > 0;
+  const payBox = showPay ? `<div class="tx-pay ${r.payable > 0.5 ? 'tx-pay-due' : 'tx-pay-back'}">
+      <div class="tx-pay-k">${r.payable > 0.5 ? 'ต้องชำระภาษีเพิ่มตอนยื่นแบบ' : r.payable < -0.5 ? 'ได้รับเงินภาษีคืน' : 'ไม่ต้องชำระเพิ่มและไม่มีเงินคืน'}</div>
+      <div class="tx-pay-v">${fmt(Math.abs(Math.round(r.payable)))} บาท</div>
+      ${r.payable < -0.5 ? '<div class="tx-pay-n">ต้องยื่นแบบขอคืนภาษี เงินจึงจะโอนคืน</div>' : ''}
+    </div>` : '';
+
+  /* วิธีที่ 2 ต้องบอกเสมอเมื่อเข้าเกณฑ์ เพราะคนรับเงินได้วิชาชีพอิสระมากมักไม่รู้ว่ามีอีกวิธี */
+  const M2 = TAX_RULES.method2;
+  const m2Note = (M2 && r.method2Base >= M2.minOtherIncome) ? `<div class="tx-info">
+      <b>${M2.label}</b> <span>เงินได้ 40(2) ถึง 40(8)${divIn ? ' รวมเงินปันผล' : ''} รวม ${fmt(Math.round(r.method2Base))} บาท</span>
+      <span>${r.method2Tax > 0
+        ? (r.usedMethod2
+          ? `คิดวิธีที่ 2 ได้ ${fmt(Math.round(r.method2Tax))} บาท สูงกว่าวิธีปกติ ${fmt(Math.round(r.tax1))} บาท จึงต้องเสียตามวิธีที่ 2 และค่าลดหย่อนจะไม่ทำให้ภาษีลดลงจนกว่าวิธีปกติจะสูงกว่า`
+          : `คิดวิธีที่ 2 ได้ ${fmt(Math.round(r.method2Tax))} บาท ต่ำกว่าวิธีปกติ จึงเสียตามวิธีปกติ`)
+        : `คิดวิธีที่ 2 ได้ไม่เกิน ${fmt(M2.exemptIfTaxNotOver)} บาท จึงได้รับยกเว้น ใช้วิธีปกติ`}</span></div>` : '';
+
+  const divNote = dv ? `<div class="tx-info">
+      <b>เงินปันผล ${fmt(Math.round(dv.amount))} บาท</b> · <span>อัตราภาษีบริษัท ${dv.rateLabel}</span>
+      · <span>ถ้านำมารวมคำนวณ ${taxBurdenText(dv.burdenInc)}</span>
+      · <span>ถ้าไม่นำมารวม ${taxBurdenText(dv.burdenExc)}</span>
+      · <b>${dv.better === 'include' ? 'นำมารวมคำนวณคุ้มกว่า' : 'ไม่นำมารวมคุ้มกว่า'} ${fmt(Math.round(Math.abs(dv.burdenExc - dv.burdenInc)))} บาท</b>
+      ${dv.auto ? ' <span>ระบบเลือกแบบที่คุ้มกว่าให้แล้ว</span>' : (dv.mode !== dv.better ? ' <span>ตอนนี้เลือกแบบที่จ่ายมากกว่าอยู่</span>' : '')}
+      <div class="tx-info-n">ถ้านำมารวม ต้องนำเงินปันผลทุกบริษัทในปีนั้นมารวมทั้งหมด เลือกบางบริษัทไม่ได้</div></div>` : '';
+
+  const dedBreak = r.deductions.lines.length ? `<details class="tx-expbreak">
+    <summary>ดูค่าลดหย่อนที่ใช้สิทธิได้แต่ละรายการ</summary>
+    <table class="tx-table">
+      ${r.deductions.lines.map(l => `<tr><td>${l.label}<div class="tx-expbreak-n">${l.note || ''}</div></td>
+        <td class="tx-num">${fmt(Math.round(l.amount))}</td></tr>`).join('')}
+      ${r.donation.total > 0 ? `<tr><td>เงินบริจาค<div class="tx-expbreak-n">เพดาน 10% ของเงินได้หลังหักค่าใช้จ่ายและค่าลดหย่อน คือ ${fmt(Math.round(r.donation.cap))} บาท</div></td>
+        <td class="tx-num">${fmt(Math.round(r.donation.total))}</td></tr>` : ''}
+      <tr><td><b>รวม</b></td><td class="tx-num"><b>${fmt(Math.round(r.deductions.total + r.donation.total))}</b></td></tr>
+    </table>
+  </details>` : '';
+
+  /* ตารางขั้นบันได ให้เห็นว่าภาษีแต่ละขั้นมาจากไหน ไม่ใช่เห็นแต่ยอดรวม */
+  const steps = [];
+  { let prev = 0, left = r.netIncome;
+    for(const b of TAX_RULES.brackets){
+      if(left <= 0) break;
+      const upper = b.upTo == null ? Infinity : b.upTo;
+      const slice = Math.min(left, upper - prev);
+      steps.push({from: prev + (prev ? 1 : 0), to: upper, rate: b.rate, slice, tax: slice * b.rate});
+      left -= slice; prev = upper;
+    } }
+  const ladderBreak = steps.length ? `<details class="tx-expbreak">
+    <summary>ดูตารางคำนวณภาษีตามขั้นบันได</summary>
+    <table class="tx-table">
+      <tr><td><b>เงินได้สุทธิช่วง (บาท)</b></td><td class="tx-num">อัตรา</td><td class="tx-num">เงินได้ในขั้น</td><td class="tx-num">ภาษี</td></tr>
+      ${steps.map(x => `<tr><td>${fmt(x.from)} – ${x.to === Infinity ? 'ขึ้นไป' : fmt(x.to)}</td>
+        <td class="tx-num">${x.rate ? Math.round(x.rate*100) + '%' : 'ยกเว้น'}</td>
+        <td class="tx-num">${fmt(Math.round(x.slice))}</td><td class="tx-num">${fmt(Math.round(x.tax))}</td></tr>`).join('')}
+      <tr><td><b>รวม</b></td><td></td><td class="tx-num"><b>${fmt(Math.round(r.netIncome))}</b></td><td class="tx-num"><b>${fmt(Math.round(r.tax1))}</b></td></tr>
+    </table>
+  </details>` : '';
   /* ป้ายแนะนำต้องขึ้นอันเดียว คือฐานสูงสุดที่ยังไม่เกินเป้า ซึ่งเป็นทางที่ใช้เงินน้อยที่สุด
      ถ้าติดป้ายทุกอันที่ต่ำกว่าเป้า จะกลายเป็นเชียร์ให้ทุ่มเงินเกินจำเป็น */
   /* แพ็กเกจตามงบ เป็นคำแนะนำหลักของหน้านี้
@@ -20520,7 +20758,7 @@ function renderTaxResult(){
 
   /* การ์ดขั้นภาษีตอบได้แค่ "ลงฐานไหม" แต่ค่าลดหย่อนประหยัดภาษีได้เสมอ ถึงจะไม่ข้ามฐาน
      ถ้าไม่บอกตรงนี้ คนที่สิทธิเหลือไม่พอข้ามฐานจะเห็นแต่กล่องสีเทา แล้วสรุปว่าทำอะไรไม่ได้ */
-  const fullTaxAfter = taxOf(Math.max(0, r.netIncome - headroom.buyable), TAX_RULES).tax;
+  const fullTaxAfter = Math.max(taxOf(Math.max(0, r.netIncome - headroom.buyable), TAX_RULES).tax, r.method2Tax || 0);
   const fullSaved = r.tax - fullTaxAfter;
   const fullBox = (headroom.buyable > 0 && fullSaved > 0) ? `<div class="tx-full">
     <div class="tx-full-h">ใช้สิทธิที่เหลือให้เต็ม ${fmt(Math.round(headroom.buyable))} บาท</div>
@@ -20565,8 +20803,15 @@ function renderTaxResult(){
     <table class="tx-table">${rows.map(x => `<tr><td>${x[0]}</td>
       <td class="tx-num">${x[1] < 0 ? '-' : ''}${fmt(Math.abs(Math.round(x[1])))}</td></tr>`).join('')}</table>
     ${expenseBreak}
+    ${dedBreak}
+    ${ladderBreak}
+    ${(showPay || r.method2Tax > 0) ? `<table class="tx-table tx-pay-t">${payRows.map(x => `<tr><td>${x[0]}</td>
+      <td class="tx-num">${x[1] < 0 ? '-' : ''}${fmt(Math.abs(Math.round(x[1])))}</td></tr>`).join('')}</table>` : ''}
+    ${payBox}
+    ${m2Note}
+    ${divNote}
     <div class="tx-headline">
-      <div><div class="tx-headline-k">ภาษีที่ต้องจ่าย</div><div class="tx-headline-v">${fmt(Math.round(r.tax))} บาท</div></div>
+      <div><div class="tx-headline-k">ภาษีที่ต้องเสียทั้งปี</div><div class="tx-headline-v">${fmt(Math.round(r.tax))} บาท</div></div>
       <div><div class="tx-headline-k">ฐานภาษีขั้นสูงสุดที่โดน</div><div class="tx-headline-v">${Math.round(r.topRate*100)}%</div></div>
       <div><div class="tx-headline-k">คิดเป็นภาระภาษีจริง</div><div class="tx-headline-v">${(r.effectiveRate*100).toFixed(2)}%</div></div>
     </div>
@@ -20610,17 +20855,104 @@ function renderTaxResult(){
       เพราะเงินก้อนท้าย ๆ ได้คืนน้อยลงแต่ต้องล็อกนานเท่ากัน</p>
     ${fullBox}
     <div class="tx-opts">${plan}</div>
-  </details>
+  </details>`;
+  if(keepId){
+    const el = document.getElementById(keepId);
+    if(el){ el.focus(); if(keepPos != null && el.setSelectionRange) try { el.setSelectionRange(keepPos, keepPos); } catch(_){} }
+  }
+}
 
-  <div class="content-card tx-note-card">
-    <div class="tx-note-t">ข้อควรทราบ</div>
-    <p>เครื่องมือนี้คำนวณตามกฎของ<b>ปีภาษี ${TAX_RULES.taxYear}</b> ตรวจสอบกับประกาศกรมสรรพากรเมื่อ ${TAX_RULES.verifiedAt}
-      ใช้ประกอบการวางแผนเบื้องต้นเท่านั้น ไม่ใช่คำแนะนำทางภาษี การยื่นจริงให้ยึดตามกรมสรรพากรและผู้ทำบัญชีของท่าน</p>
-    <p>ผมเป็นแพทย์และตัวแทนประกันชีวิต ไม่ใช่ผู้สอบบัญชีหรือที่ปรึกษาภาษี
-      กรณีที่มีรายได้หลายทางหรือมูลค่าสูง ควรปรึกษาผู้เชี่ยวชาญด้านภาษีควบคู่ไปด้วย</p>
-    <p class="tx-removed"><b>รายการที่ไม่มีแล้วในปีภาษีนี้</b><br>
-      ${TAX_RULES.removedThisYear.map(x => `${x.label} — ${x.reason}`).join('<br>')}</p>
+/* ---------- ลองวางแผน: ใส่ยอดที่จะซื้อเพิ่ม แล้วเทียบก่อนกับหลัง ----------
+   ต่างจากแพ็กเกจตามงบที่ระบบจัดให้ ตรงนี้ให้ลูกค้ากรอกเองทีละช่อง เหมือนกระดาษทดก่อนไปซื้อจริง
+   ช่องกรอกวาดครั้งเดียว ส่วนผลลัพธ์อัปเดตแยก จะได้ไม่เสียเคอร์เซอร์ระหว่างพิมพ์ */
+const TAX_TRY_LABELS = {
+  life: 'เบี้ยประกันชีวิตเพิ่ม', healthSelf: 'เบี้ยประกันสุขภาพตนเองเพิ่ม',
+  parentHealth: 'เบี้ยประกันสุขภาพบิดามารดาเพิ่ม', pensionInsurance: 'เบี้ยประกันบำนาญเพิ่ม',
+  rmf: 'กองทุน RMF เพิ่ม', thaiEsg: 'กองทุน Thai ESG เพิ่ม', eDonation: 'บริจาคผ่าน e-Donation เพิ่ม',
+};
+function taxTryInput(){
+  const t = taxState.tryPlan, d = Object.assign({}, taxState.deductions);
+  for(const k of Object.keys(t)) d[k] = (Number(d[k]) || 0) + (Number(t[k]) || 0);
+  return Object.assign({}, taxState, {deductions: d});
+}
+function renderTaxTry(){
+  const box = document.getElementById('taxTry');
+  if(!box || !TAX_RULES) return;
+  const order = (TAX_RULES.planner.tryOrder || Object.keys(TAX_TRY_LABELS));
+  box.innerHTML = `<div class="content-card">
+    <h2>ลองวางแผน: ถ้าซื้อหรือจ่ายเพิ่ม ภาษีจะลดเท่าไร</h2>
+    <p class="meta">ใส่ยอดที่ตั้งใจจะจ่ายเพิ่มในปีนี้ ระบบจะตัดส่วนที่เกินเพดานให้เอง แล้วเทียบก่อนกับหลังให้ดู
+      หรือกดปุ่มให้ระบบเติมตัวเลขให้</p>
+    <div class="tx-grid">${order.map(k => taxMoneyField(TAX_TRY_LABELS[k] || k, taxState.tryPlan[k],
+      `setTaxTry('${k}',this.value)`)).join('')}</div>
+    <div class="tx-try-btns">
+      <button type="button" class="btn" onclick="taxTryFill('full')">ใส่ให้เต็มสิทธิที่เหลือ</button>
+      <button type="button" class="btn btn-ghost" onclick="taxTryFill('next')">ลดลงถึงขั้นภาษีถัดไป</button>
+      <button type="button" class="btn btn-ghost" onclick="taxTryFill('clear')">ล้างช่องวางแผน</button>
+    </div>
+    <div id="taxTryOut"></div>
   </div>`;
+  renderTaxTryOut();
+}
+/* เติมตัวเลขให้อัตโนมัติ ใช้ลำดับเดียวกับแพ็กเกจลดหย่อน คือประกันก่อน แล้วบำนาญ แล้วกองทุน
+   "ขั้นถัดไป" คือเติมพอให้เงินได้สุทธิลงมาอยู่ที่ขอบบนของขั้นที่ต่ำกว่าพอดี */
+function taxTryFill(kind){
+  const t = taxState.tryPlan;
+  for(const k of Object.keys(t)) t[k] = 0;
+  if(kind !== 'clear'){
+    const r = taxCompute(taxState, TAX_RULES);
+    const head = taxHeadroom(taxState, r, TAX_RULES);
+    let want = head.buyable;
+    if(kind === 'next'){
+      const o = taxPlanOptions(r.netIncome, TAX_RULES, head, r.method2Tax)[0];
+      want = o ? Math.min(o.extraDeduction, head.buyable) : 0;
+    }
+    const ins = TAX_RULES.deductions.insuranceGroup;
+    const dv = k => Number(taxState.deductions[k]) || 0;
+    for(const a of taxAllocate(Math.ceil(want), head)){
+      const src = head.buy.find(x => x.label === a.label);
+      const id = src ? src.id : '';
+      if(id === 'insurance'){
+        // ประกันสุขภาพตนเองมีเพดานย่อย ใส่ก่อนเพราะได้ความคุ้มครองค่ารักษาด้วย ที่เหลือเป็นประกันชีวิต
+        const hs = Math.min(a.amount, Math.max(0, ins.items.healthSelf.cap - dv('healthSelf')));
+        t.healthSelf += hs; t.life += a.amount - hs;
+      } else if(id in t) t[id] += a.amount;
+    }
+  }
+  renderTaxTry();
+}
+function renderTaxTryOut(){
+  const out = document.getElementById('taxTryOut');
+  if(!out || !TAX_RULES) return;
+  const spent = Object.values(taxState.tryPlan).reduce((a, b) => a + (Number(b) || 0), 0);
+  if(spent <= 0){ out.innerHTML = '<p class="meta" style="margin-top:12px;">ยังไม่ได้ใส่ยอดที่จะจ่ายเพิ่ม</p>'; return; }
+  const a = taxCompute(taxState, TAX_RULES), b = taxCompute(taxTryInput(), TAX_RULES);
+  const usedA = a.deductions.total + a.donation.total, usedB = b.deductions.total + b.donation.total;
+  const counted = usedB - usedA, wasted = Math.max(0, spent - counted);
+  const saved = a.burden - b.burden;
+  const res = x => x.credits > 0
+    ? (x.payable > 0.5 ? `จ่ายเพิ่ม ${fmt(Math.round(x.payable))}` : x.payable < -0.5 ? `ได้คืน ${fmt(Math.round(-x.payable))}` : 'พอดี')
+    : `จ่าย ${fmt(Math.round(x.tax))}`;
+  const row = (k, x, y, diff) => `<tr><td>${k}</td><td class="tx-num">${x}</td><td class="tx-num">${y}</td><td class="tx-num">${diff}</td></tr>`;
+  const sg = v => (v > 0 ? '+' : v < 0 ? '-' : '') + fmt(Math.abs(Math.round(v)));
+  const sg0 = v => (v < -0.5 ? '-' : '') + fmt(Math.abs(Math.round(v)));
+  out.innerHTML = `<table class="tx-table tx-try-t">
+      <tr><td><b>รายการ</b></td><td class="tx-num">ก่อนวางแผน</td><td class="tx-num">หลังวางแผน</td><td class="tx-num">ผลต่าง</td></tr>
+      ${row('ค่าลดหย่อนและเงินบริจาค', fmt(Math.round(usedA)), fmt(Math.round(usedB)), sg(usedB - usedA))}
+      ${row('เงินได้สุทธิ', fmt(Math.round(a.netIncome)), fmt(Math.round(b.netIncome)), sg(b.netIncome - a.netIncome))}
+      ${row('อัตราภาษีขั้นสูงสุด', Math.round(a.topRate*100) + '%', Math.round(b.topRate*100) + '%', '')}
+      ${row('ภาษีที่ต้องเสีย', fmt(Math.round(a.tax)), fmt(Math.round(b.tax)), sg(b.tax - a.tax))}
+      ${row('ผลตอนยื่นแบบ', res(a), res(b), '')}
+      ${row('<b>ภาระภาษีทั้งปี</b>', sg0(a.burden), sg0(b.burden), `<b>${saved > 0 ? 'ประหยัด ' + fmt(Math.round(saved)) : sg(b.burden - a.burden)}</b>`)}
+    </table>
+    <div class="tx-try-cards">
+      <div><div class="tx-headline-k">เงินที่ใช้เพิ่มตามแผน</div><div class="tx-headline-v">${fmt(Math.round(spent))}</div></div>
+      <div><div class="tx-headline-k">ภาษีที่ประหยัดได้</div><div class="tx-headline-v">${fmt(Math.round(Math.max(0, saved)))}</div></div>
+      <div><div class="tx-headline-k">คิดเป็นเงินคืนต่อเงินที่จ่ายเพิ่ม</div><div class="tx-headline-v">${(Math.max(0, saved) / spent * 100).toFixed(1)}%</div></div>
+    </div>
+    ${wasted > 0.5 ? `<div class="tx-pack-warn">มี ${fmt(Math.round(wasted))} บาทที่ใช้ลดหย่อนไม่ได้ เพราะเกินเพดานหรือเงื่อนไขของรายการนั้น ดูรายละเอียดได้ในผลการคำนวณด้านบนหลังกรอกจริง</div>` : ''}
+    <p class="meta" style="margin-top:10px;">ต้องจ่ายเบี้ยและซื้อกองทุนภายใน 31 ธ.ค. ${TAX_RULES.taxYear} จึงจะใช้สิทธิในปีภาษีนี้ได้
+      ควรเลือกให้ตรงกับเป้าหมายการเงินและความเสี่ยงที่รับได้ ไม่ใช่เพื่อลดภาษีอย่างเดียว</p>`;
 }
 
 function renderTaxPage(){
@@ -20638,19 +20970,52 @@ function renderTaxPage(){
         <button class="tx-mode${taxState.mode==='full'?' on':''}" onclick="setTaxMode('full')">
           <b>กรอกละเอียด</b><span>ครบทุกประเภทเงินได้และทุกค่าลดหย่อน</span></button>
       </div>
+      <div class="tx-try-btns">
+        <button type="button" class="btn btn-ghost" onclick="taxFillSample()">ลองใส่ข้อมูลตัวอย่าง</button>
+        <button type="button" class="btn btn-ghost" onclick="taxClear()">ล้างข้อมูล</button>
+      </div>
     </div>
     <div class="content-card">
       <h2>รายได้ทั้งปี</h2>
       <p class="meta">กรอกเป็นยอดทั้งปีก่อนหักอะไร แต่ละประเภทเลือกวิธีหักค่าใช้จ่ายได้เอง
         และจะมีบรรทัดบอกทันทีว่าหักได้เท่าไร</p>
       <div id="taxIncomeForm" class="tx-grid">${renderTaxIncomeForm()}</div>
+      ${renderTaxPaidForm()}
     </div>
     <div class="content-card">
       <h2>ค่าลดหย่อนที่มีอยู่แล้ว</h2>
       <p class="meta">กรอกเฉพาะที่จ่ายจริงในปีภาษีนี้ ระบบจะตัดให้เองถ้าเกินเพดาน พร้อมบอกว่าถูกตัดเพราะอะไร</p>
       ${renderTaxDeductionForm()}
     </div>
-    <div id="taxResult"></div>`;
+    <div id="taxResult"></div>
+    <div id="taxTry" hidden></div>
+    <div class="content-card tx-contact">
+      <h2>อยากให้ช่วยวางแผนภาษีควบคู่กับประกัน</h2>
+      <p class="meta">ส่งตัวเลขจากหน้านี้มาคุยกันได้ ผมช่วยดูว่าค่าลดหย่อนก้อนไหนควรเป็นประกันที่ได้ความคุ้มครองไปด้วย
+        และก้อนไหนควรเก็บไว้เป็นสภาพคล่อง</p>
+      <div class="tx-try-btns">
+        <a class="btn tx-line-btn" href="https://line.me/R/ti/p/@doctorguginsurance" target="_blank" rel="noopener">💬 แอดไลน์ปรึกษา @doctorguginsurance</a>
+        <a class="btn btn-ghost" href="tel:0852312027">📞 085-231-2027</a>
+      </div>
+    </div>
+    <div class="content-card tx-note-card">
+      <div class="tx-note-t">ข้อจำกัดความรับผิดชอบ</div>
+      <ul class="tx-note-list">
+        <li>เครื่องมือนี้ช่วยคำนวณภาษีเงินได้บุคคลธรรมดาเบื้องต้นเท่านั้น ผลลัพธ์เป็นการประมาณการ
+          <b>ไม่มีผลผูกพันทางกฎหมาย</b> และไม่ใช่การยื่นแบบหรือการประเมินภาษีของกรมสรรพากร</li>
+        <li>ก่อนยื่นแบบ ผู้ใช้ต้องตรวจหลักเกณฑ์ เงื่อนไข และเอกสารประกอบของค่าลดหย่อนแต่ละรายการกับกรมสรรพากรเอง</li>
+        <li>รายการลดหย่อนอ้างอิงข้อมูลปีภาษี ${TAX_RULES.taxYear} ตรวจล่าสุดเมื่อ ${TAX_RULES.verifiedAt}
+          และอาจเปลี่ยนตามประกาศของทางราชการ</li>
+        <li>ผลการวางแผนไม่ใช่คำแนะนำการลงทุนหรือการซื้อผลิตภัณฑ์ใด ๆ ควรเลือกให้ตรงกับเป้าหมายการเงินและความเสี่ยงที่รับได้
+          ไม่ใช่เพื่อลดภาษีอย่างเดียว</li>
+        <li>ผมเป็นแพทย์และตัวแทนประกันชีวิต ไม่ใช่ผู้สอบบัญชีหรือที่ปรึกษาภาษี ถ้ามีรายได้หลายทางหรือมูลค่าสูง
+          ควรปรึกษาผู้เชี่ยวชาญด้านภาษีด้วย</li>
+        <li>ตัวเลขที่กรอกในหน้านี้คำนวณบนเครื่องของท่านเท่านั้น ไม่ได้ส่งไปเก็บที่ใด</li>
+      </ul>
+      <p class="tx-removed"><b>รายการที่ไม่มีแล้วในปีภาษีนี้</b><br>
+        ${TAX_RULES.removedThisYear.map(x => `${x.label} — ${x.reason}${x.showNote && x.note ? ` (${x.note})` : ''}`).join('<br>')}</p>
+    </div>`;
+  renderTaxTry();
   renderTaxResult();
 }
 
