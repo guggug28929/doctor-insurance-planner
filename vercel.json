@@ -52,6 +52,10 @@
       "destination": "/index.html"
     },
     {
+      "source": "/policy-review",
+      "destination": "/index.html"
+    },
+    {
       "source": "/unit-linked",
       "destination": "/index.html"
     },

@@ -2036,7 +2036,30 @@
   .tx-info{margin-top:10px;padding:10px 13px;border-radius:10px;background:#fdf6f9;font-size:.84rem;line-height:1.75;}
   .tx-info-n{font-size:.76rem;color:#8b7480;margin-top:3px;}
   /* หมายเหตุตารางเบี้ยท้ายเว็บเป็นของหน้าคำนวณเบี้ย ไม่เกี่ยวกับภาษีหรือการวางแผนเกษียณ */
-  body:has(#page-tax.active) .foot-note, body:has(#page-retire.active) .foot-note{display:none;}
+  body:has(#page-tax.active) .foot-note, body:has(#page-retire.active) .foot-note, body:has(#page-review.active) .foot-note{display:none;}
+  .rv-row{display:flex;gap:12px;padding:12px 14px;border-radius:12px;border:1px solid var(--line);margin-top:10px;background:#fff;
+    -webkit-print-color-adjust:exact;print-color-adjust:exact;break-inside:avoid;}
+  .rv-dot{flex:0 0 18px;height:18px;border-radius:50%;margin-top:3px;background:#b9b0b4;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+  .rv-green{background:#f0faf4;} .rv-green .rv-dot{background:#2a8f6a;} .rv-green .rv-word{color:#1f7a45;}
+  .rv-yellow{background:#fff9e8;} .rv-yellow .rv-dot{background:#e0a100;} .rv-yellow .rv-word{color:#9a6b00;}
+  .rv-red{background:#fff1f3;} .rv-red .rv-dot{background:#d23c3c;} .rv-red .rv-word{color:#b3261e;}
+  .rv-unknown{background:#f7f5f6;} .rv-unknown .rv-word{color:#6b5a62;}
+  .rv-main{flex:1;min-width:0;}
+  .rv-main p{font-size:.88rem;line-height:1.7;margin:4px 0;}
+  .rv-title{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;}
+  .rv-word{font-size:.78rem;font-weight:700;padding:1px 9px;border-radius:999px;background:#fff;border:1px solid currentColor;}
+  .rv-nums{font-size:.84rem;color:#6b5a62;} .rv-nums b{color:#3a2a32;margin-right:8px;}
+  .rv-extra{font-size:.8rem;color:#8b7480;margin-top:3px;}
+  .rv-main .tx-try-btns{margin-top:6px;}
+  .rv-notes{margin:6px 0 0 18px;font-size:.86rem;line-height:1.75;} .rv-notes li{margin-bottom:6px;}
+  .rv-policy{border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;margin-top:12px;background:#fffdfe;}
+  .rv-policy-h{display:flex;justify-content:space-between;align-items:center;gap:10px;}
+  .rv-rider{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-top:10px;padding:10px;border-radius:10px;background:#fdf6f9;}
+  .rv-cv{margin-top:12px;padding:10px 12px;border-radius:10px;background:#f7fbff;border:1px dashed #b9d3ee;}
+  .rv-cv .meta{line-height:1.7;}
+  .rv-cv-out{margin-top:8px;}
+  .rv-ptable td{white-space:normal;}
+  @media print{ body.rv-printing #page-review .content-card:not(.rv-report){display:none !important;} }
   .rt-line{margin-top:12px;font-size:.88rem;color:#6b5a62;}
   .rt-line b{color:var(--pink-deep);font-size:1.05rem;}
   .rt-tablewrap{overflow-x:auto;}
@@ -3199,6 +3222,7 @@ html.lang-en .ai-plan-card.recommended::before{content:"Top pick";}
       <button data-page="hospitals">ค้นหา รพ.</button>
       <button data-page="tax">วางแผนภาษี</button>
       <button data-page="retire">วางแผนเกษียณ</button>
+      <button data-page="review">รีวิวประกันที่มี</button>
       <button data-page="smileclub">Smile Club</button>
       <button data-page="contact">ติดต่อหมอกึ๊ก</button>
       <!-- แผน HNW ย้ายไปเป็นทางเข้าในหน้าแผนทั้งหมด แต่ยังต้องอยู่ใน #navbar
@@ -5160,6 +5184,10 @@ html.lang-en .ai-plan-card.recommended::before{content:"Top pick";}
   <div class="wrap"><div id="retireContent"></div></div>
 </div>
 
+<div id="page-review" class="page">
+  <div class="wrap"><div id="reviewContent"></div></div>
+</div>
+
 <div id="page-unitlinked" class="page">
   <div class="wrap"><div id="ulContent"></div></div>
 </div>
@@ -5212,7 +5240,7 @@ html.lang-en .ai-plan-card.recommended::before{content:"Top pick";}
 
 
 <script>
-const DATA_VERSION = '2026-12-13a';   // bump เมื่อแก้ไฟล์ใน data/ เพื่อบังคับให้โหลดใหม่
+const DATA_VERSION = '2026-12-13b';   // bump เมื่อแก้ไฟล์ใน data/ เพื่อบังคับให้โหลดใหม่
 const ratesRequest = new XMLHttpRequest();
 ratesRequest.open("GET", "/data/premium-rates.json?v=" + DATA_VERSION, false);
 ratesRequest.send(null);
@@ -12197,6 +12225,7 @@ const PAGE_ROUTES = {
   faq: '/faq',
   tax: '/tax-planner',
   retire: '/retirement-planner',
+  review: '/policy-review',
   unitlinked: '/unit-linked',
   smileclub: '/smile-club',
   hospitals: '/hospitals',
@@ -19484,6 +19513,7 @@ function showPage(name, options = {}){
   if(name === 'home' && typeof renderHomeArticles === 'function') renderHomeArticles();
   if(name === 'tax' && typeof renderTaxPage === 'function') renderTaxPage();
   if(name === 'retire' && typeof renderRetirePage === 'function') renderRetirePage();
+  if(name === 'review' && typeof renderReviewPage === 'function') renderReviewPage();
   if(name === 'unitlinked' && typeof renderUnitLinkedPage === 'function') renderUnitLinkedPage();
   if(name === 'smileclub' && typeof renderSmileClubPage === 'function') renderSmileClubPage();
   if(name === 'hospitals' && typeof renderSmnPanel === 'function') renderSmnPanel(); /* วางก่อน hnInit เพื่อให้แผงขึ้นแม้ตัวค้นหาโหลดข้อมูลไม่สำเร็จ */
@@ -21403,6 +21433,603 @@ function renderRetireOut(){
       เงินก้อนที่ต้องมีคิดจากการจ่ายต้นปีที่โตตามเงินเฟ้อ ด้วยผลตอบแทนที่แท้จริง (ผลตอบแทน − เงินเฟ้อ) ÷ (1 + เงินเฟ้อ) ·
       ออมเพิ่มคิดแบบออมปลายงวดจนถึงวันเกษียณ</p>
     <div class="tx-try-btns"><button type="button" class="btn btn-ghost" onclick="window.print()">พิมพ์ / บันทึกเป็น PDF</button></div>`);
+}
+
+/* ---------- หน้ารีวิวกรมธรรม์ ----------
+   สองชั้นในหน้าเดียว ใช้รายงานรูปแบบเดียวกัน
+   1) เช็กเอง: ลูกค้าตอบคำถามง่าย ๆ ไม่ต้องเปิดเล่ม ไม่รู้ให้เว้นว่าง ได้ไฟ 5 ดวงพร้อมคำอธิบายภาษาชาวบ้าน
+   2) กรอกจากเล่มกรมธรรม์: ตัวแทนหรือคนที่มีเล่มกรอกทีละฉบับ พร้อมสัญญาเพิ่มเติมและมูลค่าเวนคืนจากตารางท้ายเล่ม
+   เกณฑ์ "พอ/ขาด" ทั้งหมดอ่านจาก data/review-rules.json ไม่ฝังตัวเลขในโค้ด
+   มูลค่าเวนคืนไม่คำนวณเอง ใช้ตัวเลขที่อ่านจากตารางเท่านั้น และไม่มีอัตราเบี้ยของบริษัทใดในหน้านี้
+   ทุกอย่างคำนวณบนเครื่องผู้ใช้ ไม่ส่งข้อมูลไปเก็บที่ใด */
+let REVIEW_RULES = null;
+try {
+  const req = new XMLHttpRequest();
+  req.open('GET', '/data/review-rules.json?v=' + DATA_VERSION, false);
+  req.send(null);
+  if(req.status >= 200 && req.status < 400) REVIEW_RULES = JSON.parse(req.responseText);
+} catch(e){ console.error('โหลด เกณฑ์รีวิวกรมธรรม์ ไม่สำเร็จ', e); }
+
+const REVIEW_POLICY_TYPES = {
+  whole: 'ตลอดชีพ', endow: 'สะสมทรัพย์', term: 'ชั่วระยะเวลา', ul: 'ควบการลงทุน (Unit Linked / Universal Life)',
+  annuity: 'บำนาญ', standalone: 'ไม่มีทุนชีวิต (สุขภาพ อุบัติเหตุ หรือโรคร้ายแรงที่ซื้อแยก)',
+};
+const REVIEW_RIDER_TYPES = {
+  ipd_lump: 'สุขภาพผู้ป่วยใน แบบเหมาจ่าย', ipd_separate: 'สุขภาพผู้ป่วยใน แบบแยกค่าใช้จ่าย',
+  ci: 'โรคร้ายแรง จ่ายเงินก้อน', cancer_med: 'ค่ารักษามะเร็งหรือไตวาย (เฉพาะโรค)',
+  pa: 'อุบัติเหตุ เสียชีวิตหรือทุพพลภาพ', pa_med: 'ค่ารักษาจากอุบัติเหตุ', term: 'ชีวิตเพิ่ม (ชั่วระยะเวลา)',
+  opd: 'ผู้ป่วยนอก (OPD)', hb: 'ชดเชยรายวัน', wp: 'ยกเว้นเบี้ย (WP / PB)', other: 'อื่น ๆ',
+};
+const REVIEW_DEFAULT = {
+  mode: 'quick', name: '',
+  age: null, monthlyIncome: null, tier: 'private',
+  dependents: 'no', supportMonthly: 0, supportYears: null, debts: 0,
+  groupIpd: 0, groupLife: 0,
+  retireSaved: 0, retireMonthly: 0, retireExpense: null,
+  q: {healthType: '', healthLimit: null, healthRoom: null, lifeSum: null, ciSum: null, paSum: null, premiumYear: null},
+  policies: [],
+};
+const reviewState = JSON.parse(JSON.stringify(REVIEW_DEFAULT));
+
+function reviewNewPolicy(){
+  const y = currentBEYear();
+  return {company: '', name: '', type: 'whole', sum: 0, premium: 0, startBE: y, payYears: 20, coverAge: 99,
+    cv: null, cvUnit: 'baht', received: 0, paidOverride: null, pensionYear: 0, pensionFrom: 60, pensionTo: 85, riders: []};
+}
+function reviewNewRider(){ return {type: 'ipd_lump', amount: 0, room: 0, endAge: null, premium: 0}; }
+
+/** ค่าที่ว่างคือ "ไม่รู้" ต่างจาก 0 ที่แปลว่า "ไม่มี" */
+function reviewKnown(v){ return v !== null && v !== undefined && v !== '' && !Number.isNaN(Number(v)); }
+
+/** รวมความคุ้มครองทุกฉบับเป็นยอดต่อด้าน ใช้ได้ทั้งสองโหมด */
+function reviewTotals(s, R){
+  const n = x => Number(x) || 0;
+  const t = {lifeInd: 0, lifeKnown: true, ipdInd: 0, ipdKnown: true, ipdSeparateOnly: false, ipdRoom: null,
+    ipdEndAge: null, ciSum: 0, ciKnown: true, paSum: 0, paKnown: true, premiumYear: 0, premiumKnown: true,
+    pensions: [], policies: []};
+  if(s.mode === 'quick'){
+    const q = s.q || {};
+    t.lifeKnown = reviewKnown(q.lifeSum); t.lifeInd = n(q.lifeSum);
+    if(q.healthType === 'none'){ t.ipdInd = 0; }
+    else if(q.healthType === 'lump' || q.healthType === 'separate'){
+      t.ipdKnown = reviewKnown(q.healthLimit); t.ipdInd = n(q.healthLimit);
+      t.ipdSeparateOnly = q.healthType === 'separate';
+    } else { t.ipdKnown = false; }
+    if(reviewKnown(q.healthRoom) && n(q.healthRoom) > 0) t.ipdRoom = n(q.healthRoom);
+    t.ciKnown = reviewKnown(q.ciSum); t.ciSum = n(q.ciSum);
+    t.paKnown = reviewKnown(q.paSum); t.paSum = n(q.paSum);
+    t.premiumKnown = reviewKnown(q.premiumYear); t.premiumYear = n(q.premiumYear);
+    return t;
+  }
+  const nowBE = currentBEYear();
+  let lumpSum = 0, sepSum = 0;
+  for(const p of (s.policies || [])){
+    const riders = p.riders || [];
+    const riderPremium = riders.reduce((a, r) => a + n(r.premium), 0);
+    t.premiumYear += n(p.premium) + riderPremium;
+    if(p.type !== 'standalone' && p.type !== 'annuity') t.lifeInd += n(p.sum);
+    if(p.type === 'annuity' && n(p.pensionYear) > 0)
+      t.pensions.push({amount: n(p.pensionYear), start: n(p.pensionFrom), end: n(p.pensionTo)});
+    for(const r of riders){
+      const a = n(r.amount);
+      if(r.type === 'ipd_lump') lumpSum += a;
+      if(r.type === 'ipd_separate') sepSum += a;
+      if(r.type === 'ipd_lump' || r.type === 'ipd_separate'){
+        if(n(r.room) > 0) t.ipdRoom = Math.max(t.ipdRoom || 0, n(r.room));
+        if(reviewKnown(r.endAge) && n(r.endAge) > 0) t.ipdEndAge = Math.max(t.ipdEndAge || 0, n(r.endAge));
+      }
+      if(r.type === 'ci') t.ciSum += a;
+      if(r.type === 'pa') t.paSum += a;
+      if(r.type === 'term') t.lifeInd += a;
+    }
+    // ปีกรมธรรม์ปัจจุบัน และเบี้ยสัญญาหลักที่จ่ายไปแล้วโดยประมาณ (จ่ายต้นปีกรมธรรม์ทุกปีจนครบระยะชำระ)
+    const policyYear = Math.max(1, nowBE - n(p.startBE) + 1);
+    const paidYears = Math.min(n(p.payYears) || policyYear, policyYear);
+    const paid = reviewKnown(p.paidOverride) ? n(p.paidOverride) : n(p.premium) * paidYears;
+    const cvBaht = reviewKnown(p.cv) ? (p.cvUnit === 'per1000' ? n(p.cv) * n(p.sum) / 1000 : n(p.cv)) : null;
+    const back = cvBaht === null ? null : cvBaht + n(p.received);
+    t.policies.push({p, policyYear, paidYears, paid, cvBaht, back, backRatio: back !== null && paid > 0 ? back / paid : null,
+      hasHealth: riders.some(r => r.type === 'ipd_lump' || r.type === 'ipd_separate' || r.type === 'opd' || r.type === 'cancer_med'),
+      riderPremium});
+  }
+  t.ipdInd = lumpSum + sepSum;
+  t.ipdSeparateOnly = sepSum > 0 && lumpSum === 0;
+  return t;
+}
+
+const REVIEW_ORDER = {red: 0, yellow: 1, green: 2};
+function reviewLight(ratio, greenAt, yellowAt){
+  if(ratio === null || ratio === undefined || Number.isNaN(ratio)) return 'unknown';
+  return ratio >= greenAt ? 'green' : ratio >= yellowAt ? 'yellow' : 'red';
+}
+function reviewCap(light, cap){
+  if(light === 'unknown' || !cap) return light;
+  return REVIEW_ORDER[light] > REVIEW_ORDER[cap] ? cap : light;
+}
+
+/** คำนวณผลรีวิวทั้งหน้า เป็นฟังก์ชันบริสุทธิ์ (ใช้ retireCompute ของหน้าวางแผนเกษียณ) */
+function reviewCompute(s, R){
+  const n = x => Number(x) || 0;
+  const t = reviewTotals(s, R);
+  const G = R.light.greenAt, Y = R.light.yellowAt;
+  const yearIncome = n(s.monthlyIncome) * 12;
+  const tier = R.health.tiers[s.tier] || R.health.tiers[R.health.defaultTier];
+  const groupIpd = n(s.groupIpd), groupLife = n(s.groupLife);
+  const notes = [];
+  const areas = [];
+
+  // สุขภาพ: วงเงินผู้ป่วยในต่อครั้งหรือต่อปี เทียบกับระดับโรงพยาบาลที่อยากใช้
+  {
+    const have = t.ipdInd + groupIpd;
+    const known = t.ipdKnown || groupIpd > 0;
+    let light = known ? reviewLight(have / tier.target, G, Y) : 'unknown';
+    const flags = [];
+    if(light !== 'unknown' && t.ipdSeparateOnly){ light = reviewCap(light, R.health.separateExpenseMaxLight); flags.push('separate'); }
+    if(light !== 'unknown' && groupIpd > 0 && t.ipdInd / tier.target < G){ light = reviewCap(light, R.health.groupOnlyMaxLight); flags.push('group'); }
+    if(t.ipdRoom && t.ipdRoom < tier.room) flags.push('room');
+    if(t.ipdEndAge && t.ipdEndAge < R.health.endAgeWarnBelow) flags.push('endAge');
+    areas.push({id: 'health', have, haveInd: t.ipdInd, haveGrp: groupIpd, target: tier.target, light, flags, tierLabel: tier.label, tierRoom: tier.room, room: t.ipdRoom, endAge: t.ipdEndAge});
+  }
+  // ชีวิต: หนี้ที่ค้าง + ค่าใช้จ่ายของคนที่พึ่งรายได้เรา × จำนวนปี (ไม่มีคนพึ่งและไม่มีหนี้ ใช้แค่ค่าใช้จ่ายสุดท้าย)
+  {
+    const dep = s.dependents === 'yes';
+    const years = reviewKnown(s.supportYears) ? n(s.supportYears) : R.life.defaultSupportYears;
+    const target = Math.max(R.life.finalExpense, n(s.debts) + (dep ? n(s.supportMonthly) * 12 * years : 0));
+    const have = t.lifeInd + groupLife;
+    let light = (t.lifeKnown || groupLife > 0) ? reviewLight(have / target, G, Y) : 'unknown';
+    const flags = [];
+    if(!dep && n(s.debts) <= 0){ flags.push('noNeed'); if(light === 'red') light = 'yellow'; }
+    if(light !== 'unknown' && groupLife > 0 && t.lifeInd / target < G){ light = reviewCap(light, 'yellow'); flags.push('group'); }
+    areas.push({id: 'life', have, haveInd: t.lifeInd, haveGrp: groupLife, target, light, flags, years});
+  }
+  // โรคร้ายแรง: เงินก้อนแทนรายได้ช่วงหยุดงานรักษาตัว
+  {
+    const target = Math.max(R.ci.minTarget, yearIncome * R.ci.incomeYears);
+    const light = t.ciKnown ? reviewLight(t.ciSum / target, G, Y) : 'unknown';
+    areas.push({id: 'ci', have: t.ciSum, target, light, flags: [], incomeYears: yearIncome > 0 ? t.ciSum / yearIncome : null});
+  }
+  // อุบัติเหตุ: เงินก้อนกรณีทุพพลภาพหรือเสียชีวิต ค่ารักษาจากอุบัติเหตุส่วนใหญ่ประกันสุขภาพจ่ายแล้ว
+  {
+    const target = Math.max(R.pa.minTarget, yearIncome * R.pa.incomeYears);
+    let light = t.paKnown ? reviewLight(t.paSum / target, G, Y) : 'unknown';
+    const flags = [];
+    if(light === 'red' && areas[0].light === 'green'){ light = 'yellow'; flags.push('healthCovers'); }
+    areas.push({id: 'pa', have: t.paSum, target, light, flags});
+  }
+  // เกษียณ: ใช้สูตรเดียวกับหน้าวางแผนเกษียณ แบบย่อ
+  {
+    const RR = R.retire;
+    const expense = reviewKnown(s.retireExpense) ? n(s.retireExpense) : n(s.monthlyIncome) * RR.expenseShareOfIncome;
+    let light = 'unknown', rc = null;
+    if(expense > 0 && n(s.age) > 0){
+      rc = retireCompute({
+        age: n(s.age), retireAge: Math.max(RR.retireAge, n(s.age)), lifeAge: RR.lifeAge,
+        monthlyExpense: expense, inflation: RR.inflation, medicalYear: 0, medicalInflation: 0, postReturn: RR.postReturn,
+        assets: [{name: 'retire', pv: n(s.retireSaved), ret: RR.preReturn}],
+        pvd: {balance: 0, ret: RR.preReturn, salary: n(s.retireMonthly), ee: 100, er: 0, growth: 0},
+        incomes: t.pensions.map(x => ({name: 'pension', amount: x.amount, start: x.start, end: x.end, growth: 0, ret: 0})),
+        saveReturn: RR.preReturn,
+      });
+      light = reviewLight(rc.coverage, RR.greenAt, RR.yellowAt);
+    }
+    areas.push({id: 'retire', have: rc ? rc.have : 0, target: rc ? rc.need : 0, light, flags: [], expense, rc});
+  }
+  // ภาระเบี้ย: เบี้ยรวมต่อปีเทียบรายได้ทั้งปี
+  let burden = {light: 'unknown', ratio: null, premiumYear: t.premiumYear};
+  if(t.premiumKnown && yearIncome > 0 && t.premiumYear > 0){
+    const ratio = t.premiumYear / yearIncome, P = R.premiumBurden;
+    burden = {ratio, premiumYear: t.premiumYear, light: ratio <= P.okAtOrBelow ? 'green' : ratio <= P.heavyAbove ? 'yellow' : 'red'};
+  }
+
+  // จุดที่ควรรู้ เฉพาะโหมดกรอกจากเล่ม
+  if(s.mode === 'detail'){
+    for(const x of t.policies){
+      const label = (x.p.name || REVIEW_POLICY_TYPES[x.p.type] || '').trim();
+      if(x.backRatio !== null && x.backRatio < 1) notes.push({k: 'cvLow', label, ratio: x.backRatio});
+      if(x.p.type === 'ul') notes.push({k: 'ul', label});
+      if(x.hasHealth) notes.push({k: 'riderRenew', label});
+    }
+  }
+  if(areas[0].flags.includes('separate')) notes.push({k: 'separate'});
+  if(areas[0].flags.includes('room')) notes.push({k: 'room', room: areas[0].room, tierRoom: areas[0].tierRoom});
+  if(areas[0].flags.includes('endAge')) notes.push({k: 'endAge', endAge: areas[0].endAge});
+  if(groupIpd > 0 || groupLife > 0) notes.push({k: 'group'});
+  notes.push({k: 'noCancelFirst'});
+
+  return {areas, burden, notes, totals: t, yearIncome};
+}
+
+/* ---------- ตั้งค่า state จากช่องกรอก ---------- */
+function reviewNum(v){ return v === '' || v === null || v === undefined ? null : (parseFloat(v) || 0); }
+function setReview(key, val){
+  if(['mode', 'tier', 'dependents', 'name'].includes(key)){
+    reviewState[key] = val;
+    if(key === 'mode' && val === 'detail' && !reviewState.policies.length) reviewState.policies.push(reviewNewPolicy());
+    if(key !== 'name') return renderReviewPage();
+  } else reviewState[key] = reviewNum(val);
+  reviewDebounce();
+}
+function setReviewQ(key, val){
+  reviewState.q[key] = key === 'healthType' ? val : reviewNum(val);
+  if(key === 'healthType') return renderReviewPage();
+  reviewDebounce();
+}
+function setReviewPolicy(i, key, val){
+  const p = reviewState.policies[i]; if(!p) return;
+  const text = ['company', 'name', 'type', 'cvUnit'].includes(key);
+  p[key] = text ? val : reviewNum(val);
+  if(key === 'type' || key === 'cvUnit') return renderReviewPage();
+  reviewDebounce();
+}
+function setReviewRider(i, j, key, val){
+  const r = (reviewState.policies[i] || {}).riders?.[j]; if(!r) return;
+  r[key] = key === 'type' ? val : reviewNum(val);
+  if(key === 'type') return renderReviewPage();
+  reviewDebounce();
+}
+function reviewAddPolicy(){ reviewState.policies.push(reviewNewPolicy()); renderReviewPage(); }
+function reviewDelPolicy(i){ reviewState.policies.splice(i, 1); renderReviewPage(); }
+function reviewAddRider(i){ reviewState.policies[i].riders.push(reviewNewRider()); renderReviewPage(); }
+function reviewDelRider(i, j){ reviewState.policies[i].riders.splice(j, 1); renderReviewPage(); }
+function reviewReset(){
+  Object.assign(reviewState, JSON.parse(JSON.stringify(REVIEW_DEFAULT)));
+  renderReviewPage();
+}
+/* ตัวอย่างสำหรับลองดูว่าหน้านี้ทำอะไรได้ ไม่ใช่ข้อมูลลูกค้าจริง */
+function reviewFillSample(){
+  Object.assign(reviewState, JSON.parse(JSON.stringify(REVIEW_DEFAULT)));
+  Object.assign(reviewState, {age: 38, monthlyIncome: 45000, dependents: 'yes', supportMonthly: 15000, supportYears: 15, debts: 1500000, groupIpd: 100000});
+  Object.assign(reviewState.q, {healthType: 'separate', healthLimit: 150000, healthRoom: 3000, lifeSum: 500000, ciSum: 0, paSum: null, premiumYear: 42000});
+  renderReviewPage();
+}
+function reviewFillSampleDetail(){
+  Object.assign(reviewState, JSON.parse(JSON.stringify(REVIEW_DEFAULT)));
+  const y = currentBEYear();
+  Object.assign(reviewState, {mode: 'detail', age: 42, monthlyIncome: 60000, dependents: 'yes', supportMonthly: 20000, supportYears: 12, debts: 2000000,
+    retireSaved: 400000, retireMonthly: 3000});
+  reviewState.policies = [
+    {...reviewNewPolicy(), name: 'ตลอดชีพ ชำระเบี้ย 20 ปี (ตัวอย่าง)', type: 'whole', sum: 500000, premium: 18500, startBE: y - 4, payYears: 20, coverAge: 99,
+      cv: 41, cvUnit: 'per1000',
+      riders: [{type: 'ipd_separate', amount: 120000, room: 2500, endAge: 70, premium: 9800}, {type: 'pa', amount: 500000, room: 0, endAge: null, premium: 1200}]},
+    {...reviewNewPolicy(), name: 'สะสมทรัพย์ 15 ปี (ตัวอย่าง)', type: 'endow', sum: 200000, premium: 30000, startBE: y - 2, payYears: 10, coverAge: 57,
+      cv: 24000, cvUnit: 'baht', received: 4000, riders: []},
+  ];
+  renderReviewPage();
+}
+let reviewTimer = null;
+function reviewDebounce(){ clearTimeout(reviewTimer); reviewTimer = setTimeout(renderReviewOut, 160); }
+
+/* ---------- ส่งต่อไปหน้าที่เลือกแบบประกันได้จริง ---------- */
+function reviewGo(kind){
+  const s = reviewState, age = Number(s.age) || 0;
+  if(kind === 'health'){
+    const by = document.getElementById('ai_birthYear'); if(by && age > 0) by.value = currentBEYear() - age;
+    advisorTab = 'health'; showPage('ai');
+  } else if(kind === 'life'){
+    if(age > 0) lifeAdvisorState.birthYear = currentBEYear() - age;
+    advisorTab = 'life'; showPage('ai');
+  } else if(kind === 'ci'){ showPage('ci-compare'); }
+  else if(kind === 'pa'){ showPage('accident'); }
+  else if(kind === 'retire'){
+    const r = reviewCompute(s, REVIEW_RULES).areas.find(a => a.id === 'retire');
+    Object.assign(retireState, JSON.parse(JSON.stringify(RETIRE_DEFAULT)));
+    if(age > 0) retireState.age = age;
+    retireState.retireAge = Math.max(REVIEW_RULES.retire.retireAge, age);
+    if(r.expense > 0) retireState.monthlyExpense = Math.round(r.expense);
+    retireState.assets = [{name: 'เงินออมเพื่อเกษียณที่มีอยู่', pv: Number(s.retireSaved) || 0, ret: REVIEW_RULES.retire.preReturn}];
+    const inc = Number(s.monthlyIncome) || 0, save = Number(s.retireMonthly) || 0;
+    retireState.pvd = inc > 0 ? {balance: 0, ret: REVIEW_RULES.retire.preReturn, salary: inc, ee: Math.round(save / inc * 1000) / 10, er: 0, growth: 0}
+      : {balance: 0, ret: REVIEW_RULES.retire.preReturn, salary: save, ee: 100, er: 0, growth: 0};
+    retireState.incomes = reviewTotals(s, REVIEW_RULES).pensions.map(x => ({name: 'ประกันบำนาญที่มีอยู่แล้ว', amount: x.amount, start: x.start, end: x.end, growth: 0, ret: 0}));
+    showPage('retire');
+  }
+}
+
+/* ข้อความชวนคุยทาง LINE พร้อมผลไฟแต่ละด้าน ไม่มีข้อมูลสุขภาพ */
+const REVIEW_AREA_TITLE = {health: 'ค่ารักษาพยาบาล', life: 'ประกันชีวิต', ci: 'โรคร้ายแรง', pa: 'อุบัติเหตุ', retire: 'เงินเกษียณ'};
+const REVIEW_LIGHT_WORD = {green: 'พอแล้ว', yellow: 'ควรดูเพิ่ม', red: 'ยังขาด', unknown: 'ยังไม่รู้'};
+function reviewLineUrl(res){
+  const lines = ['สวัสดีครับ อยากให้หมอกึ๊กช่วยรีวิวประกันที่มีอยู่ครับ', 'ผลเช็กเบื้องต้นจากเว็บ:']
+    .concat(res.areas.map(a => '- ' + REVIEW_AREA_TITLE[a.id] + ': ' + REVIEW_LIGHT_WORD[a.light]))
+    .concat(['จะส่งรูปหน้าตารางผลประโยชน์ของกรมธรรม์ตามไปครับ']);
+  return 'https://line.me/R/oaMessage/%40doctorguginsurance/?' + encodeURIComponent(lines.join('\n'));
+}
+
+/* ---------- วาดหน้า ---------- */
+function reviewField(label, val, onInput, hint, opt){
+  const o = opt || {};
+  return `<div class="tx-field${o.wide ? ' tx-field-wide' : ''}"><label>${label}${hint ? hintIcon(hint, 'tx-hint', '?') : ''}</label>
+    <input type="${o.text ? 'text' : 'number'}"${o.text ? '' : ` min="0" step="${o.step || 1000}"`} value="${val === null || val === undefined ? '' : plannerEscapeHtml(String(val))}"
+      placeholder="${o.ph || ''}" oninput="${onInput}"></div>`;
+}
+function reviewSelect(label, val, opts, onChange, hint){
+  return `<div class="tx-field"><label>${label}${hint ? hintIcon(hint, 'tx-hint', '?') : ''}</label><select onchange="${onChange}">
+    ${Object.entries(opts).map(([k, v]) => `<option value="${k}"${k === val ? ' selected' : ''}>${v}</option>`).join('')}</select></div>`;
+}
+
+function renderReviewPage(){
+  const el = document.getElementById('reviewContent');
+  if(!el) return;
+  if(!REVIEW_RULES){ el.innerHTML = '<div class="content-card"><div class="validation-box bad">โหลดเกณฑ์รีวิวไม่สำเร็จ ลองรีเฟรชหน้าอีกครั้ง</div></div>'; return; }
+  const s = reviewState, R = REVIEW_RULES, quick = s.mode === 'quick';
+  const tiers = Object.fromEntries(Object.entries(R.health.tiers).map(([k, v]) => [k, v.label]));
+  el.innerHTML = `
+    <div class="content-card">
+      <h2>รีวิวประกันที่มีอยู่</h2>
+      <p class="meta">ดูว่าประกันที่มีอยู่คุ้มครองพอไหมใน 5 เรื่องสำคัญ: ค่ารักษาพยาบาล ประกันชีวิต โรคร้ายแรง อุบัติเหตุ และเงินเกษียณ
+        ผลออกเป็นไฟเขียว เหลือง แดง พร้อมคำอธิบายว่าแต่ละข้อหมายความว่าอะไร</p>
+      <div class="tx-modes">
+        <button class="tx-mode${quick ? ' on' : ''}" onclick="setReview('mode','quick')">
+          <b>เช็กเองใน 5 นาที</b><span>ไม่ต้องเปิดเล่มกรมธรรม์ ไม่รู้ข้อไหนเว้นว่างไว้</span></button>
+        <button class="tx-mode${quick ? '' : ' on'}" onclick="setReview('mode','detail')">
+          <b>กรอกจากเล่มกรมธรรม์</b><span>ละเอียดทีละฉบับ รวมมูลค่าเวนคืน เหมาะกับตัวแทนหรือคนที่มีเล่มอยู่ในมือ</span></button>
+      </div>
+      <div class="tx-try-btns">
+        <button type="button" class="btn btn-ghost" onclick="${quick ? 'reviewFillSample()' : 'reviewFillSampleDetail()'}">ลองใส่ข้อมูลตัวอย่าง</button>
+        <button type="button" class="btn btn-ghost" onclick="reviewReset()">ล้างข้อมูล</button>
+      </div>
+    </div>
+    <div class="content-card">
+      <h2>1. ข้อมูลพื้นฐาน</h2>
+      <div class="tx-grid">
+        ${quick ? '' : reviewField('ชื่อที่จะแสดงบนรายงาน (ไม่บังคับ)', s.name, "setReview('name',this.value)", 'แสดงบนรายงานที่พิมพ์เท่านั้น ไม่ได้ส่งไปเก็บที่ใด', {text: true})}
+        ${reviewField('อายุ (ปี)', s.age, "setReview('age',this.value)", '', {step: 1})}
+        ${reviewField('รายได้ต่อเดือน', s.monthlyIncome, "setReview('monthlyIncome',this.value)", 'ใช้ตั้งเป้าเงินก้อนโรคร้ายแรง อุบัติเหตุ และเงินเกษียณ')}
+        ${reviewSelect('ถ้าต้องนอนโรงพยาบาล อยากใช้ที่ไหน', s.tier, tiers, "setReview('tier',this.value)",
+          'ใช้ตั้งเป้าวงเงินค่ารักษา โรงพยาบาลเอกชนชั้นนำค่ารักษาต่อครั้งสูงกว่าโรงพยาบาลทั่วไปหลายเท่า')}
+      </div>
+    </div>
+    <div class="content-card">
+      <h2>2. คนที่พึ่งรายได้คุณ และหนี้ที่ค้างอยู่</h2>
+      <div class="tx-grid">
+        ${reviewSelect('มีคนที่ต้องใช้รายได้ของคุณเลี้ยงดูไหม', s.dependents, {no: 'ไม่มี', yes: 'มี เช่น ลูก พ่อแม่ คู่สมรส'}, "setReview('dependents',this.value)")}
+        ${s.dependents === 'yes' ? reviewField('ค่าใช้จ่ายที่คุณรับผิดชอบให้เขาต่อเดือน', s.supportMonthly, "setReview('supportMonthly',this.value)")
+          + reviewField('ต้องดูแลต่ออีกกี่ปี', s.supportYears, "setReview('supportYears',this.value)", 'เช่น จนลูกคนเล็กเรียนจบ ถ้าไม่แน่ใจเว้นว่างไว้ ระบบใช้ ' + R.life.defaultSupportYears + ' ปี', {step: 1, ph: String(R.life.defaultSupportYears)}) : ''}
+        ${reviewField('หนี้ที่ค้างอยู่ทั้งหมด เช่น บ้าน รถ', s.debts, "setReview('debts',this.value)")}
+      </div>
+    </div>
+    ${quick ? renderReviewQuickForm() : renderReviewDetailForm()}
+    <div class="content-card">
+      <h2>${quick ? '4' : '5'}. สวัสดิการจากที่ทำงาน (ถ้ามี)</h2>
+      <p class="meta">นับรวมให้ แต่จะเตือนไว้ เพราะสวัสดิการหายไปเมื่อลาออกหรือเกษียณ</p>
+      <div class="tx-grid">
+        ${reviewField('วงเงินค่ารักษาผู้ป่วยในจากที่ทำงาน', s.groupIpd, "setReview('groupIpd',this.value)", 'ต่อครั้งหรือต่อปี ไม่มีใส่ 0')}
+        ${reviewField('ประกันชีวิตกลุ่มจากที่ทำงาน', s.groupLife, "setReview('groupLife',this.value)", 'ไม่มีใส่ 0')}
+      </div>
+    </div>
+    <div class="content-card">
+      <h2>${quick ? '5' : '6'}. เงินเกษียณ</h2>
+      <div class="tx-grid">
+        ${reviewField('เงินออมที่ตั้งใจเก็บไว้ใช้ตอนเกษียณ (ตอนนี้มีอยู่)', s.retireSaved, "setReview('retireSaved',this.value)", 'เงินฝาก กองทุน RMF กองทุนสำรองเลี้ยงชีพ ประกันสังคมไม่ต้องใส่')}
+        ${reviewField('ออมเพิ่มต่อเดือน', s.retireMonthly, "setReview('retireMonthly',this.value)")}
+        ${reviewField('ค่าใช้จ่ายหลังเกษียณต่อเดือน (ราคาวันนี้)', s.retireExpense, "setReview('retireExpense',this.value)",
+          'ถ้าเว้นว่าง ระบบใช้ ' + Math.round(R.retire.expenseShareOfIncome * 100) + '% ของรายได้ตอนนี้', {ph: 'เว้นว่างได้'})}
+      </div>
+    </div>
+    <div id="reviewReport"></div>
+    <div class="content-card tx-note-card">
+      <div class="tx-note-t">ข้อจำกัดความรับผิดชอบ</div>
+      <ul class="tx-note-list">
+        <li>เป็นการเช็กเบื้องต้นจากข้อมูลที่กรอก ไม่ใช่การยืนยันสิทธิ์หรือผลการเคลม ความคุ้มครองจริงเป็นไปตามเงื่อนไขในกรมธรรม์แต่ละฉบับ</li>
+        <li>เกณฑ์ "พอ" เป็นแนวทางทั่วไปที่หมอกึ๊กใช้ตั้งต้นคุยกับลูกค้า แต่ละคนอาจต้องการมากหรือน้อยกว่านี้</li>
+        <li>มูลค่าเวนคืนใช้ตัวเลขที่ท่านอ่านจากตารางในกรมธรรม์ ระบบไม่ได้คำนวณเอง ยอดจริงให้ยืนยันกับบริษัทประกันก่อนตัดสินใจ</li>
+        <li>อย่ายกเลิกกรมธรรม์เดิมจากผลในหน้านี้อย่างเดียว ควรคุยกับตัวแทนหรือบริษัทประกันก่อน</li>
+        <li>ข้อมูลที่กรอกคำนวณบนเครื่องของท่านเท่านั้น ไม่ได้ส่งไปเก็บที่ใด</li>
+      </ul>
+    </div>`;
+  renderReviewOut();
+}
+
+function renderReviewQuickForm(){
+  const q = reviewState.q;
+  const healthTypes = {'': 'เลือก', none: 'ไม่มี', lump: 'มี แบบเหมาจ่าย (วงเงินก้อนเดียวต่อครั้งหรือต่อปี)',
+    separate: 'มี แบบแยกค่าใช้จ่าย (มีวงเงินย่อยค่าห้อง ค่าผ่าตัด แยกกัน)', unknown: 'มี แต่ไม่รู้ว่าแบบไหน'};
+  const hasHealth = q.healthType === 'lump' || q.healthType === 'separate';
+  return `<div class="content-card">
+      <h2>3. ประกันที่มีอยู่ (ทุกบริษัทรวมกัน)</h2>
+      <p class="meta"><b>ไม่มีให้ใส่ 0 ไม่รู้ให้เว้นว่างไว้</b> ข้อที่ไม่รู้จะขึ้นว่า "ยังไม่รู้" แล้วส่งรูปหน้าตารางผลประโยชน์ให้หมอช่วยดูได้</p>
+      <div class="tx-grid">
+        ${reviewSelect('ประกันค่ารักษาพยาบาลผู้ป่วยใน', q.healthType, healthTypes, "setReviewQ('healthType',this.value)",
+          'ส่วนใหญ่ดูได้จากหน้าตารางผลประโยชน์ ถ้ามีหัวข้อ "ค่าห้อง" "ค่ารักษาทั่วไป" "ค่าผ่าตัด" แยกกันหลายบรรทัด คือแบบแยกค่าใช้จ่าย')}
+        ${hasHealth ? reviewField(q.healthType === 'lump' ? 'วงเงินค่ารักษาต่อครั้งหรือต่อปี' : 'วงเงินสูงสุดที่จ่ายได้ต่อครั้ง (รวมทุกหมวด)', q.healthLimit,
+            "setReviewQ('healthLimit',this.value)", 'ถ้ามีหลายฉบับให้รวมกัน', {ph: 'ไม่รู้เว้นว่าง'})
+          + reviewField('ค่าห้องต่อวัน', q.healthRoom, "setReviewQ('healthRoom',this.value)", '', {ph: 'ไม่รู้เว้นว่าง', step: 500}) : ''}
+        ${reviewField('ทุนประกันชีวิตรวมทุกฉบับ', q.lifeSum, "setReviewQ('lifeSum',this.value)", 'เงินที่ครอบครัวได้ถ้าเสียชีวิต ไม่รวมประกันกลุ่มจากที่ทำงาน', {ph: 'ไม่รู้เว้นว่าง'})}
+        ${reviewField('เงินก้อนเมื่อเป็นโรคร้ายแรง', q.ciSum, "setReviewQ('ciSum',this.value)", 'เช่น ตรวจเจอมะเร็งแล้วได้เงินก้อน ไม่ใช่วงเงินค่ารักษา', {ph: 'ไม่รู้เว้นว่าง'})}
+        ${reviewField('ทุนประกันอุบัติเหตุ', q.paSum, "setReviewQ('paSum',this.value)", 'เงินก้อนกรณีเสียชีวิตหรือทุพพลภาพจากอุบัติเหตุ', {ph: 'ไม่รู้เว้นว่าง'})}
+        ${reviewField('เบี้ยประกันที่จ่ายรวมต่อปี', q.premiumYear, "setReviewQ('premiumYear',this.value)", '', {ph: 'ไม่รู้เว้นว่าง'})}
+      </div>
+    </div>`;
+}
+
+function renderReviewDetailForm(){
+  const s = reviewState, nowBE = currentBEYear();
+  const riderRow = (i, j, r) => {
+    const health = r.type === 'ipd_lump' || r.type === 'ipd_separate';
+    return `<div class="rv-rider">
+      ${reviewSelect('ประเภทสัญญาเพิ่มเติม', r.type, REVIEW_RIDER_TYPES, `setReviewRider(${i},${j},'type',this.value)`)}
+      ${reviewField(health ? 'วงเงินต่อครั้งหรือต่อปี' : r.type === 'hb' ? 'เงินชดเชยต่อวัน' : 'จำนวนเงินเอาประกัน', r.amount, `setReviewRider(${i},${j},'amount',this.value)`,
+        r.type === 'ipd_separate' ? 'แบบแยกค่าใช้จ่าย ให้ใส่ยอดรวมทุกหมวดที่จ่ายได้ต่อครั้งโดยประมาณ' : '')}
+      ${health ? reviewField('ค่าห้องต่อวัน', r.room, `setReviewRider(${i},${j},'room',this.value)`, '', {step: 500})
+        + reviewField('คุ้มครองถึงอายุ', r.endAge, `setReviewRider(${i},${j},'endAge',this.value)`, 'ดูหน้าตารางสัญญาเพิ่มเติม', {step: 1, ph: 'ไม่รู้เว้นว่าง'}) : ''}
+      ${reviewField('เบี้ยต่อปี', r.premium, `setReviewRider(${i},${j},'premium',this.value)`, '', {step: 100})}
+      <button type="button" class="rt-del rt-del-wide" onclick="reviewDelRider(${i},${j})">ลบสัญญาเพิ่มเติมนี้</button>
+    </div>`;
+  };
+  const policyCard = (p, i) => {
+    const year = Math.max(1, nowBE - (Number(p.startBE) || nowBE) + 1);
+    const noLife = p.type === 'standalone';
+    return `<div class="rv-policy">
+      <div class="rv-policy-h"><b>ฉบับที่ ${i + 1}</b><button type="button" class="rt-del" onclick="reviewDelPolicy(${i})">ลบฉบับนี้</button></div>
+      <div class="tx-grid">
+        ${reviewField('บริษัท', p.company, `setReviewPolicy(${i},'company',this.value)`, '', {text: true})}
+        ${reviewField('ชื่อแบบประกัน', p.name, `setReviewPolicy(${i},'name',this.value)`, '', {text: true})}
+        ${reviewSelect('ประเภทสัญญาหลัก', p.type, REVIEW_POLICY_TYPES, `setReviewPolicy(${i},'type',this.value)`,
+          'ดูชื่อแบบประกันที่หน้าตารางกรมธรรม์ ถ้าเป็นประกันสุขภาพที่ซื้อเดี่ยว ๆ ไม่มีทุนชีวิต ให้เลือกข้อสุดท้าย')}
+        ${noLife ? '' : reviewField(p.type === 'annuity' ? 'ทุนประกัน' : 'ทุนประกันชีวิต', p.sum, `setReviewPolicy(${i},'sum',this.value)`)}
+        ${reviewField(noLife ? 'เบี้ยต่อปี' : 'เบี้ยสัญญาหลักต่อปี', p.premium, `setReviewPolicy(${i},'premium',this.value)`, noLife ? '' : 'ไม่รวมเบี้ยสัญญาเพิ่มเติม', {step: 100})}
+        ${reviewField('ปีที่เริ่มสัญญา (พ.ศ.)', p.startBE, `setReviewPolicy(${i},'startBE',this.value)`, 'ดูวันที่เริ่มสัญญาที่หน้าตารางกรมธรรม์', {step: 1})}
+        ${noLife ? '' : reviewField('ชำระเบี้ยกี่ปี', p.payYears, `setReviewPolicy(${i},'payYears',this.value)`, '', {step: 1})
+          + reviewField('คุ้มครองถึงอายุ', p.coverAge, `setReviewPolicy(${i},'coverAge',this.value)`, '', {step: 1})}
+        ${p.type === 'annuity' ? reviewField('เงินบำนาญต่อปี', p.pensionYear, `setReviewPolicy(${i},'pensionYear',this.value)`)
+          + reviewField('รับบำนาญตั้งแต่อายุ', p.pensionFrom, `setReviewPolicy(${i},'pensionFrom',this.value)`, '', {step: 1})
+          + reviewField('ถึงอายุ', p.pensionTo, `setReviewPolicy(${i},'pensionTo',this.value)`, '', {step: 1}) : ''}
+      </div>
+      ${noLife ? '' : `<div class="rv-cv">
+        <div class="tx-sec-t">มูลค่าเวนคืนเงินสด</div>
+        <p class="meta">${year > 1 ? `<span>เปิดตารางท้ายกรมธรรม์หัวข้อ "มูลค่าเวนคืนเงินสด" หรือ "ตารางแสดงมูลค่ากรมธรรม์" แล้วดูแถว</span>
+          <b><span>สิ้นปีกรมธรรม์ที่</span> <span class="rv-year">${fmt(year - 1)}</span></b>
+          <span>ซึ่งเป็นปีล่าสุดที่ครบแล้ว (ประมาณจากปีที่เริ่มสัญญา)</span>`
+          : '<span>ฉบับนี้ยังไม่ครบปีกรมธรรม์แรก ส่วนใหญ่ยังไม่มีมูลค่าเวนคืน</span>'}
+          <span>ส่วนใหญ่ตารางพิมพ์เป็นจำนวนเงินต่อทุนประกัน 1,000 บาท ถ้าเป็นแบบนั้นให้เลือกหน่วย "ต่อทุน 1,000 บาท" ระบบจะคูณกับทุนให้</span></p>
+        <div class="tx-grid">
+          ${reviewField('ตัวเลขในตาราง', p.cv, `setReviewPolicy(${i},'cv',this.value)`, '', {step: 1, ph: 'ไม่รู้เว้นว่าง'})}
+          ${reviewSelect('หน่วยของตัวเลข', p.cvUnit, {baht: 'บาท (ยอดรวมแล้ว)', per1000: 'ต่อทุน 1,000 บาท'}, `setReviewPolicy(${i},'cvUnit',this.value)`)}
+          ${reviewField('เงินคืนหรือเงินปันผลที่รับไปแล้ว', p.received, `setReviewPolicy(${i},'received',this.value)`, 'ใส่เพื่อเทียบได้ครบ ไม่รู้ใส่ 0')}
+          ${reviewField('เบี้ยสัญญาหลักที่จ่ายไปแล้วรวม', p.paidOverride, `setReviewPolicy(${i},'paidOverride',this.value)`,
+            'เว้นว่างได้ ระบบประมาณจากเบี้ยต่อปี × จำนวนปีที่จ่ายมา', {ph: 'เว้นว่างได้'})}
+        </div>
+        <div class="rv-cv-out" data-policy="${i}"></div>
+      </div>`}
+      <div class="tx-sec-t" style="margin-top:12px;">สัญญาเพิ่มเติมในฉบับนี้</div>
+      ${(p.riders || []).map((r, j) => riderRow(i, j, r)).join('')}
+      <div class="tx-try-btns"><button type="button" class="btn btn-ghost" onclick="reviewAddRider(${i})">+ เพิ่มสัญญาเพิ่มเติม</button></div>
+    </div>`;
+  };
+  return `<div class="content-card">
+      <h2>3. กรมธรรม์ทีละฉบับ</h2>
+      <p class="meta">กรอกจากหน้าตารางกรมธรรม์ (หน้าที่มีชื่อแบบ ทุน เบี้ย และวันเริ่มสัญญา) ใส่ทุกฉบับที่มี ทุกบริษัท</p>
+      ${s.policies.map(policyCard).join('')}
+      <div class="tx-try-btns"><button type="button" class="btn" onclick="reviewAddPolicy()">+ เพิ่มกรมธรรม์อีกฉบับ</button></div>
+    </div>
+    <div class="content-card">
+      <h2>4. เบี้ยรวม</h2>
+      <div class="rt-line" id="rvPremium"></div>
+    </div>`;
+}
+
+function renderReviewOut(){
+  const box = document.getElementById('reviewReport');
+  if(!box || !REVIEW_RULES) return;
+  const s = reviewState, R = REVIEW_RULES, res = reviewCompute(s, R), quick = s.mode === 'quick';
+  const set = (id, html) => { const e = document.getElementById(id); if(e) e.innerHTML = html; };
+  if(!quick){
+    set('rvPremium', `<span>เบี้ยรวมทุกฉบับต่อปี</span> <b>${fmt(Math.round(res.totals.premiumYear))}</b> <span>บาท</span>`);
+    res.totals.policies.forEach((x, i) => {
+      const c = document.querySelector(`.rv-cv-out[data-policy="${i}"]`);
+      if(!c) return;
+      c.innerHTML = x.cvBaht === null ? '' : `<table class="tx-table">
+        <tr><td>ถ้าเวนคืนวันนี้ได้ประมาณ</td><td class="tx-num">${fmt(Math.round(x.cvBaht))}</td></tr>
+        ${Number(x.p.received) > 0 ? `<tr><td>รวมเงินที่รับไปแล้ว</td><td class="tx-num">${fmt(Math.round(x.back))}</td></tr>` : ''}
+        <tr><td>เบี้ยสัญญาหลักที่จ่ายไปแล้ว</td><td class="tx-num">${fmt(Math.round(x.paid))}</td></tr>
+        ${x.backRatio !== null ? `<tr><td><b>ได้คืนเทียบกับที่จ่าย</b></td><td class="tx-num"><b>${Math.round(x.backRatio * 100)}%</b></td></tr>` : ''}</table>`;
+    });
+  }
+  const A = Object.fromEntries(res.areas.map(a => [a.id, a]));
+  const word = {green: 'พอแล้ว', yellow: 'ควรดูเพิ่ม', red: 'ยังขาด', unknown: 'ยังไม่รู้'};
+  const explain = a => {
+    if(a.light === 'unknown') return {
+      health: 'ยังไม่รู้วงเงินค่ารักษา ส่งรูปหน้าตารางผลประโยชน์ให้หมอช่วยดูได้',
+      life: 'ยังไม่รู้ทุนประกันชีวิต ส่งรูปหน้าตารางกรมธรรม์ให้หมอช่วยดูได้',
+      ci: 'ยังไม่รู้ว่ามีเงินก้อนโรคร้ายแรงไหม ส่งรูปหน้าตารางกรมธรรม์ให้หมอช่วยดูได้',
+      pa: 'ยังไม่รู้ทุนประกันอุบัติเหตุ ส่งรูปหน้าตารางกรมธรรม์ให้หมอช่วยดูได้',
+      retire: 'กรอกอายุและรายได้ หรือค่าใช้จ่ายหลังเกษียณ เพื่อดูผลข้อนี้'}[a.id];
+    if(a.id === 'health') return {
+      green: 'วงเงินค่ารักษาพอสำหรับโรงพยาบาลระดับที่เลือก แม้เจอโรคหนัก',
+      yellow: 'พอสำหรับการนอนโรงพยาบาลทั่วไป แต่ถ้าเจอโรคหนัก เช่น ผ่าตัดใหญ่ นอนไอซียู หรือมะเร็ง อาจต้องจ่ายส่วนเกินเอง',
+      red: 'ถ้านอนโรงพยาบาลด้วยโรคหนักสักครั้ง วงเงินนี้น่าจะไม่พอ ส่วนเกินต้องจ่ายเอง'}[a.light];
+    if(a.id === 'life' && a.flags.includes('noNeed')) return a.light === 'green'
+      ? 'ไม่มีคนพึ่งรายได้และไม่มีหนี้ ทุนประกันชีวิตไม่จำเป็นต้องสูง'
+      : 'ไม่มีคนพึ่งรายได้และไม่มีหนี้ ทุนประกันชีวิตไม่ต้องสูง แต่ควรมีพอเป็นค่าใช้จ่ายสุดท้ายของตัวเอง';
+    if(a.id === 'life') return {green: 'ถ้าเกิดเรื่องไม่คาดฝัน คนข้างหลังมีเงินพอปิดหนี้และใช้จ่ายตามที่ตั้งไว้',
+        yellow: 'พอปิดหนี้หรือดูแลคนข้างหลังได้บางส่วน ยังไม่ครบตามที่ตั้งไว้',
+        red: 'ถ้าเกิดเรื่องไม่คาดฝัน เงินที่คนข้างหลังได้ยังไม่พอปิดหนี้หรือใช้จ่าย'}[a.light];
+    if(a.id === 'ci') return {
+      green: 'ถ้าป่วยหนักจนต้องหยุดงาน มีเงินก้อนแทนรายได้ช่วงรักษาตัว',
+      yellow: 'มีเงินก้อนบ้าง แต่น่าจะไม่พอแทนรายได้ช่วงหยุดงานรักษาตัว',
+      red: 'ถ้าป่วยหนักจนต้องหยุดงาน ยังแทบไม่มีเงินก้อนแทนรายได้ ประกันค่ารักษาจ่ายค่าโรงพยาบาล แต่ไม่จ่ายค่ากินอยู่'}[a.light];
+    if(a.id === 'pa') return a.flags.includes('healthCovers')
+      ? 'ค่ารักษาจากอุบัติเหตุมีประกันสุขภาพจ่ายแล้ว ที่ยังน้อยคือเงินก้อนกรณีทุพพลภาพหรือเสียชีวิต'
+      : {green: 'มีเงินก้อนกรณีอุบัติเหตุจนทุพพลภาพหรือเสียชีวิต',
+        yellow: 'มีความคุ้มครองอุบัติเหตุบ้าง แต่เงินก้อนกรณีทุพพลภาพยังน้อยเมื่อเทียบกับรายได้',
+        red: 'ยังไม่มีเงินก้อนกรณีอุบัติเหตุจนทุพพลภาพหรือเสียชีวิต'}[a.light];
+    return {green: 'ตามสมมติฐานแบบย่อ เงินเกษียณที่เตรียมไว้พอ',
+      yellow: 'เตรียมเงินเกษียณไว้ได้บางส่วน ยังขาดอยู่',
+      red: 'เงินเกษียณที่เตรียมไว้ยังน้อยมากเมื่อเทียบกับที่ต้องใช้'}[a.light];
+  };
+  const go = {health: 'จัดแผนประกันสุขภาพ', life: 'จัดแผนประกันชีวิต', ci: 'เทียบประกันโรคร้ายแรง', pa: 'ดูประกันอุบัติเหตุ', retire: 'วางแผนเกษียณแบบละเอียด'};
+  const extra = a => {
+    const out = [];
+    if(a.id === 'health'){
+      out.push(`<span>เป้าหมาย:</span> <span>${plannerEscapeHtml(a.tierLabel)}</span>`);
+      if(a.flags.includes('separate')) out.push('<span>เป็นแบบแยกค่าใช้จ่าย วงเงินย่อยบางหมวดมักไม่พอเมื่อผ่าตัดใหญ่</span>');
+      if(a.flags.includes('group')) out.push('<span>ส่วนใหญ่เป็นสวัสดิการที่ทำงาน หายเมื่อลาออกหรือเกษียณ</span>');
+    }
+    if(a.id === 'life' && a.flags.includes('group')) out.push('<span>ส่วนใหญ่เป็นประกันกลุ่มที่ทำงาน หายเมื่อลาออกหรือเกษียณ</span>');
+    if(a.id === 'ci' && a.incomeYears !== null && a.have > 0) out.push(`<span>เทียบเท่ารายได้</span> <b>${(Math.round(a.incomeYears * 10) / 10).toLocaleString('th-TH')}</b> <span>ปี</span>`);
+    return out.length ? `<div class="rv-extra">${out.join(' · ')}</div>` : '';
+  };
+  const row = a => `<div class="rv-row rv-${a.light}">
+      <div class="rv-dot" aria-hidden="true"></div>
+      <div class="rv-main">
+        <div class="rv-title"><b>${REVIEW_AREA_TITLE[a.id]}</b><span class="rv-word">${word[a.light]}</span></div>
+        <p>${explain(a)}</p>
+        ${a.light === 'unknown' ? '' : `<div class="rv-nums"><span>มีอยู่</span> <b>${fmt(Math.round(a.have))}</b> <span>เป้าหมาย</span> <b>${fmt(Math.round(a.target))}</b></div>`}
+        ${extra(a)}
+        ${a.light === 'green' && a.id !== 'retire' ? '' : `<div class="tx-try-btns">${a.light === 'unknown' && a.id !== 'retire'
+          ? `<a class="btn btn-ghost" href="${reviewLineUrl(res)}" target="_blank" rel="noopener">ส่งรูปกรมธรรม์ให้หมอดูทาง LINE</a>`
+          : `<button type="button" class="btn btn-ghost" onclick="reviewGo('${a.id}')">${go[a.id]} →</button>`}</div>`}
+      </div></div>`;
+  const B = res.burden;
+  const burdenRow = B.light === 'unknown' ? '' : `<div class="rv-row rv-${B.light}">
+      <div class="rv-dot" aria-hidden="true"></div>
+      <div class="rv-main">
+        <div class="rv-title"><b>ภาระเบี้ยเทียบรายได้</b><span class="rv-word">${Math.round(B.ratio * 100)}%</span></div>
+        <p>${{green: 'เบี้ยรวมอยู่ในระดับที่จ่ายต่อได้สบาย',
+          yellow: 'เบี้ยค่อนข้างสูงเมื่อเทียบกับรายได้ ก่อนทำเพิ่มควรดูว่าจ่ายไหวระยะยาว',
+          red: 'เบี้ยสูงเกินสัดส่วนรายได้ เสี่ยงต้องหยุดจ่ายกลางทาง ควรจัดใหม่ให้เบาลงโดยไม่ตัดส่วนที่สำคัญ'}[B.light]}</p>
+      </div></div>`;
+  const noteText = x => ({
+    cvLow: `<b>${plannerEscapeHtml(x.label)}</b> <span>ถ้าเวนคืนตอนนี้ได้คืนน้อยกว่าเบี้ยที่จ่ายไป ถ้าจ่ายต่อไม่ไหว ยังมีทางเลือกอื่นแทนการเวนคืน เช่น เปลี่ยนเป็นแบบใช้เงินสำเร็จ (หยุดจ่ายเบี้ย ทุนลดลง) ขยายระยะเวลา (หยุดจ่ายเบี้ย ทุนเท่าเดิม แต่คุ้มครองสั้นลง) หรือกู้ตามกรมธรรม์ เงื่อนไขขึ้นกับแต่ละแบบ และสัญญาเพิ่มเติมจะสิ้นสุดเมื่อเลือกทางเหล่านี้</span>`,
+    ul: `<b>${plannerEscapeHtml(x.label)}</b> <span>มูลค่ากรมธรรม์ขึ้นกับผลตอบแทนของกองทุน ไม่การันตี และค่าการประกันภัยเพิ่มขึ้นตามอายุ ควรดูรายงานมูลค่ากรมธรรม์ประจำปีด้วย</span>`,
+    riderRenew: `<b>${plannerEscapeHtml(x.label)}</b> <span>สัญญาเพิ่มเติมสุขภาพต้องจ่ายเบี้ยทุกปี แม้สัญญาหลักจ่ายครบแล้ว เบี้ยปรับตามช่วงอายุ และจะสิ้นสุดถ้าสัญญาหลักขาดผล</span>`,
+    separate: '<span>ประกันสุขภาพเป็นแบบแยกค่าใช้จ่าย มีวงเงินย่อยแต่ละหมวด เช่น ค่าผ่าตัด ค่ารักษาทั่วไป ถ้าหมวดไหนเกิน ส่วนเกินต้องจ่ายเอง แม้วงเงินรวมยังเหลือ</span>',
+    room: `<span>ค่าห้องที่มี</span> <b>${fmt(x.room)}</b> <span>บาทต่อวัน ต่ำกว่าค่าห้องทั่วไปของโรงพยาบาลระดับที่เลือก ซึ่งราว</span> <b>${fmt(x.tierRoom)}</b> <span>บาทต่อวัน ส่วนต่างต้องจ่ายเอง</span>`,
+    endAge: `<span>ประกันสุขภาพคุ้มครองถึงอายุ</span> <b>${fmt(x.endAge)}</b> <span>ซึ่งเป็นช่วงที่เริ่มใช้ค่ารักษามากที่สุด ควรวางแผนความคุ้มครองหลังจากนั้นไว้ตั้งแต่ตอนนี้</span>`,
+    group: '<span>สวัสดิการจากที่ทำงานหายไปเมื่อลาออกหรือเกษียณ ถึงตอนนั้นอายุมากขึ้น ถ้ามีโรคประจำตัวแล้ว อาจทำประกันใหม่ยากหรือมีข้อยกเว้น</span>',
+    noCancelFirst: '<span>ถ้าจะเปลี่ยนหรือเพิ่มประกัน ให้ฉบับใหม่อนุมัติก่อนค่อยพิจารณาฉบับเดิม เพราะฉบับใหม่เริ่มนับระยะรอคอยใหม่ และอาจไม่คุ้มครองโรคที่เป็นอยู่แล้ว ส่วนใหญ่การเติมส่วนที่ขาดคุ้มกว่าการยกเลิกแล้วซื้อใหม่</span>',
+  })[x.k];
+  const policyTable = quick || !res.totals.policies.length ? '' : `<div class="tx-sec-t" style="margin-top:14px;">กรมธรรม์ที่มี</div>
+    <div class="rt-tablewrap"><table class="tx-table rv-ptable">
+      <tr><td><b>แบบประกัน</b></td><td class="tx-num">ทุนชีวิต</td><td class="tx-num">เบี้ยรวมต่อปี</td><td class="tx-num">คุ้มครองถึงอายุ</td><td class="tx-num">ถ้าเวนคืนวันนี้</td></tr>
+      ${res.totals.policies.map(x => `<tr><td>${plannerEscapeHtml(x.p.name || REVIEW_POLICY_TYPES[x.p.type])}</td>
+        <td class="tx-num">${x.p.type === 'standalone' ? '-' : fmt(x.p.sum)}</td>
+        <td class="tx-num">${fmt(Math.round((Number(x.p.premium) || 0) + x.riderPremium))}</td>
+        <td class="tx-num">${x.p.type === 'standalone' ? '-' : fmt(x.p.coverAge)}</td>
+        <td class="tx-num">${x.cvBaht === null ? '-' : fmt(Math.round(x.cvBaht))}</td></tr>`).join('')}
+    </table></div>`;
+  const today = new Date();
+  box.innerHTML = `<div class="content-card rv-report">
+      <h2>ผลรีวิว${s.name && !quick ? ` <span data-noi18n>${plannerEscapeHtml(s.name)}</span>` : ''}</h2>
+      <p class="meta"><span>ข้อมูล ณ วันที่</span> <span>${today.getDate()}/${today.getMonth() + 1}/${currentBEYear()}</span> · <span>เขียว = พอแล้ว · เหลือง = ควรดูเพิ่ม · แดง = ยังขาด · เทา = ยังไม่รู้</span></p>
+      ${res.areas.map(row).join('')}
+      ${burdenRow}
+      ${policyTable}
+      <div class="tx-sec-t" style="margin-top:14px;">สิ่งที่ควรรู้</div>
+      <ul class="rv-notes">${res.notes.map(x => `<li>${noteText(x)}</li>`).join('')}</ul>
+      <div class="tx-try-btns">
+        <a class="btn tx-line-btn" href="${reviewLineUrl(res)}" target="_blank" rel="noopener">💬 ส่งผลนี้ให้หมอกึ๊กดูทาง LINE</a>
+        <button type="button" class="btn btn-ghost" onclick="reviewPrint()">พิมพ์ / บันทึกเป็น PDF</button>
+      </div>
+      <p class="meta">ระบบเปิด LINE พร้อมข้อความสรุปผลไว้ให้ ท่านกดส่งเอง และส่งรูปหน้าตารางกรมธรรม์ตามได้เลย</p>
+    </div>`;
+}
+function reviewPrint(){
+  document.body.classList.add('rv-printing');
+  const done = () => { document.body.classList.remove('rv-printing'); window.removeEventListener('afterprint', done); };
+  window.addEventListener('afterprint', done);
+  window.print();
+  setTimeout(done, 1500);
 }
 
 /* ---------- หน้าค้นหาโรงพยาบาลคู่สัญญา ----------
@@ -25181,6 +25808,7 @@ function ssBuildIndex(){
     faq:       'คำถามที่พบบ่อย คำถาม ถามตอบ',
     tax:       'วางแผนภาษี ลดหย่อนภาษี ภาษี',
     retire:    'วางแผนเกษียณ เกษียณ เงินหลังเกษียณ เงินออม บำนาญ ต้องมีเงินเท่าไร',
+    review:    'รีวิวกรมธรรม์ รีวิวประกัน เช็กประกัน ประกันที่มีพอไหม มูลค่าเวนคืน ตารางกรมธรรม์ ช่องว่างความคุ้มครอง',
     smileclub: 'เมืองไทยสไมล์คลับ Fit Point ฟิตพอยท์ สไมล์พอยท์ Smile Point ส่วนลดเบี้ยปีต่ออายุ ของขวัญวันเกิด สิทธิพิเศษ บัตรสมาชิก MTL Click',
     hnw:       'แผน HNW ความคุ้มครองระดับสูง สินทรัพย์สูง',
     contact:   'ติดต่อหมอกึ๊ก ไลน์ นัดคุย ปรึกษา',
