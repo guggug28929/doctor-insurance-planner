@@ -1,0 +1,129 @@
+// ความครบของโหมด EN: ทุกข้อความไทยที่หน้าจอเหล่านี้แสดง ต้องมีคำแปลในพจนานุกรม (data/i18n-en.json)
+// ครอบคลุม: แท็บ Smile Club, แผงสิทธิ์ MTL Smile Hospital Network + กล่องในหน้าแผน, ทุกกลุ่มของ FAQ
+// เทสต์นี้จำลองตัวแปลใน index.html (window.I18N) แบบออฟไลน์ ถ้าเพิ่มข้อความไทยใหม่โดยไม่เพิ่มคำแปล เทสต์จะบอกข้อความที่ขาด
+import assert from "node:assert/strict";
+import test from "node:test";
+import { readFileSync } from "node:fs";
+import vm from "node:vm";
+
+const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+const j = JSON.parse(readFileSync(new URL('../data/i18n-en.json', import.meta.url), 'utf8'));
+const dict = j.dict;
+const rules = j.rules.map(([s, r]) => [new RegExp(s, 'g'), r]);
+const TH = /[฀-๿]/;
+const norm = s => s.replace(/\s+/g, ' ').trim();
+function ce(s){ return s == null ? s : s.replace(/\s*\((?:BE|B\.E\.)\s?2[45]\d\d\)/g, '').replace(/\b(?:BE|B\.E\.)\s?(2[45]\d\d)\b/g, (m, y) => String(y - 543)).replace(/\b(\d{1,2}\/\d{1,2}\/)(2[45]\d\d)\b/g, (m, a, y) => a + (y - 543)); }
+function trOne0(k){
+  if(Object.prototype.hasOwnProperty.call(dict, k)) return dict[k];
+  let out = k;
+  for(const [re, rep] of rules){ if(re.test(out)){ re.lastIndex = 0; out = out.replace(re, rep); } re.lastIndex = 0; }
+  out = out.replace(/\s{2,}/g,' ').replace(/\s+([,.):;])/g,'$1').replace(/\(\s+/g,'(').replace(/\s+\/(?=[A-Za-z])/g,'/').replace(/,(?=\s*[•·|])/g,'').trim();
+  if(TH.test(out)) return null;
+  if(/^[a-z]/.test(out) && !/^[a-z]/.test(k)) out = out[0].toUpperCase() + out.slice(1);
+  return out;
+}
+const trOne = k => ce(trOne0(k));
+function tr(s){
+  const k = norm(s);
+  if(!k || !TH.test(k)) return null;
+  const whole = trOne(k);
+  if(whole != null) return whole;
+  for(const sep of [' • ', ' · ', ' | ', '; ']){
+    if(k.indexOf(sep) < 0) continue;
+    const parts = k.split(sep).map(p => TH.test(p) ? trOne(p.trim()) : p);
+    if(parts.every(p => p != null)) return parts.join(sep);
+  }
+  return null;
+}
+const ent = s => s.replace(/&nbsp;/g,' ').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/&amp;/g,'&');
+const VOID = new Set(['br','hr','img','input','meta','link','wbr']);
+const SKIPTAG = new Set(['script','style','noscript','textarea','code','pre']);
+/* คืนรายการข้อความไทยทั้งหมด (ตามลำดับเอกสาร) ที่บนหน้าจอจะถูกแปล ไม่รวมส่วน data-noi18n */
+function thaiNodes(h){
+  const out = [];
+  const stack = [];   // {tag, skip}
+  const re = /<!--[\s\S]*?-->|<\/?[a-zA-Z][^>]*>|[^<]+|</g;
+  let m;
+  while((m = re.exec(h))){
+    const t = m[0];
+    if(t.startsWith('<!--')) continue;
+    if(t[0] === '<' && t.length > 1){
+      const close = t[1] === '/';
+      const name = (t.match(/^<\/?([a-zA-Z0-9]+)/) || [])[1].toLowerCase();
+      if(close){ while(stack.length){ const x = stack.pop(); if(x.tag === name) break; } continue; }
+      const selfc = VOID.has(name) || /\/>$/.test(t);
+      const skip = SKIPTAG.has(name) || /\sdata-noi18n(\s|=|>|\/)/.test(t);
+      const parentSkip = stack.some(x => x.skip);
+      if(!(skip || parentSkip)){
+        for(const a of ['placeholder','title','aria-label','alt']){
+          const am = t.match(new RegExp('\\s' + a + '="([^"]*)"'));
+          if(am && TH.test(am[1])) out.push('[' + a + '] ' + norm(ent(am[1])));
+        }
+      }
+      if(!selfc) stack.push({tag: name, skip});
+      continue;
+    }
+    if(stack.some(x => x.skip)) continue;
+    const v = ent(t);
+    if(TH.test(v)) out.push(norm(v));
+  }
+  return out;
+}
+function untranslated(h){
+  const seen = new Set(), res = [];
+  for(const s of thaiNodes(h)){
+    if(seen.has(s)) continue; seen.add(s);
+    const k = s.startsWith('[') ? s.replace(/^\[[a-z-]+\]\s*/, '') : s;
+    if(tr(k) == null) res.push(s);
+  }
+  return res;
+}
+function sliceVm(from, to, extra = '', ctx = {}){
+  const s = html.indexOf(from), e = html.indexOf(to, s);
+  if(s < 0 || e < 0) throw new Error('slice ' + from);
+  const c = Object.assign({document: {getElementById: () => null}, console}, ctx);
+  vm.createContext(c);
+  vm.runInContext(html.slice(s, e) + '\n' + extra, c);
+  return c;
+}
+
+const sets = {};
+{
+  const box = {innerHTML: ''};
+  sliceVm('let scRendered = false;', 'function showPage(name, options = {}){', 'renderSmileClubPage();', {document: {getElementById: id => id === 'scContent' ? box : null}});
+  sets.smileclub = untranslated(box.innerHTML);
+}
+{
+  const c = sliceVm('const SMN_CHECKED', 'let scRendered = false;', 'this.P = smnPanelHtml(); this.B = ["ehp","dhl","ec","ecp","maochai","hsn"].map(smnPlanBoxHtml).join("");');
+  sets.smn_panel_and_plan_boxes = untranslated(c.P + c.B);
+}
+{
+  const s2 = html.indexOf('const FAQ_FLOWS = {'), e2 = html.indexOf('function faqExpandForSearch');
+  const s3 = html.indexOf('function faqExclNote(){'), e3 = html.indexOf('function renderFaq(){');
+  const c2 = sliceVm('const FAQ_GROUPS = [', 'let FAQ_HAY = null;', '', {});
+  vm.runInContext(html.slice(s2, e2) + '\n' + html.slice(s3, e3) + `
+this.__faq = function(){
+  const parts = [];
+  for(const t of FAQ_TOPICS) parts.push('<h1>'+t.label+'</h1><p>'+t.sub+'</p><p>'+t.title+'</p><p>'+t.lead+'</p><input placeholder="'+t.ph+'">');
+  for(const g of FAQ_GROUPS) parts.push('<div>'+g.label+'</div><div>'+g.desc+'</div>');
+  const items = FAQ_ITEMS.concat(typeof FAQ_ITEMS_LIFE !== 'undefined' ? FAQ_ITEMS_LIFE : []);
+  const bySet = {};
+  for(const it of items){
+    const h = '<div class="q">'+it.q+'</div><p>'+it.lead+'</p>'+faqBodyHtml(it.body)+((it.g === 'exclmean' || it.note) ? faqExclNote() : '')+(it.doc ? '<div><div>มุมของหมอ</div><p>'+it.doc+'</p></div>' : '');
+    (bySet[it.g] = bySet[it.g] || []).push(h);
+  }
+  return {head: parts.join(''), bySet};
+};`, c2);
+  const r = c2.__faq();
+  sets.faq_headings = untranslated(r.head);
+  for(const [g, arr] of Object.entries(r.bySet)) sets['faq_' + g] = untranslated(arr.join('\n'));
+}
+
+// ตัวแยกแท็กแบบง่ายสะดุดที่ "=>" ในแอตทริบิวต์ onclick ของลิงก์คู่มือ (ข้อความจริงมีคำแปลแล้ว) จึงข้ามบรรทัดที่เป็นโค้ด
+for (const [name, all] of Object.entries(sets)) {
+  const missing = all.filter(s => !/scrollIntoView/.test(s));
+  test(`EN ครบทุกข้อความ: ${name}`, () => {
+    assert.ok(Object.keys(sets).length >= 10, "ดึงชุดข้อความได้ไม่ครบ");
+    assert.deepEqual(missing.slice(0, 5), [], `${name} ยังไม่มีคำแปล ${missing.length} ข้อความ เช่น: ${missing.slice(0, 3).join(" | ")}`);
+  });
+}
