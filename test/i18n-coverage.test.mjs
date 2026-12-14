@@ -194,6 +194,42 @@ this.__faq = function(){
   sets.review_page = untranslated(snap.join('\n'));
 }
 
+{
+  // หน้าเปรียบเทียบแผน: ตารางความคุ้มครอง สรุปเบี้ย ตารางเบี้ย รายการสัญญา และแถบในหน้าคำนวณ
+  const RATES = JSON.parse(readFileSync(new URL('../data/premium-rates.json', import.meta.url), 'utf8'));
+  const cut = (a, b) => { const i = html.indexOf(a), j = html.indexOf(b, i); return html.slice(i, j); };
+  const els = {};
+  const mk = id => (els[id] = els[id] || {id, innerHTML:'', remove(){}});
+  const c = { RATES, DATA_VERSION:'t', localStorage:{getItem:()=>null,setItem(){}}, plannerEscapeHtml: x => String(x), i18nT: x => x, i18nEN: () => false,
+    mainPlanDisplayName: () => 'คุ้มครองตลอดชีพ 99/99', renderBenefitTable: () => '', currentBEYear: () => 2569,
+    PAYMENT_FREQUENCIES:{annual:{label:'รายปี',periods:1},monthly:{label:'รายเดือน',periods:12}},
+    paymentFrequencyInfo: v => v === 'monthly' ? {label:'รายเดือน',periods:12} : {label:'รายปี',periods:1},
+    document:{getElementById: mk}, RIDER_PREMIUM_ADJUST_NOTE:'' };
+  vm.createContext(c);
+  vm.runInContext([cut('function fmt(n){', '\nfunction currentBEYear'), cut('const DHL_DEDUCT_LABELS = {', 'function rebuildDhlOptions'),
+    cut('const EHP_REGIONS = {', 'function healthRiderPremium'), cut('const CAREPLUS_PLAN_NAMES', '\nconst CAREPLUS_SUM_LABEL'), cut('const CAREPLUS_SUM_LABEL', '\n'),
+    cut('function carePlusLinkText(){', 'const PLAN_COVER_IMAGES'), cut('function benefitRowKey(label){', 'const DHL_COMPARE_TIERS'),
+    cut('const DHL_COMPARE_TIERS', 'const COMPARE_SELECTABLE_IDS'), cut('const COMPARE_ROW_DEFS = [', '/* หัวข้อด้านซ้ายของตารางเปรียบเทียบ'),
+    cut('/* ---------- หน้าเปรียบเทียบแผน (แพ็กเกจ)', '/* ---------- หน้าวางแผนเกษียณ (Expense Method)')].join('\n'), c);
+  const base = o => Object.assign({mainPlan:'99_99', mainCapital:50000, healthList:[], opdList:[], useCareplus:false, careplusPlans:[], careplusSum:'5m', dcareSelections:[], paPlan:'none'}, o);
+  const rows = [44, 45].map((age, i) => ({age, policyYear:i+1, values:{main:890}, installmentTotal:890, annualPayable:890, cumulative:890*(i+1)}));
+  const T = (periods) => ({entryAge:44, endAge:45, rows, cols:[{key:'main', label:'คุ้มครองตลอดชีพ 99/99'}], paymentInfo: periods === 1 ? {label:'รายปี',periods:1} : {label:'รายเดือน',periods:12}});
+  const res = [
+    {plan:{name:''}, issues:[], T:T(1), inp: base({healthList:[{type:'ehp',plan:'20m',region:'asia'}], opdList:[{type:'krang',plan:'2000'}], useCipc:true, cipcCapital:1000000, paPlan:'1', useHb:true, hbAmount:1000})},
+    {plan:{name:''}, issues:[], T:T(12), inp: base({healthList:[{type:'dhl',sum:'5m',mode:'deduct',deduct:'d30k'}], useCareplus:true, careplusPlans:['ca','ckd'], opdList:[{type:'mao',plan:'20000'}], useMci:true, mciCapital:500000, useTpd:true, tpdCapital:500000})},
+    {plan:{name:''}, issues:['x'], T:null, inp: base({healthList:[{type:'ehp',plan:'100m',region:'thailand'}], useCareplus:true, careplusPlans:['cackd'], useCancer:true, cancerPlan:'1m', useDiabetes:true, diabetesCapital:100000})},
+    {plan:{name:''}, issues:[], T:T(1), inp: base({})},
+  ];
+  const parts = [c.pkgCoverageTable(res), c.pkgSummaryTable(res), c.pkgPremiumTable(res[0]), c.pkgPremiumTable(res[1]),
+    res.map(r => c.pkgContractList(r.inp).map(x => '<li>' + x + '</li>').join('')).join('')];
+  vm.runInContext("pkgState.profile = {gender:'f', birthYear:2530, occupationClass:'2', paymentFrequency:'monthly'};", c);
+  parts.push('<p>' + c.pkgProfileText() + '</p>');
+  c.pkgRenderCalcBar(); parts.push(mk('pkgCalcBar').innerHTML);
+  vm.runInContext('pkgEdit = {index:0}; pkgRenderCalcBar();', c); parts.push(mk('pkgCalcBar').innerHTML);
+  vm.runInContext('pkgEdit = {index:-1}; pkgRenderCalcBar();', c); parts.push(mk('pkgCalcBar').innerHTML);
+  sets.pkg_compare = untranslated(parts.join('\n'));
+}
+
 // ตัวแยกแท็กแบบง่ายสะดุดที่ "=>" ในแอตทริบิวต์ onclick ของลิงก์คู่มือ (ข้อความจริงมีคำแปลแล้ว) จึงข้ามบรรทัดที่เป็นโค้ด
 for (const [name, all] of Object.entries(sets)) {
   const missing = all.filter(s => !/scrollIntoView/.test(s));
