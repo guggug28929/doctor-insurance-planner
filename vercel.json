@@ -56,6 +56,10 @@
       "destination": "/index.html"
     },
     {
+      "source": "/compare-plans",
+      "destination": "/index.html"
+    },
+    {
       "source": "/unit-linked",
       "destination": "/index.html"
     },

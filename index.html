@@ -2036,7 +2036,95 @@
   .tx-info{margin-top:10px;padding:10px 13px;border-radius:10px;background:#fdf6f9;font-size:.84rem;line-height:1.75;}
   .tx-info-n{font-size:.76rem;color:#8b7480;margin-top:3px;}
   /* หมายเหตุตารางเบี้ยท้ายเว็บเป็นของหน้าคำนวณเบี้ย ไม่เกี่ยวกับภาษีหรือการวางแผนเกษียณ */
-  body:has(#page-tax.active) .foot-note, body:has(#page-retire.active) .foot-note, body:has(#page-review.active) .foot-note{display:none;}
+  body:has(#page-tax.active) .foot-note, body:has(#page-retire.active) .foot-note, body:has(#page-review.active) .foot-note, body:has(#page-pkgcompare.active) .foot-note{display:none;}
+  /* ---- เปรียบเทียบแผน (แพ็กเกจ) ---- */
+  #pkgCalcBar:empty{display:none;}
+  .pkg-bar{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;background:#fff;border:1.5px solid var(--line);
+    border-radius:14px;padding:10px 14px;margin:0 0 14px;}
+  .pkg-bar > div:first-child{display:flex;flex-direction:column;gap:2px;font-size:.86rem;}
+  .pkg-bar > div:first-child span{color:#6b5a62;font-size:.8rem;}
+  .pkg-bar-btns{display:flex;flex-wrap:wrap;gap:8px;}
+  .pkg-bar-btns .btn{width:auto;padding:8px 16px;font-size:.84rem;margin:0;}
+  .pkg-float{position:fixed;left:50%;bottom:78px;transform:translateX(-50%);z-index:900;}
+  .pkg-float .btn{width:auto;margin:0;padding:10px 20px;box-shadow:0 8px 22px rgba(143,13,64,.35);}
+  body:not(:has(#page-calc.active)) .pkg-float{display:none;}
+  @media print{ .pkg-float{display:none !important;} }
+  .pkg-bar-edit{position:sticky;top:8px;z-index:30;border-color:var(--pink-deep);background:#fff7fa;box-shadow:0 6px 18px rgba(143,13,64,.12);}
+  .pkg-prof{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-top:10px;}
+  .pkg-age{font-size:.78rem;color:#6b5a62;}
+  .pkg-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin:0 0 16px;}
+  .pkg-card{background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px;text-align:left;font-family:inherit;}
+  .pkg-card-top{display:flex;justify-content:space-between;align-items:center;}
+  .pkg-no{font-size:.74rem;font-weight:800;color:#fff;background:var(--pink-deep);border-radius:999px;padding:2px 10px;}
+  .pkg-mv button{border:1px solid var(--line);background:#fff;border-radius:8px;width:28px;height:26px;cursor:pointer;color:var(--pink-deep);font-weight:800;}
+  .pkg-mv button:disabled{opacity:.35;cursor:default;}
+  .pkg-name{border:1px solid var(--line);border-radius:9px;padding:7px 9px;font-family:inherit;font-weight:700;font-size:.92rem;width:100%;box-sizing:border-box;}
+  .pkg-list{margin:0;padding-left:18px;font-size:.8rem;line-height:1.55;color:#3a2a32;flex:1;}
+  .pkg-y1{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;font-size:.8rem;color:#6b5a62;}
+  .pkg-y1 b{font-size:1.25rem;color:var(--pink-deep);}
+  .pkg-issue{background:#fff1f3;border-radius:10px;padding:8px 10px;font-size:.78rem;color:#b3261e;}
+  .pkg-issue ul{margin:4px 0 0;padding-left:16px;}
+  .pkg-card-btns{display:flex;flex-wrap:wrap;gap:6px;}
+  .pkg-card-btns .btn{width:auto;padding:6px 12px;font-size:.8rem;margin:0;}
+  .pkg-del{color:#b3261e !important;}
+  .pkg-add{border-style:dashed;align-items:center;justify-content:center;cursor:pointer;color:var(--pink-deep);min-height:150px;}
+  .pkg-add b{font-size:1.05rem;} .pkg-add span{font-size:.78rem;color:#6b5a62;text-align:center;}
+  .pkg-head-row{display:flex;flex-wrap:wrap;gap:8px 14px;justify-content:space-between;align-items:center;}
+  .pkg-head-row .tx-try-btns{margin:0;}
+  .pkg-scroll{overflow-x:auto;margin-top:8px;}
+  .pkg-table,.pkg-sum,.pkg-prem{border-collapse:collapse;width:100%;font-size:.8rem;}
+  .pkg-table th,.pkg-table td{border:1px solid #ecdbe3;padding:6px 8px;vertical-align:top;text-align:center;white-space:normal;}
+  .pkg-table tbody th{text-align:left;font-weight:600;background:#fffafc;min-width:170px;position:sticky;left:0;z-index:1;}
+  .pkg-table td{min-width:130px;}
+  .pkg-table tbody td:nth-child(n),.pkg-sum tbody td:nth-child(n){color:#241a1f;}
+  .pkg-table tbody td.pkg-na:nth-child(n),.pkg-sum tbody td.pkg-na:nth-child(n),.pkg-prem tbody td.pkg-na:nth-child(n){color:#a0909a;}
+  .pkg-table thead th{background:var(--pink-deep);color:#fff;vertical-align:bottom;}
+  .pkg-table thead th.pkg-lbl{background:#6d0a31;text-align:left;position:sticky;left:0;z-index:2;}
+  .pkg-hn{font-size:.72rem;opacity:.85;} .pkg-ht{font-weight:800;font-size:.86rem;}
+  .pkg-hp{margin-top:4px;background:#fff;color:var(--pink-deep);border-radius:8px;padding:2px 6px;font-weight:800;font-size:.78rem;}
+  .pkg-hp-bad{color:#b3261e;}
+  .pkg-sec td{background:#f7e9ef;color:var(--pink-deep);font-weight:800;text-align:left !important;}
+  .pkg-na{color:#a0909a;}
+  .pkg-sum th,.pkg-sum td{border:1px solid #ecdbe3;padding:5px 9px;text-align:right;white-space:nowrap;}
+  .pkg-sum thead th{background:var(--pink-deep);color:#fff;text-align:center;}
+  .pkg-sum tbody th{text-align:left;background:#fffafc;font-weight:600;}
+  .pkg-sum tr.pkg-tot th,.pkg-sum tr.pkg-tot td{background:#f7efe2;font-weight:800;}
+  .pkg-prem th,.pkg-prem td{border:1px solid #ecdbe3;padding:3px 8px;text-align:right;white-space:nowrap;}
+  .pkg-prem thead th{background:var(--pink-deep);color:#fff;text-align:center;white-space:normal;font-size:.74rem;}
+  .pkg-prem td:nth-child(1),.pkg-prem td:nth-child(2){text-align:center;}
+  .pkg-prem .pkg-total{font-weight:800;background:#fdf6f9;}
+  .pkg-prem thead th.pkg-total{background:#6d0a31;}
+  .pkg-det{border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin-top:10px;}
+  .pkg-det summary{cursor:pointer;font-weight:800;color:var(--pink-deep);}
+  .pkg-empty p{margin:0;font-size:.9rem;line-height:1.7;}
+  .pkg-toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);background:#3a2a32;color:#fff;padding:10px 16px;border-radius:12px;
+    font-size:.86rem;max-width:min(92vw,520px);text-align:center;opacity:0;pointer-events:none;transition:.25s;z-index:1000;}
+  .pkg-toast.on{opacity:1;transform:translate(-50%,0);}
+  /* ---- PDF เปรียบเทียบแผน: A4 แนวตั้ง ---- */
+  @page pkgportrait{size:A4 portrait;margin:9mm 9mm 13mm;}
+  .pkg-print{page:pkgportrait;font-family:"Anuphan","Noto Sans Thai",sans-serif;color:#241a1f;font-size:7.6pt;line-height:1.3;}
+  .pkg-p-page{break-after:page;page-break-after:always;}
+  .pkg-p-page:last-of-type{break-after:auto;}
+  .pkg-p-head{border-bottom:2.5px solid #8f0d40;padding-bottom:2mm;margin-bottom:2.5mm;}
+  .pkg-p-kick{color:#b08a3c;font-weight:700;font-size:8pt;}
+  .pkg-p-title{font-size:13pt;font-weight:800;color:#8f0d40;}
+  .pkg-p-prof{font-size:8pt;color:#5a4a52;}
+  .pkg-p-list{font-size:7.4pt;color:#5a4a52;margin:-1mm 0 2mm;}
+  .pkg-p-note{font-size:6.8pt;color:#6b5a62;margin:2mm 0 0;line-height:1.45;}
+  .pkg-p-foot{font-size:6.8pt;color:#8b7480;text-align:center;margin-top:3mm;}
+  .pkg-print table{width:100%;border-collapse:collapse;font-size:7.4pt;}
+  .pkg-print thead{display:table-header-group;}
+  .pkg-print tr{page-break-inside:avoid;break-inside:avoid;}
+  .pkg-print th,.pkg-print td{border:.4pt solid #e2cdd6 !important;padding:.6mm 1mm !important;position:static !important;min-width:0 !important;}
+  .pkg-print .pkg-table{table-layout:fixed;}
+  .pkg-print .pkg-table tbody th,.pkg-print .pkg-table thead th.pkg-lbl{width:20%;}
+  .pkg-print .pkg-ht{font-size:8.4pt;} .pkg-print .pkg-hn{font-size:7pt;} .pkg-print .pkg-hp{font-size:7.4pt;padding:.3mm 1mm;}
+  .pkg-print .pkg-sum{width:auto;min-width:70%;}
+  .pkg-print .pkg-prem th,.pkg-print .pkg-prem td{padding:.25mm 1.2mm !important;font-size:7.2pt;}
+  .pkg-print thead th{background:#8f0d40 !important;color:#fff !important;}
+  .pkg-print thead th.pkg-lbl,.pkg-print thead th.pkg-total{background:#6d0a31 !important;}
+  .pkg-print *{-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+  .pkg-print .benefit-subnote{display:block;font-size:6.4pt;color:#7a6871;}
   .rv-row{display:flex;gap:12px;padding:12px 14px;border-radius:12px;border:1px solid var(--line);margin-top:10px;background:#fff;
     -webkit-print-color-adjust:exact;print-color-adjust:exact;break-inside:avoid;}
   .rv-dot{flex:0 0 18px;height:18px;border-radius:50%;margin-top:3px;background:#b9b0b4;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
@@ -3238,6 +3326,7 @@ html.lang-en .ai-plan-card.recommended::before{content:"Top pick";}
   <div class="sp-bar" id="savedPlansBody"></div>
   <div class="sp-pop" id="spPop" hidden></div>
 </div>
+<div id="pkgCalcBar"></div>
 <div class="layout">
 
   <!-- ============ INPUT PANEL ============ -->
@@ -5188,6 +5277,10 @@ html.lang-en .ai-plan-card.recommended::before{content:"Top pick";}
   <div class="wrap"><div id="reviewContent"></div></div>
 </div>
 
+<div id="page-pkgcompare" class="page">
+  <div class="wrap"><div id="pkgCompareContent"></div></div>
+</div>
+
 <div id="page-unitlinked" class="page">
   <div class="wrap"><div id="ulContent"></div></div>
 </div>
@@ -5240,7 +5333,7 @@ html.lang-en .ai-plan-card.recommended::before{content:"Top pick";}
 
 
 <script>
-const DATA_VERSION = '2026-12-13b';   // bump เมื่อแก้ไฟล์ใน data/ เพื่อบังคับให้โหลดใหม่
+const DATA_VERSION = '2026-12-14a';   // bump เมื่อแก้ไฟล์ใน data/ เพื่อบังคับให้โหลดใหม่
 const ratesRequest = new XMLHttpRequest();
 ratesRequest.open("GET", "/data/premium-rates.json?v=" + DATA_VERSION, false);
 ratesRequest.send(null);
@@ -7196,23 +7289,9 @@ function validateInputs(inp){
 }
 
 // ---- render ----
-function renderAll(){
-  const inp = readInputs();
-  const ageInfoEl = document.getElementById('ageInfo');
-  const tableWrap = document.getElementById('tableWrap');
-  const summaryEl = document.getElementById('summary');
-  const validationEl = document.getElementById('validationBox');
-
-  if(!inp.birthYear || inp.entryAge < 0 || inp.entryAge > 98){
-    ageInfoEl.textContent = `อายุที่คำนวณได้ (${inp.entryAge||'-'} ปี) อยู่นอกช่วงที่ตารางเบี้ยรองรับ (0–98 ปี) กรุณาตรวจสอบปีเกิด`;
-    tableWrap.innerHTML = '<div class="empty-state">ไม่สามารถคำนวณได้ — อายุนอกช่วงที่รองรับ</div>';
-    summaryEl.innerHTML = '';
-    validationEl.innerHTML = '';
-    return;
-  }
-
-  ageInfoEl.textContent = `ปี พ.ศ. ปัจจุบัน ${currentBEYear()}  •  อายุผู้เอาประกันปัจจุบัน ${inp.entryAge} ปี (ใช้เป็นอายุเริ่มทำสัญญา)`;
-
+/* คำนวณตารางเบี้ยจากค่าที่อ่านจากฟอร์ม แยกออกมาให้หน้าเปรียบเทียบแผนใช้สูตรเดียวกันทุกบรรทัด
+   คืนค่า null เมื่อยังไม่รู้จำนวนปีชำระเบี้ยของสัญญาหลัก */
+function calcBuildTable(inp){
   const entryAge = inp.entryAge;
   const gender = inp.gender;
   const occupationClass = inp.occupationClass;
@@ -7259,12 +7338,8 @@ function renderAll(){
   const payTermMain = mainPayYears(inp, entryAge);
   // แบบวัยเก๋า 90/90 คุ้มครองถึงอายุ 90 แบบบำนาญจ่ายบำนาญถึง 90 ตารางต้องหยุดตามสัญญาจริง
   const endAge = mainCoverEndAge(inp, entryAge);
-  if(payTermMain == null){
-    tableWrap.innerHTML = '<div class="empty-state">ยังคำนวณตารางเบี้ยของแบบนี้ไม่ได้ '
-      + 'เพราะระบบยังไม่รู้จำนวนปีชำระเบี้ยที่แน่นอน ทักมาถามได้เลยครับ จะคำนวณให้จากตารางจริง</div>';
-    summaryEl.innerHTML = '';
-    return;
-  }
+  // ไม่รู้จำนวนปีชำระ ไม่แสดงตารางเลย ดีกว่าแสดงตัวเลขผิด
+  if(payTermMain == null){ return null; }
   for(let age = entryAge; age <= endAge; age++){
     const policyYear = age - entryAge + 1;
     const row = {age, policyYear, values:{}};
@@ -7349,6 +7424,34 @@ function renderAll(){
     }
   }
 
+  return {entryAge, gender, occupationClass, freq, paymentInfo, cols, rows, payTermMain, endAge, issues, riderTotalYear1};
+}
+
+function renderAll(){
+  const inp = readInputs();
+  const ageInfoEl = document.getElementById('ageInfo');
+  const tableWrap = document.getElementById('tableWrap');
+  const summaryEl = document.getElementById('summary');
+  const validationEl = document.getElementById('validationBox');
+
+  if(!inp.birthYear || inp.entryAge < 0 || inp.entryAge > 98){
+    ageInfoEl.textContent = `อายุที่คำนวณได้ (${inp.entryAge||'-'} ปี) อยู่นอกช่วงที่ตารางเบี้ยรองรับ (0–98 ปี) กรุณาตรวจสอบปีเกิด`;
+    tableWrap.innerHTML = '<div class="empty-state">ไม่สามารถคำนวณได้ — อายุนอกช่วงที่รองรับ</div>';
+    summaryEl.innerHTML = '';
+    validationEl.innerHTML = '';
+    return;
+  }
+
+  ageInfoEl.textContent = `ปี พ.ศ. ปัจจุบัน ${currentBEYear()}  •  อายุผู้เอาประกันปัจจุบัน ${inp.entryAge} ปี (ใช้เป็นอายุเริ่มทำสัญญา)`;
+
+  const T = calcBuildTable(inp);
+  if(!T){
+    tableWrap.innerHTML = '<div class="empty-state">ยังคำนวณตารางเบี้ยของแบบนี้ไม่ได้ '
+      + 'เพราะระบบยังไม่รู้จำนวนปีชำระเบี้ยที่แน่นอน ทักมาถามได้เลยครับ จะคำนวณให้จากตารางจริง</div>';
+    summaryEl.innerHTML = '';
+    return;
+  }
+  const {entryAge, gender, occupationClass, freq, paymentInfo, cols, rows, payTermMain, endAge, issues, riderTotalYear1} = T;
   /* คนที่เพิ่งเปิดหน้ามายังไม่ได้ทำอะไรผิด การขึ้นกล่องแดงทันทีทำให้เข้าใจว่าตัวเองกรอกพลาด
      จึงเงียบไว้ก่อนจนกว่าจะมีการแตะฟอร์มจริง แต่ยังคำนวณเบี้ยให้เห็นตามปกติ */
   if(issues.length && !calcTouched){
@@ -12225,6 +12328,7 @@ const PAGE_ROUTES = {
   tax: '/tax-planner',
   retire: '/retirement-planner',
   review: '/policy-review',
+  pkgcompare: '/compare-plans',
   unitlinked: '/unit-linked',
   smileclub: '/smile-club',
   hospitals: '/hospitals',
@@ -19516,6 +19620,8 @@ function showPage(name, options = {}){
   if(name === 'tax' && typeof renderTaxPage === 'function') renderTaxPage();
   if(name === 'retire' && typeof renderRetirePage === 'function') renderRetirePage();
   if(name === 'review' && typeof renderReviewPage === 'function') renderReviewPage();
+  if(name === 'calc' && typeof pkgRenderCalcBar === 'function') pkgRenderCalcBar();
+  if(name === 'pkgcompare' && typeof renderPkgComparePage === 'function') renderPkgComparePage();
   if(name === 'unitlinked' && typeof renderUnitLinkedPage === 'function') renderUnitLinkedPage();
   if(name === 'smileclub' && typeof renderSmileClubPage === 'function') renderSmileClubPage();
   if(name === 'hospitals' && typeof renderSmnPanel === 'function') renderSmnPanel(); /* วางก่อน hnInit เพื่อให้แผงขึ้นแม้ตัวค้นหาโหลดข้อมูลไม่สำเร็จ */
@@ -21130,6 +21236,488 @@ function renderTaxPage(){
   renderTaxResult();
 }
 
+/* ---------- หน้าเปรียบเทียบแผน (แพ็กเกจ) ----------
+   ลูกค้าจัดได้สูงสุด 5 แผน แต่ละแผนคือชุดสัญญาที่เลือกในหน้าคำนวณเบี้ย (สัญญาหลัก + สัญญาเพิ่มเติม)
+   ข้อมูลผู้เอาประกัน (เพศ ปีเกิด ขั้นอาชีพ งวดชำระ) ใช้ชุดเดียวกันทุกแผน เพื่อให้เทียบกันได้จริง
+   - เลือกสัญญาด้วยฟอร์มของหน้าคำนวณเบี้ยตัวเดิม เงื่อนไขการแนบสัญญาทุกข้อจึงตรวจเหมือนกันทุกที่
+   - เบี้ยทุกตัวมาจาก calcBuildTable() ฟังก์ชันเดียวกับตารางเบี้ยในหน้าคำนวณ ไม่มีสูตรที่สอง
+   - ความคุ้มครองอ่านจาก COMPARE_PRODUCTS / xxxBenefitRows() ชุดเดียวกับหน้ารายละเอียดแบบ
+   เก็บรายการแผนไว้ในเครื่องผู้ใช้ (localStorage) ไม่ส่งไปที่ใด */
+const PKG_KEY = 'dg_pkg_compare_v1';
+const PKG_MAX = 5;
+let pkgState = {profile: null, plans: []};
+let pkgEdit = null;             // {index} กำลังแก้แผนที่ index หรือ {index:-1} คือแผนใหม่
+let pkgCache = {key: '', results: []};
+try {
+  const raw = localStorage.getItem(PKG_KEY);
+  if(raw){ const v = JSON.parse(raw); if(v && Array.isArray(v.plans)) pkgState = {profile: v.profile || null, plans: v.plans.slice(0, PKG_MAX)}; }
+} catch(e){}
+function pkgSave(){ try { localStorage.setItem(PKG_KEY, JSON.stringify(pkgState)); } catch(e){} }
+function pkgClone(o){ return JSON.parse(JSON.stringify(o)); }
+function pkgUid(){ return 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+
+/* ข้อมูลผู้เอาประกันที่อ่านจากฟอร์มหน้าคำนวณตอนนี้ */
+function pkgProfileFromCalc(){
+  const st = calcSnapshotState();
+  return {gender: st.radios.gender || 'm', birthYear: st.values.birthYear, occupationClass: st.values.occupationClass || '1',
+    paymentFrequency: st.values.paymentFrequency || 'annual'};
+}
+function pkgApplyProfile(state, profile){
+  const s = pkgClone(state);
+  if(!profile) return s;
+  s.radios = s.radios || {}; s.values = s.values || {};
+  s.radios.gender = profile.gender;
+  s.values.birthYear = String(profile.birthYear);
+  s.values.occupationClass = String(profile.occupationClass);
+  s.values.paymentFrequency = String(profile.paymentFrequency);
+  return s;
+}
+function pkgSameProfile(a, b){
+  return !!a && !!b && ['gender', 'birthYear', 'occupationClass', 'paymentFrequency'].every(k => String(a[k]) === String(b[k]));
+}
+
+/* คำนวณทุกแผน: ใส่ชุดสัญญาของแต่ละแผนลงฟอร์มหน้าคำนวณทีละแผน อ่านค่าแล้วเรียกสูตรเดียวกับตารางเบี้ย
+   จากนั้นคืนฟอร์มกลับเป็นของเดิมของผู้ใช้ จึงไม่มีสูตรคำนวณเบี้ยชุดที่สอง */
+function pkgComputeAll(){
+  const key = JSON.stringify(pkgState) + '|' + DATA_VERSION;
+  if(pkgCache.key === key) return pkgCache.results;
+  if(!pkgState.plans.length){ pkgCache = {key, results: []}; return []; }
+  const keep = calcSnapshotState(), keepTouched = calcTouched;
+  const results = pkgState.plans.map(plan => {
+    try {
+      calcRestoreState(pkgApplyProfile(plan.state, pkgState.profile));
+      const inp = readInputs();
+      if(!inp.birthYear || inp.entryAge < 0 || inp.entryAge > 98)
+        return {plan, inp, T: null, issues: ['อายุอยู่นอกช่วงที่ตารางเบี้ยรองรับ (0–98 ปี)']};
+      const T = calcBuildTable(inp);
+      if(!T) return {plan, inp, T: null, issues: ['ยังคำนวณตารางเบี้ยของสัญญาหลักแบบนี้ไม่ได้']};
+      return {plan, inp, T, issues: T.issues};
+    } catch(e){
+      console.error('คำนวณแผนเปรียบเทียบไม่สำเร็จ', e);
+      return {plan, inp: null, T: null, issues: ['คำนวณแผนนี้ไม่สำเร็จ ลองแก้ไขสัญญาใหม่อีกครั้ง']};
+    }
+  });
+  calcRestoreState(keep);
+  calcTouched = keepTouched;
+  if(typeof renderAll === 'function') renderAll();
+  pkgCache = {key, results};
+  return results;
+}
+
+/* ---------- ความคุ้มครองรวมของแต่ละแผน ----------
+   แถวมาจาก COMPARE_ROW_DEFS ของหน้าเปรียบเทียบแบบ แล้วซ้อน Care Plus และ OPD ที่แนบในแผนเดียวกันลงไป */
+const PKG_NONE = '–';
+function pkgNotCovered(v){
+  if(v === undefined || v === null || v === '' || v === PKG_NONE) return true;
+  const t = String(v);
+  return /^\s*ไม่คุ้มครอง|ไม่ครอบคลุม|showPlanDetail\('careplus'\)/.test(t);
+}
+function pkgCpText(kind, sumLabel){
+  const what = kind === 'ckd' ? 'ไตวายเรื้อรัง' : 'มะเร็ง';
+  return `<b>Care Plus จ่ายตามจริง</b><span class="benefit-subnote"><span>${what}</span> <span>วงเงิน</span> ${sumLabel} <span>บาท/ปี</span></span>`;
+}
+function pkgHealthTitle(cfg){
+  const P = COMPARE_PRODUCTS[cfg.type];
+  if(!P) return cfg.type;
+  if(cfg.type === 'dhl') return `<span>${P.title}</span> ${cfg.sum === '1m' ? '1' : '5'} <span>ล้าน</span>`;
+  const tier = (P.tiers || []).find(t => t.cfg && t.cfg.plan === cfg.plan);
+  return tier ? `<span>${P.title}</span> <span>${tier.label}</span>` : `<span>${P.title}</span>`;
+}
+function pkgCoverage(inp){
+  const out = {};
+  if(!inp) return out;
+  const hl = (inp.healthList || []).filter(cfg => COMPARE_PRODUCTS[cfg.type]);
+  const parts = hl.map(cfg => ({title: pkgHealthTitle(cfg), rows: COMPARE_PRODUCTS[cfg.type].getRows(pkgClone(cfg))}));
+  const keys = new Set();
+  parts.forEach(p => Object.keys(p.rows).forEach(k => keys.add(k)));
+  keys.forEach(k => {
+    const vals = parts.map(p => p.rows[k]);
+    if(parts.length === 1) out[k] = vals[0];
+    else out[k] = parts.map((p, i) => vals[i] === undefined ? '' : `<b>${p.title}:</b> ${vals[i]}`).filter(Boolean).join('<br>');
+  });
+  // แผนสุขภาพเดิมไม่มีหมวด 9–11 เอง แต่มีลิงก์ชวนซื้อ Care Plus ในหน้าคำอธิบาย ในตารางเทียบให้บอกตรง ๆ ว่าไม่คุ้มครอง
+  ['n9', 'n10', 'n11'].forEach(k => { if(out[k] && /showPlanDetail\('careplus'\)/.test(out[k])) out[k] = 'ไม่คุ้มครอง'; });
+  const ehp = hl.find(c => c.type === 'ehp');
+  out.region = ehp ? (EHP_REGIONS[ehp.region] || EHP_REGIONS[EHP_REGION_DEFAULT]).label : (hl.length ? 'ประเทศไทย' : PKG_NONE);
+  if(!hl.length) out.sum_insured = 'ไม่มีสัญญาค่ารักษาผู้ป่วยใน';
+
+  if(inp.useCareplus){
+    const sumLabel = CAREPLUS_SUM_LABEL[inp.careplusSum] || CAREPLUS_SUM_LABEL['5m'];
+    const ca = inp.careplusPlans.some(p => p === 'ca' || p === 'cackd');
+    const ckd = inp.careplusPlans.some(p => p === 'ckd' || p === 'cackd');
+    const put = (k, html) => { out[k] = pkgNotCovered(out[k]) ? html : `${out[k]}<br>+ ${html}`; };
+    if(ckd) put('n9', pkgCpText('ckd', sumLabel));
+    if(ca){ put('n10', pkgCpText('ca', sumLabel)); put('n11', pkgCpText('ca', sumLabel)); }
+    const cp = COMPARE_PRODUCTS.careplus.getRows({plan: ca && ckd ? 'cackd' : 'ca'});
+    put('advanced_imaging', 'Care Plus: ' + cp.advanced_imaging);
+    put('psychiatric', 'Care Plus: ' + cp.psychiatric);
+    const cpSum = [ca ? `<span>มะเร็ง</span> ${sumLabel} <span>บาท/ปี</span>` : '', ckd ? `<span>ไตวายเรื้อรัง</span> ${sumLabel} <span>บาท/ปี</span>` : ''].filter(Boolean).join(' · ');
+    out.sum_insured = (hl.length ? out.sum_insured + '<br>' : '') + `+ Care Plus ${cpSum}`;
+  }
+  (inp.opdList || []).forEach(o => {
+    const r = COMPARE_PRODUCTS.opd.getRows({kind: o.type, plan: String(o.plan)});
+    const name = o.type === 'krang' ? 'OPD รายครั้ง' : 'OPD เหมาจ่าย';
+    const html = `<b>${name}</b><br>${r.opd_general}`;
+    out.opd_general = pkgNotCovered(out.opd_general) ? html : `${out.opd_general}<br>+ ${html}`;
+  });
+  return out;
+}
+
+/* สัญญาอื่นในแผน (ไม่ใช่ค่ารักษา) แสดงเป็นแถวรายชื่อพร้อมทุน */
+function pkgPlanCap(v){
+  const m = String(v || '').match(/^(\d+(?:\.\d+)?)\s*([km])$/i);
+  if(!m) return String(v || '');
+  return fmt(Number(m[1]) * (m[2].toLowerCase() === 'm' ? 1e6 : 1e3));
+}
+function pkgOtherCover(inp, T){
+  const rows = {};
+  if(!inp) return rows;
+  const cap = (name, amount) => `<span>${name}</span> <span>ทุน</span> ${amount} <span>บาท</span>`;
+  rows.main = `<span>${mainPlanDisplayName(inp.mainPlan, inp.mainCapital)}</span><span class="benefit-subnote"><span>ทุนประกันชีวิต</span> ${fmt(inp.mainCapital)} <span>บาท</span></span>`;
+  if(inp.useCipc) rows.cipc = cap('CI Perfect Care', fmt(inp.cipcCapital));
+  if(inp.useMci) rows.mci = cap('Multiple CI', fmt(inp.mciCapital));
+  if(inp.useCancer) rows.cancer = cap('คุ้มครองโรคมะเร็ง', pkgPlanCap(inp.cancerPlan));
+  if(inp.usePureCancer) rows.pure_cancer = cap('เพียว แคนเซอร์', pkgPlanCap(inp.pureCancerPlan));
+  if((inp.dcareSelections || []).length) rows.dcare = inp.dcareSelections.map(d => cap(d.itemName, fmt(d.capital))).join('<br>');
+  if(inp.useHappyLady) rows.happy_lady = cap('แฮปปี้ เลดี้', fmt(inp.happyLadyCapital));
+  if(inp.useHappyLadyPlus) rows.happy_lady_plus = cap('แฮปปี้ เลดี้ พลัส', fmt(inp.happyLadyPlusCapital));
+  if(inp.useDiabetes) rows.diabetes = cap('คุ้มครองโรคเบาหวาน', fmt(inp.diabetesCapital));
+  if(inp.useSmartSilver && T){ const c = T.cols.find(x => x.key === 'smart_silver'); if(c) rows.smart_silver = `<span>${c.label}</span>`; }
+  if(inp.paPlan && inp.paPlan !== 'none'){
+    const pr = (typeof RATES !== 'undefined' && RATES.pa_rider) || {}, i = Number(inp.paPlan) - 1;
+    const si = (pr.sum_insured || [])[i], me = (pr.medical_expense || [])[i];
+    rows.pa = `<span>PA Easy Plan</span> <span>แผน</span> ${inp.paPlan}` + (si ? `<span class="benefit-subnote"><span>เสียชีวิต/ทุพพลภาพ</span> ${fmt(si)} <span>บาท</span>${me ? ` · <span>ค่ารักษาอุบัติเหตุ</span> ${fmt(me)} <span>บาท/ครั้ง</span>` : ''}</span>` : '');
+  }
+  if(inp.useHb) rows.hb = `<span>ชดเชยรายวัน วันละ</span> ${fmt(inp.hbAmount)} <span>บาท</span>`;
+  if(inp.useTpd) rows.tpd = cap('ทุพพลภาพสิ้นเชิงถาวร', fmt(inp.tpdCapital));
+  if(inp.useTerm){ const c = T ? T.cols.find(x => x.key === 'term') : null; rows.term = cap(c ? c.label : 'ชีวิตเพิ่ม', fmt(inp.termCapital)); }
+  return rows;
+}
+const PKG_OTHER_DEFS = [
+  {key:'main', label:'สัญญาหลัก'},
+  {key:'cipc', label:'โรคร้ายแรง จ่ายเงินก้อน'}, {key:'mci', label:'โรคร้ายแรงหลายครั้ง'},
+  {key:'cancer', label:'โรคมะเร็ง'}, {key:'pure_cancer', label:'มะเร็ง (เพียว แคนเซอร์)'}, {key:'dcare', label:'D Care'},
+  {key:'happy_lady', label:'โรคร้ายแรงของผู้หญิง'}, {key:'happy_lady_plus', label:'โรคร้ายแรงของผู้หญิง (พลัส)'},
+  {key:'diabetes', label:'โรคเบาหวาน'}, {key:'smart_silver', label:'สมาร์ท ซิลเวอร์'},
+  {key:'pa', label:'อุบัติเหตุ'}, {key:'hb', label:'ชดเชยรายวัน'}, {key:'tpd', label:'ทุพพลภาพสิ้นเชิงถาวร'}, {key:'term', label:'ชีวิตเพิ่ม (ระยะเวลา)'},
+];
+function pkgCoverageDefs(){
+  const defs = [];
+  COMPARE_ROW_DEFS.forEach(d => {
+    if(d.section){ defs.push({section: d.section}); return; }
+    if(d.key === 'deductible') defs.push({key:'region', label:'พื้นที่คุ้มครอง'});
+    defs.push({key: d.key, label: d.label});
+  });
+  // ค่าปรึกษาแพทย์เฉพาะทางระหว่างนอน รพ. อยู่ในตาราง Elite แต่ยังไม่มีในตารางเทียบแบบ
+  const i = defs.findIndex(d => d.key === 'parent_bed');
+  if(i >= 0) defs.splice(i, 0, {key:'specialist_ipd', label:'ค่าปรึกษาแพทย์เฉพาะทางระหว่างนอน รพ.'});
+  return defs;
+}
+
+/* ตารางความคุ้มครอง ตัดแถวที่ทุกแผนไม่มีข้อมูลทิ้ง ให้ตารางสั้นและอ่านง่าย */
+function pkgCoverageTable(results, forPrint){
+  const covs = results.map(r => pkgCoverage(r.inp));
+  const others = results.map(r => pkgOtherCover(r.inp, r.T));
+  const cell = v => v === undefined || v === '' ? `<td class="pkg-na">${PKG_NONE}</td>`
+    : `<td${/^\s*ไม่คุ้มครอง/.test(String(v)) ? ' class="pkg-na"' : ''}>${v}</td>`;
+  const body = [];
+  let pendingSection = null;
+  const emit = (label, vals) => {
+    if(vals.every(v => v === undefined || v === '' || v === PKG_NONE)) return;
+    if(pendingSection){ body.push(`<tr class="pkg-sec"><td colspan="${results.length + 1}">${pendingSection}</td></tr>`); pendingSection = null; }
+    body.push(`<tr><th>${label}</th>${vals.map(cell).join('')}</tr>`);
+  };
+  pendingSection = 'สัญญาในแผน';
+  PKG_OTHER_DEFS.forEach(d => emit(d.label, others.map(o => o[d.key])));
+  pkgCoverageDefs().forEach(d => {
+    if(d.section){ pendingSection = d.section; return; }
+    emit(d.label, covs.map(c => c[d.key]));
+  });
+  const head = `<tr><th class="pkg-lbl">หมวดความคุ้มครอง</th>${results.map((r, i) => pkgPlanHead(r, i, forPrint)).join('')}</tr>`;
+  return `<table class="pkg-table" data-noreorder><thead>${head}</thead><tbody>${body.join('')}</tbody></table>`;
+}
+function pkgFirstYear(r){ return r.T && !r.issues.length ? r.T.rows[0].annualPayable : null; }
+function pkgPlanHead(r, i, forPrint){
+  const y1 = pkgFirstYear(r);
+  return `<th><div class="pkg-hn"><span>แผน</span> ${i + 1}</div><div class="pkg-ht" data-noi18n>${plannerEscapeHtml(pkgName(r, i))}</div>`
+    + (y1 != null ? `<div class="pkg-hp"><span>${r.T.paymentInfo.periods === 1 ? 'ปีแรก' : 'ปีแรก (รวมทุกงวด)'}</span> ${fmt(y1)} <span>บาท</span></div>`
+      : `<div class="pkg-hp pkg-hp-bad">ยังไม่ผ่านเงื่อนไข</div>`) + '</th>';
+}
+
+/* สรุปเบี้ยรวมต่อปี ณ อายุสำคัญ และยอดรวมที่จ่ายถึงอายุต่าง ๆ (บวกจากตารางเบี้ยจริงของแต่ละแผน) */
+function pkgSummaryTable(results){
+  const ok = results.filter(r => r.T && !r.issues.length);
+  if(!ok.length) return '';
+  const start = Math.min(...ok.map(r => r.T.entryAge)), end = Math.max(...ok.map(r => r.T.endAge));
+  const ages = [start];
+  for(let a = Math.ceil((start + 1) / 5) * 5; a < end; a += 5) ages.push(a);
+  if(!ages.includes(end)) ages.push(end);
+  const at = (r, a) => { if(!r.T || r.issues.length) return null; const x = r.T.rows.find(y => y.age === a); return x ? x.annualPayable : null; };
+  const cum = (r, a) => { if(!r.T || r.issues.length) return null; let s = 0, any = false; r.T.rows.forEach(y => { if(y.age <= a){ s += y.annualPayable; any = true; } }); return any ? s : null; };
+  const td = v => v == null ? `<td class="pkg-na">${PKG_NONE}</td>` : `<td>${fmt(v)}</td>`;
+  const rows = ages.map(a => `<tr><th><span>อายุ</span> ${a}</th>${results.map(r => td(at(r, a))).join('')}</tr>`);
+  [60, 70, end].filter((a, i, arr) => a > start && a <= end && arr.indexOf(a) === i).forEach(a =>
+    rows.push(`<tr class="pkg-tot"><th><span>รวมจ่ายถึงอายุ</span> ${a}</th>${results.map(r => td(cum(r, a))).join('')}</tr>`));
+  return `<table class="pkg-sum" data-noreorder><thead><tr><th>เบี้ยรวมต่อปี (บาท)</th>${results.map((r, i) => `<th><span>แผน</span> ${i + 1}</th>`).join('')}</tr></thead>
+    <tbody>${rows.join('')}</tbody></table>`;
+}
+
+/* ตารางเบี้ยตลอดสัญญาของแผนเดียว รูปแบบเดียวกับหน้าคำนวณ */
+function pkgPremiumTable(r){
+  const T = r.T, multi = T.paymentInfo.periods > 1;
+  const th = '<tr><th>อายุ</th><th>ปีที่</th>' + T.cols.map(c => `<th>${c.label}</th>`).join('')
+    + (multi ? `<th class="pkg-total"><span>ต่องวด</span> (<span>${T.paymentInfo.label}</span>)</th><th class="pkg-total">รวมทั้งปี</th>` : '<th class="pkg-total">เบี้ยรวม/ปี</th>')
+    + '<th class="pkg-total">เบี้ยรวมสะสม</th></tr>';
+  const tb = T.rows.map(x => '<tr><td>' + x.age + '</td><td>' + x.policyYear + '</td>'
+    + T.cols.map(c => { const v = x.values[c.key]; return v === null || v === undefined ? '<td class="pkg-na">-</td>' : `<td>${fmt(v)}</td>`; }).join('')
+    + (multi ? `<td class="pkg-total">${fmt(x.installmentTotal)}</td>` : '') + `<td class="pkg-total">${fmt(x.annualPayable)}</td><td class="pkg-total">${fmt(x.cumulative)}</td></tr>`).join('');
+  return `<table class="pkg-prem" data-noreorder><thead>${th}</thead><tbody>${tb}</tbody></table>`;
+}
+
+function pkgProfileText(){
+  const p = pkgState.profile;
+  if(!p) return '';
+  const age = currentBEYear() - Number(p.birthYear);
+  return `<span>${p.gender === 'f' ? 'หญิง' : 'ชาย'}</span> <span>อายุ</span> ${age} <span>ปี</span> · <span>ขั้นอาชีพ</span> ${p.occupationClass}`
+    + ` · <span>ชำระเบี้ย${paymentFrequencyInfo(p.paymentFrequency).label}</span>`;
+}
+
+/* รายการสัญญาในแผนแบบอ่านเข้าใจ และชื่อแผนอัตโนมัติ (ใช้เมื่อยังไม่ได้ตั้งชื่อเอง) */
+function pkgDhlOption(cfg){
+  if(cfg.mode === 'copay') return `Copayment ${cfg.copay === '9010' ? '10' : '20'}%`;
+  const row = (DHL_DEDUCT_LABELS[cfg.sum] || []).find(x => x[0] === cfg.deduct);
+  return row ? row[1] : '';
+}
+function pkgContractList(inp){
+  if(!inp) return [];
+  const out = [`<span>${mainPlanDisplayName(inp.mainPlan, inp.mainCapital)}</span> <span>ทุน</span> ${fmt(inp.mainCapital)} <span>บาท</span>`];
+  (inp.healthList || []).forEach(cfg => {
+    let t = pkgHealthTitle(cfg);
+    if(cfg.type === 'dhl') t += ` · <span>${pkgDhlOption(cfg)}</span>`;
+    if(cfg.type === 'ehp') t += ` · <span>${(EHP_REGIONS[cfg.region] || EHP_REGIONS[EHP_REGION_DEFAULT]).label}</span>`;
+    out.push(t);
+  });
+  (inp.opdList || []).forEach(o => out.push(o.type === 'krang' ? `<span>OPD รายครั้ง</span> ${fmt(Number(o.plan))} <span>บาท/ครั้ง</span>` : `<span>OPD เหมาจ่าย</span> ${fmt(Number(o.plan))} <span>บาท/ปี</span>`));
+  if(inp.useCareplus) inp.careplusPlans.forEach(pl => out.push(`<span>Care Plus</span> <span>${CAREPLUS_PLAN_NAMES[pl]}</span> ${CAREPLUS_SUM_LABEL[inp.careplusSum]} <span>บาท</span>`));
+  const other = pkgOtherCover(inp, null);
+  Object.keys(other).filter(k => k !== 'main').forEach(k => other[k].split('<br>').forEach(x =>
+    out.push(x.replace(/<span class="benefit-subnote">[\s\S]*<\/span>$/, ''))));
+  return out;
+}
+function pkgAutoName(inp){
+  if(!inp) return '';
+  const parts = [];
+  (inp.healthList || []).forEach(cfg => {
+    if(cfg.type === 'dhl'){
+      let t = `D Health Lite ${cfg.sum === '1m' ? '1' : '5'}M`;
+      if(cfg.mode === 'copay') t += ` Copay ${cfg.copay === '9010' ? '10' : '20'}%`;
+      else if(cfg.deduct && cfg.deduct !== 'd0') t += ' ' + pkgDhlOption(cfg).replace('Deductible ', 'D');
+      parts.push(t);
+    } else if(cfg.type === 'ehp') parts.push(`Elite ${String(cfg.plan).toUpperCase()}`);
+    else parts.push(pkgHealthTitle(cfg).replace(/<[^>]+>/g, ''));
+  });
+  if(inp.useCareplus) parts.push('Care Plus');
+  (inp.opdList || []).forEach(o => parts.push(`OPD ${fmt(Number(o.plan))}`));
+  if(inp.useCipc) parts.push('CI Perfect Care');
+  if(inp.useMci) parts.push('Multiple CI');
+  if(inp.useCancer || inp.usePureCancer) parts.push('Cancer');
+  if((inp.dcareSelections || []).length) parts.push('D Care');
+  if(inp.paPlan && inp.paPlan !== 'none') parts.push('PA');
+  return parts.length ? parts.join(' + ') : mainPlanDisplayName(inp.mainPlan, inp.mainCapital);
+}
+function pkgName(r, i){
+  const n = String((r.plan && r.plan.name) || '').trim();
+  return n && !/^แผน \d+$/.test(n) ? n : (pkgAutoName(r.inp) || `แผน ${i + 1}`);
+}
+
+/* ---------- หน้าเปรียบเทียบ ---------- */
+function setPkgProfile(key, val){
+  if(!pkgState.profile) pkgState.profile = pkgProfileFromCalc();
+  pkgState.profile[key] = val;
+  pkgSave(); renderPkgComparePage();
+}
+function pkgRename(i, val){ if(pkgState.plans[i]){ pkgState.plans[i].name = String(val).slice(0, 60); pkgSave(); } }
+function pkgRemove(i){ pkgState.plans.splice(i, 1); pkgSave(); renderPkgComparePage(); }
+function pkgDuplicate(i){
+  if(pkgState.plans.length >= PKG_MAX) return pkgToast('เทียบได้สูงสุด 5 แผน');
+  const p = pkgClone(pkgState.plans[i]); p.id = pkgUid(); p.name = '';
+  pkgState.plans.splice(i + 1, 0, p); pkgSave(); renderPkgComparePage();
+}
+function pkgMove(i, d){
+  const j = i + d; if(j < 0 || j >= pkgState.plans.length) return;
+  const t = pkgState.plans[i]; pkgState.plans[i] = pkgState.plans[j]; pkgState.plans[j] = t;
+  pkgSave(); renderPkgComparePage();
+}
+function pkgClearAll(){
+  if(!confirm(i18nT('ลบทุกแผนในหน้าเปรียบเทียบใช่ไหม'))) return;
+  pkgState = {profile: pkgState.profile, plans: []}; pkgSave(); renderPkgComparePage();
+}
+function pkgToast(msg){
+  let t = document.getElementById('pkgToast');
+  if(!t){ t = document.createElement('div'); t.id = 'pkgToast'; t.className = 'pkg-toast'; document.body.appendChild(t); }
+  t.textContent = i18nT(msg); t.classList.add('on');
+  clearTimeout(pkgToast.tm); pkgToast.tm = setTimeout(() => t.classList.remove('on'), 3200);
+}
+
+/* เพิ่มชุดสัญญาที่เลือกอยู่ในหน้าคำนวณเป็นแผนใหม่ */
+function pkgAddCurrent(){
+  if(pkgState.plans.length >= PKG_MAX) return pkgToast('เทียบได้สูงสุด 5 แผน ลบหรือแก้แผนเดิมในหน้าเปรียบเทียบก่อน');
+  const prof = pkgProfileFromCalc();
+  const changed = pkgState.plans.length && pkgState.profile && !pkgSameProfile(prof, pkgState.profile);
+  pkgState.profile = prof;
+  pkgState.plans.push({id: pkgUid(), name: '', state: calcSnapshotState()});
+  pkgSave(); pkgRenderCalcBar();
+  pkgToast(changed ? `เพิ่มเป็นแผนที่ ${pkgState.plans.length} แล้ว และเปลี่ยนเพศ/อายุ/อาชีพ/งวดชำระของทุกแผนเป็นชุดนี้`
+    : `เพิ่มเป็นแผนที่ ${pkgState.plans.length} แล้ว จัดแผนถัดไปต่อได้เลย หรือกดไปหน้าเปรียบเทียบ`);
+}
+/* เปิดฟอร์มหน้าคำนวณเพื่อเลือกสัญญาของแผนที่ i (-1 = แผนใหม่ เริ่มจากที่เลือกไว้ในหน้าคำนวณ) */
+function pkgOpenEditor(i){
+  if(i < 0 && pkgState.plans.length >= PKG_MAX) return pkgToast('เทียบได้สูงสุด 5 แผน');
+  pkgEdit = {index: i};
+  if(i >= 0) calcRestoreState(pkgApplyProfile(pkgState.plans[i].state, pkgState.profile));
+  else if(pkgState.profile) calcRestoreState(pkgApplyProfile(calcSnapshotState(), pkgState.profile));
+  showPage('calc');
+  pkgRenderCalcBar();
+}
+function pkgSaveEdit(){
+  if(!pkgEdit) return;
+  const state = calcSnapshotState(), prof = pkgProfileFromCalc();
+  if(pkgEdit.index >= 0 && pkgState.plans[pkgEdit.index]) pkgState.plans[pkgEdit.index].state = state;
+  else pkgState.plans.push({id: pkgUid(), name: '', state});
+  pkgState.profile = prof;
+  pkgEdit = null; pkgSave();
+  showPage('pkgcompare');
+}
+function pkgCancelEdit(){ pkgEdit = null; showPage('pkgcompare'); }
+
+/* แถบบนหน้าคำนวณ: ปกติเป็นปุ่มเพิ่มเข้าเปรียบเทียบ ระหว่างแก้แผนเป็นแถบบอกว่ากำลังแก้แผนไหน */
+function pkgRenderCalcBar(){
+  const el = document.getElementById('pkgCalcBar');
+  if(!el) return;
+  const n = pkgState.plans.length;
+  /* ปุ่มบันทึกลอยไว้มุมจอระหว่างแก้แผน เพราะฟอร์มหน้าคำนวณยาว เลื่อนลงไปแล้วจะไม่เห็นแถบด้านบน */
+  let fl = document.getElementById('pkgFloat');
+  if(pkgEdit && !fl){ fl = document.createElement('div'); fl.id = 'pkgFloat'; fl.className = 'pkg-float'; document.body.appendChild(fl); }
+  if(fl){
+    if(pkgEdit) fl.innerHTML = `<button type="button" class="btn" onclick="pkgSaveEdit()">บันทึกแล้วกลับไปเปรียบเทียบ</button>`;
+    else fl.remove();
+  }
+  if(pkgEdit){
+    const name = pkgEdit.index >= 0 ? `<span>แผน</span> ${pkgEdit.index + 1}` : `<span>แผน</span> ${n + 1} <span>(แผนใหม่)</span>`;
+    el.innerHTML = `<div class="pkg-bar pkg-bar-edit">
+      <div><b><span>กำลังเลือกสัญญาของ</span> ${name}</b>
+        <span>เลือกสัญญาหลักและสัญญาเพิ่มเติมทางซ้าย เบี้ยจะคำนวณให้ทันที แล้วกดบันทึก</span></div>
+      <div class="pkg-bar-btns"><button type="button" class="btn" onclick="pkgSaveEdit()">บันทึกแล้วกลับไปเปรียบเทียบ</button>
+        <button type="button" class="btn btn-ghost" onclick="pkgCancelEdit()">ยกเลิก</button></div></div>`;
+    return;
+  }
+  el.innerHTML = `<div class="pkg-bar">
+    <div><b>เปรียบเทียบหลายแผน</b><span><span>จัดชุดสัญญาแล้วกดเพิ่มเข้าเปรียบเทียบ ได้สูงสุด 5 แผน</span> · <span>ตอนนี้มี</span> <b>${n}</b> <span>แผน</span></span></div>
+    <div class="pkg-bar-btns"><button type="button" class="btn" onclick="pkgAddCurrent()">+ เพิ่มแผนนี้เข้าเปรียบเทียบ</button>
+      <button type="button" class="btn btn-ghost" onclick="showPage('pkgcompare')">ไปหน้าเปรียบเทียบแผน →</button></div></div>`;
+}
+
+function renderPkgComparePage(){
+  const el = document.getElementById('pkgCompareContent');
+  if(!el) return;
+  if(!pkgState.profile) pkgState.profile = pkgProfileFromCalc();
+  const p = pkgState.profile;
+  const results = pkgComputeAll();
+  const sel = (key, opts) => `<select onchange="setPkgProfile('${key}',this.value)">${opts.map(([v, l]) =>
+    `<option value="${v}"${String(p[key]) === String(v) ? ' selected' : ''}>${l}</option>`).join('')}</select>`;
+  const cards = results.map((r, i) => {
+    const y1 = pkgFirstYear(r);
+    const list = pkgContractList(r.inp).map(c => `<li>${c}</li>`).join('');
+    return `<div class="pkg-card">
+      <div class="pkg-card-top"><span class="pkg-no"><span>แผน</span> ${i + 1}</span>
+        <span class="pkg-mv"><button type="button" title="เลื่อนซ้าย" onclick="pkgMove(${i},-1)"${i ? '' : ' disabled'}>‹</button><button type="button" title="เลื่อนขวา" onclick="pkgMove(${i},1)"${i < results.length - 1 ? '' : ' disabled'}>›</button></span></div>
+      <input class="pkg-name" type="text" maxlength="60" value="${plannerEscapeHtml(/^แผน \d+$/.test(r.plan.name || '') ? '' : (r.plan.name || ''))}" placeholder="${plannerEscapeHtml(pkgAutoName(r.inp) || 'ตั้งชื่อแผน')}" oninput="pkgRename(${i},this.value)" onchange="renderPkgComparePage()" data-noi18n>
+      <ul class="pkg-list">${list}</ul>
+      ${y1 != null && r.T.cols.some(c => r.T.rows[0].values[c.key] == null) ? `<div class="pkg-issue"><b>ยังไม่มีอัตราเบี้ยของงวดชำระหรือขั้นอาชีพนี้</b><ul>${r.T.cols.filter(c => r.T.rows[0].values[c.key] == null).map(c => `<li>${c.label}</li>`).join('')}</ul></div>` : ''}
+      ${y1 != null ? `<div class="pkg-y1"><span>${r.T.paymentInfo.periods === 1 ? 'เบี้ยปีแรก' : 'เบี้ยปีแรก (รวมทุกงวด)'}</span><b>${fmt(y1)}</b><span>บาท</span></div>`
+        : `<div class="pkg-issue"><b>แผนนี้ยังไม่ผ่านเงื่อนไข</b><ul>${r.issues.map(x => `<li>${x}</li>`).join('')}</ul></div>`}
+      <div class="pkg-card-btns"><button type="button" class="btn" onclick="pkgOpenEditor(${i})">แก้ไขสัญญา</button>
+        <button type="button" class="btn btn-ghost" onclick="pkgDuplicate(${i})">ทำสำเนา</button>
+        <button type="button" class="btn btn-ghost pkg-del" onclick="pkgRemove(${i})">ลบ</button></div>
+    </div>`;
+  }).join('') + (results.length < PKG_MAX ? `<button type="button" class="pkg-card pkg-add" onclick="pkgOpenEditor(-1)">
+      <b>+ เพิ่มแผน</b><span>เลือกสัญญาในหน้าคำนวณเบี้ย แล้วกดบันทึก</span></button>` : '');
+  const ok = results.filter(r => r.T && !r.issues.length);
+  el.innerHTML = `
+    <div class="content-card">
+      <h2>เปรียบเทียบแผน</h2>
+      <p class="meta">จัดได้สูงสุด 5 แผน แต่ละแผนเลือกสัญญาหลักและสัญญาเพิ่มเติมได้เอง ระบบเทียบความคุ้มครองทุกหมวดและเบี้ยตลอดสัญญาให้ ทุกแผนใช้ข้อมูลผู้เอาประกันชุดเดียวกัน เบี้ยทุกตัวคำนวณจากตารางอัตราเบี้ยของบริษัทด้วยสูตรเดียวกับหน้าคำนวณเบี้ย</p>
+      <div class="pkg-prof">
+        <div class="tx-field"><label>เพศ</label>${sel('gender', [['m', 'ชาย'], ['f', 'หญิง']])}</div>
+        <div class="tx-field"><label>ปีเกิด (พ.ศ.)</label><input type="number" min="2400" max="2700" value="${plannerEscapeHtml(String(p.birthYear || ''))}" onchange="setPkgProfile('birthYear',this.value)">
+          <span class="pkg-age"><span>อายุ</span> ${currentBEYear() - Number(p.birthYear)} <span>ปี</span></span></div>
+        <div class="tx-field"><label>ขั้นอาชีพ</label>${sel('occupationClass', [['1', 'ขั้นอาชีพ 1'], ['2', 'ขั้นอาชีพ 2'], ['3', 'ขั้นอาชีพ 3'], ['4', 'ขั้นอาชีพ 4']])}</div>
+        <div class="tx-field"><label>งวดชำระเบี้ย</label>${sel('paymentFrequency', Object.entries(PAYMENT_FREQUENCIES).map(([k, v]) => [k, v.label]))}</div>
+      </div>
+    </div>
+    <div class="pkg-cards">${cards}</div>
+    ${!results.length ? `<div class="content-card pkg-empty"><p><span>ยังไม่มีแผนให้เปรียบเทียบ กด</span> <b>+ เพิ่มแผน</b> <span>แล้วเลือกสัญญาในหน้าคำนวณเบี้ย</span> <span>หรือจัดแผนในหน้าคำนวณเบี้ยแล้วกด</span> <b>+ เพิ่มแผนนี้เข้าเปรียบเทียบ</b></p></div>` : `
+    <div class="content-card">
+      <div class="pkg-head-row"><h2>ตารางเปรียบเทียบความคุ้มครอง</h2>
+        <div class="tx-try-btns"><button type="button" class="btn" onclick="pkgExportPdf()"${ok.length ? '' : ' disabled'}>ดาวน์โหลด PDF</button>
+          <button type="button" class="btn btn-ghost" onclick="pkgClearAll()">ล้างทุกแผน</button></div></div>
+      <p class="meta">${pkgProfileText()}</p>
+      <div class="pkg-scroll">${pkgCoverageTable(results)}</div>
+      <p class="meta">– = ไม่มีผลประโยชน์นี้ในแผน · ความคุ้มครองจริงเป็นไปตามเงื่อนไขในกรมธรรม์</p>
+    </div>
+    ${ok.length ? `<div class="content-card"><h2>สรุปเบี้ยรวมต่อปี ณ อายุต่าง ๆ</h2>
+      <div class="pkg-scroll">${pkgSummaryTable(results)}</div>
+      <p class="meta">ยอดรวมบวกจากตารางเบี้ยรายปีของแต่ละแผนด้านล่าง</p></div>
+    <div class="content-card"><h2>ตารางเบี้ยตลอดสัญญาแต่ละแผน</h2>
+      ${results.map((r, i) => r.T && !r.issues.length ? `<details class="pkg-det"${i ? '' : ' open'}><summary><span>แผน</span> ${i + 1}: <span data-noi18n>${plannerEscapeHtml(pkgName(r, i))}</span></summary>
+        <div class="pkg-scroll">${pkgPremiumTable(r)}</div></details>` : '').join('')}
+      <p class="meta rider-adjust-note">${plannerEscapeHtml(RIDER_PREMIUM_ADJUST_NOTE)}</p></div>` : ''}`}`;
+}
+
+/* ---------- ดาวน์โหลด PDF ----------
+   A4 แนวตั้ง หน้าแรกเป็นตารางความคุ้มครอง ต่อด้วยสรุปเบี้ย แล้วตารางเบี้ยตลอดสัญญาแผนละหน้า
+   ใช้การพิมพ์ของเบราว์เซอร์แบบเดียวกับปุ่มดาวน์โหลด PDF ของหน้าคำนวณเบี้ย */
+function pkgExportPdf(){
+  const results = pkgComputeAll();
+  if(!results.some(r => r.T && !r.issues.length)) return pkgToast('ยังไม่มีแผนที่ผ่านเงื่อนไขให้ดาวน์โหลด');
+  const host = document.getElementById('printArea') || (() => { const d = document.createElement('div'); d.id = 'printArea'; document.body.appendChild(d); return d; })();
+  const prof = pkgProfileText();
+  const head = (kick, title) => `<div class="pkg-p-head"><div class="pkg-p-kick">${kick}</div><div class="pkg-p-title">${title}</div><div class="pkg-p-prof">${prof}</div></div>`;
+  const plans = results.map((r, i) => r.T && !r.issues.length ? `<section class="pkg-p-page">
+      ${head(`<span>ตารางเบี้ยตลอดสัญญา</span> · <span>แผน</span> ${i + 1}`, `<span data-noi18n>${plannerEscapeHtml(pkgName(r, i))}</span>`)}
+      <div class="pkg-p-list">${pkgContractList(r.inp).map(x => `<span>${x}</span>`).join(' · ')}</div>
+      ${pkgPremiumTable(r)}
+      <p class="pkg-p-note"><span>หน่วยบาท</span> · <span>ตารางแสดงถึงอายุ</span> ${r.T.endAge} <span>ปี</span> · <span>สัญญาหลักเบี้ยคงที่ตลอดระยะชำระ สัญญาเพิ่มเติมเบี้ยเปลี่ยนตามช่วงอายุ</span><br>${plannerEscapeHtml(RIDER_PREMIUM_ADJUST_NOTE)}</p>
+    </section>` : '').join('');
+  host.innerHTML = `<div class="pdf-watermark" aria-hidden="true">doctor-insurance.com</div>
+    <div class="pkg-print">
+      <section class="pkg-p-page">
+        ${head(`<span>เปรียบเทียบแผนประกัน</span> ${results.length} <span>แผน</span>`, 'ตารางเปรียบเทียบความคุ้มครอง')}
+        ${pkgCoverageTable(results, true)}
+        <p class="pkg-p-note">– = ไม่มีผลประโยชน์นี้ในแผน · ความคุ้มครองจริงเป็นไปตามเงื่อนไขในกรมธรรม์</p>
+      </section>
+      <section class="pkg-p-page">
+        ${head('สรุปเบี้ย', 'เบี้ยรวมต่อปี ณ อายุต่าง ๆ และยอดรวมที่จ่าย')}
+        ${pkgSummaryTable(results)}
+        <p class="pkg-p-note">เบี้ยทุกตัวคำนวณจากตารางอัตราเบี้ยของบริษัท ผ่านเครื่องคำนวณ doctor-insurance.com · ยอดรวมบวกจากตารางเบี้ยรายปีของแต่ละแผนในหน้าถัดไป</p>
+      </section>
+      ${plans}
+      <div class="pkg-p-foot">${plannerEscapeHtml(CONTENT_CREDIT)} · <span>โทร</span> 085-231-2027 · <span>สร้างเมื่อ</span> <span data-noi18n>${new Date().toLocaleString(i18nEN() ? 'en-GB' : 'th-TH')}</span></div>
+    </div>`;
+  host.querySelectorAll('.mini-link, .faq-inline-link').forEach(e => e.replaceWith(document.createTextNode(e.textContent)));
+  document.documentElement.style.setProperty('--pdf-foot', JSON.stringify((window.I18N ? I18N.t(PDF_DISCLAIMER) : PDF_DISCLAIMER) + ' · doctor-insurance.com'));
+  document.body.classList.add('dg-printing');
+  const cleanup = () => {
+    document.documentElement.style.removeProperty('--pdf-foot');
+    document.body.classList.remove('dg-printing');
+    host.innerHTML = '';
+    window.removeEventListener('afterprint', cleanup);
+  };
+  window.addEventListener('afterprint', cleanup);
+  setTimeout(cleanup, 60000);
+  window.print();
+}
+
 /* ---------- หน้าวางแผนเกษียณ (Expense Method) ----------
    ตอบคำถามเดียว: ถึงวันเกษียณต้องมีเงินก้อนเท่าไร ตอนนี้มีทางไปถึงเท่าไร และขาดอีกเท่าไร
    ไม่ใช่หน้าขายแบบประกัน ส่วนที่ขาดจึงบอกเป็นเงินออมก่อน แล้วค่อยมีปุ่มพาไปดูว่าถ้าจะใช้ประกันบำนาญปิดบางส่วน ต้องเป็นแบบไหน
@@ -22229,6 +22817,7 @@ function benefitRowKey(label){
   const s = String(label||'');
   const m = s.match(/^(\d+(?:\.\d+)?)/);
   if(m) return 'n'+m[1].replace('.','_');
+  if(s.includes('ปรึกษาแพทย์เฉพาะทาง ต่อการเข้าพัก')) return 'specialist_ipd';
   if(s.includes('บิดาหรือมารดา')) return 'parent_bed';
   if(s.includes('ฟื้นฟูสภาพในฐานะผู้ป่วยใน')) return 'rehab_ipd';
   if(s.includes('เครื่องมือทางการแพทย์')) return 'medical_equipment';
@@ -23434,6 +24023,7 @@ const COL_REORDER = {
   const firstHeadText = t => ((t.tHead && t.tHead.rows[0] && t.tHead.rows[0].cells[0]) ? t.tHead.rows[0].cells[0].textContent : '').trim();
   function isCompareTable(t){
     if(!t || !t.tHead || t.tHead.rows.length !== 1) return false;
+    if(t.closest('[data-noreorder]')) return false;   // ตารางที่มีปุ่มเลื่อนลำดับของตัวเอง เช่น หน้าเปรียบเทียบแผน
     const n = t.tHead.rows[0].cells.length;
     if(n < 3) return false;
     if(t.closest('[data-reorder]')) return true;
