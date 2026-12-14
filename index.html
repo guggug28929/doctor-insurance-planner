@@ -894,6 +894,34 @@
   tbody td:first-child, tbody td:nth-child(2){text-align:center;color:var(--muted);}
   tbody tr:nth-child(even){background:#fdf6f9;}
   tbody td.total-col{font-weight:700;color:var(--gold);background:#fdf7ec;}
+  thead th.tax-col{background:#1f6b45;}
+  tbody td.tax-col{font-weight:700;color:#1f6b45;background:#f1f8f4;}
+  tbody td.tax-col.dash{color:#b9d8c6;font-weight:400;}
+  .tax-plan table.tax-pct{border-collapse:collapse;font-size:.84rem;margin:8px 0;}
+  .tax-plan table.tax-pct th,.tax-plan table.tax-pct td{border:1px solid #d6eadf;padding:4px 8px;text-align:center;white-space:nowrap;}
+  .tax-plan table.tax-pct thead th{background:#1f6b45;color:#fff;position:static;}
+  .tax-plan table.tax-pct tbody td:first-child,.tax-plan table.tax-pct tbody td:nth-child(2){color:inherit;text-align:center;}
+  .tax-scroll{overflow-x:auto;}
+  .tax-pct-grid{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-start;}
+  .tax-box{margin:12px;padding:14px 16px;border:1px solid #b9d8c6;border-radius:12px;background:#f7fbf8;}
+  .tax-box-head{font-weight:700;color:#1f6b45;font-size:1.02rem;margin-bottom:10px;}
+  .tax-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;margin-bottom:10px;}
+  .tax-stat{background:#fff;border:1px solid #d6eadf;border-radius:10px;padding:8px 10px;}
+  .tax-stat .k{font-size:.78rem;color:var(--muted);}
+  .tax-stat .v{font-weight:700;color:#1f6b45;}
+  .tax-stat.tax-total{background:#1f6b45;border-color:#1f6b45;}
+  .tax-stat.tax-total .k,.tax-stat.tax-total .v{color:#fff;}
+  .tax-cap{font-weight:400;font-size:.76rem;color:var(--muted);}
+  .tax-box table.tax-items{width:100%;font-size:.84rem;margin:4px 0 8px;}
+  .tax-box table.tax-items thead th{background:#1f6b45;position:static;}
+  .tax-box table.tax-items tbody td:first-child,.tax-box table.tax-items tbody td:nth-child(3),.tax-box table.tax-items tbody td:last-child{text-align:left;}
+  .tax-box table.tax-items tbody td:first-child{color:var(--ink,#2b2226);}
+  .tax-box table.tax-items tbody td:nth-child(2){color:inherit;}
+  .tax-box .tax-basis{font-size:.78rem;color:var(--muted);}
+  .tax-box table.tax-items td,.tax-box table.tax-items th{white-space:normal;}
+  .tax-box table.tax-items thead th:first-child,.tax-box table.tax-items thead th:last-child{text-align:left;}
+  .tax-box table.tax-items td.tax-basis{min-width:180px;}
+  .tax-box .tax-notes{margin:0;padding-left:18px;font-size:.8rem;color:var(--muted);line-height:1.6;}
   tbody td.dash{color:#e3c3d0;}
   .empty-state{
     padding:60px 20px;
@@ -2094,6 +2122,10 @@
   .pkg-prem td:nth-child(1),.pkg-prem td:nth-child(2){text-align:center;}
   .pkg-prem .pkg-total{font-weight:800;background:#fdf6f9;}
   .pkg-prem thead th.pkg-total{background:#6d0a31;}
+  .pkg-sum tr.pkg-tax th,.pkg-sum tr.pkg-tax td{background:#f1f8f4;color:#1f6b45;}
+  .pkg-sum tr.pkg-tax-total th,.pkg-sum tr.pkg-tax-total td{font-weight:800;}
+  .pkg-prem .pkg-taxcol{font-weight:800;background:#f1f8f4;color:#1f6b45;}
+  .pkg-prem thead th.pkg-taxcol,.pkg-print thead th.pkg-taxcol{background:#1f6b45 !important;color:#fff !important;}
   .pkg-det{border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin-top:10px;}
   .pkg-det summary{cursor:pointer;font-weight:800;color:var(--pink-deep);}
   .pkg-empty p{margin:0;font-size:.9rem;line-height:1.7;}
@@ -2219,6 +2251,15 @@
   .print-doc .total-col{background:#f7efe2 !important;font-weight:700;
     -webkit-print-color-adjust:exact;print-color-adjust:exact;}
   .print-foot{font-size:7.5pt;color:#7a6871;margin-top:3mm;line-height:1.6;}
+  .print-doc .tax-col{background:#eef6f1 !important;font-weight:700;color:#1f6b45;
+    -webkit-print-color-adjust:exact;print-color-adjust:exact;}
+  .print-doc th.tax-col{background:#1f6b45 !important;color:#fff !important;}
+  .print-tax{break-inside:avoid;page-break-inside:avoid;margin-top:4mm;}
+  .print-tax .tax-box{border:.5pt solid #b9d8c6;padding:3mm;border-radius:2mm;}
+  .print-tax .tax-items{font-size:8pt;}
+  .print-tax .tax-items td:first-child,.print-tax .tax-items td:nth-child(3),.print-tax .tax-items td:last-child{text-align:left;white-space:normal;}
+  .print-tax .tax-items th{background:#1f6b45 !important;}
+  .print-tax .tax-notes{font-size:7.5pt;}
   .print-sec-next{break-before:page;page-break-before:always;padding-top:2mm;}
   /* สรุปแผนและรายละเอียดแบบประกันท้ายไฟล์ PDF ใช้กระดาษแนวตั้งให้อ่านง่าย ตารางเบี้ยหน้าแรกยังเป็นแนวนอน */
   .pdf-watermark{display:none;}
@@ -5333,7 +5374,7 @@ html.lang-en .ai-plan-card.recommended::before{content:"Top pick";}
 
 
 <script>
-const DATA_VERSION = '2026-12-14a';   // bump เมื่อแก้ไฟล์ใน data/ เพื่อบังคับให้โหลดใหม่
+const DATA_VERSION = '2026-12-14b';   // bump เมื่อแก้ไฟล์ใน data/ เพื่อบังคับให้โหลดใหม่
 const ratesRequest = new XMLHttpRequest();
 ratesRequest.open("GET", "/data/premium-rates.json?v=" + DATA_VERSION, false);
 ratesRequest.send(null);
@@ -7291,6 +7332,281 @@ function validateInputs(inp){
 // ---- render ----
 /* คำนวณตารางเบี้ยจากค่าที่อ่านจากฟอร์ม แยกออกมาให้หน้าเปรียบเทียบแผนใช้สูตรเดียวกันทุกบรรทัด
    คืนค่า null เมื่อยังไม่รู้จำนวนปีชำระเบี้ยของสัญญาหลัก */
+/* ---------- เบี้ยที่ใช้ลดหย่อนภาษีได้ (หน้าคำนวณเบี้ย / หน้าเปรียบเทียบแผน / Excel / PDF)
+   สัดส่วนของสัญญาเพิ่มเติมที่ลดหย่อนได้ไม่เต็มจำนวน อ่านจาก data/tax-deduct.json เท่านั้น
+   เพดานหมวดชีวิต สุขภาพ และบำนาญ อ่านจาก data/tax-rules.json (TAX_RULES) ห้ามฝังตัวเลขในโค้ด
+   สัญญาที่บริษัทยังไม่ให้สัดส่วนมา ไม่เดา ไม่นับรวม และบอกลูกค้าตรง ๆ ว่ายังไม่นับ */
+let TAX_DEDUCT = null;
+try {
+  const req = new XMLHttpRequest();
+  req.open('GET', '/data/tax-deduct.json?v=' + DATA_VERSION, false);
+  req.send(null);
+  if(req.status >= 200 && req.status < 400) TAX_DEDUCT = JSON.parse(req.responseText);
+} catch(e){ console.error('โหลด สัดส่วนเบี้ยลดหย่อนภาษี ไม่สำเร็จ', e); }
+
+/** เพดานลดหย่อนจาก data/tax-rules.json · คืน null ถ้ายังโหลดกฎไม่ได้ จะได้ไม่แสดงตัวเลขผิด */
+function taxDeductCaps(rules){
+  let R = rules;
+  if(!R){ try { R = TAX_RULES; } catch(e){ R = null; } }
+  if(!R || !R.deductions) return null;
+  const g = R.deductions.insuranceGroup, rg = R.deductions.retirementGroup;
+  if(!g || !g.items || !g.items.life || !g.items.healthSelf) return null;
+  const pen = rg && rg.items && rg.items.pensionInsurance;
+  return {group: g.cap, life: g.items.life.cap, health: g.items.healthSelf.cap,
+          pension: pen ? pen.cap : 0, pensionPct: pen ? pen.percentOfIncome : 0};
+}
+
+/** หมวดภาษีของสัญญาหลัก: life / pension / none / nodata พร้อมเหตุผล */
+function taxMainCategory(inp, D, pensionPid){
+  const M = (D && D.main) || {};
+  const plan = inp.mainPlan;
+  if(plan === 'pension'){
+    if(pensionPid && (M.pensionLifeOnly || []).includes(pensionPid))
+      return {cat:'life', note:'แบบนี้จัดเป็นประกันชีวิตทั่วไป ใช้สิทธิหมวดบำนาญไม่ได้'};
+    return pensionPid ? {cat:'pension', note:'เบี้ยบำนาญ ใช้สิทธิหมวดชีวิตที่เหลือก่อน ส่วนที่เกินไปหมวดบำนาญ'}
+                      : {cat:'nodata', note:'ยังไม่ได้เลือกแบบบำนาญ'};
+  }
+  if((M.life || []).includes(plan)) return {cat:'life', note:''};
+  if(M.none && M.none[plan]) return {cat:'none', note: M.none[plan]};
+  if(M.partialNoData && M.partialNoData[plan]) return {cat:'nodata', note: M.partialNoData[plan]};
+  return {cat:'nodata', note:'ยังไม่มีข้อมูลการลดหย่อนของแบบนี้'};
+}
+
+/** สัดส่วน % ตามอายุ คืน null ถ้าอายุนอกตารางของบริษัท */
+function taxPctAt(table, age){
+  if(!table) return null;
+  const v = table[String(age)];
+  return typeof v === 'number' ? v : null;
+}
+/** จำนวนเงินส่วนสุขภาพของ PA Easy Plan ต่อปี (ตารางเบี้ยรายปี อาชีพขั้น 1-2) */
+function taxPaAmount(D, plan, age){
+  const P = D && D.pa;
+  if(!P) return null;
+  const band = (P.bands || []).find(b => age >= b.from && age <= b.to);
+  if(!band) return null;
+  const v = band.amounts[Number(plan) - 1];
+  return typeof v === 'number' ? v : null;
+}
+
+const taxR2 = v => Math.round(v * 100) / 100;
+/** ตัวเลขลดหย่อนมีสตางค์ได้ (เช่น 1,632.50) จึงไม่ปัดเป็นบาทแบบ fmt */
+const taxFmt = v => (v === null || v === undefined) ? '-' : Number(v).toLocaleString('th-TH', {minimumFractionDigits: Number.isInteger(taxR2(v)) ? 0 : 2, maximumFractionDigits: 2});
+
+/** แยกเบี้ยแต่ละสัญญาของปีนั้นเป็นหมวดภาษี
+ *  คืน items [{key,label,paid,cat,eligible,basis}] โดย paid คือเบี้ยที่จ่ายทั้งปีของสัญญานั้น */
+function taxSplitRow(row, ctx){
+  const {inp, cols, periods, D, mainCat} = ctx;
+  const sex = inp.gender === 'm' ? 'm' : 'f';
+  const occOk = ['1', '2'].includes(String(inp.occupationClass));
+  const healthFull = new Set((D.healthFull && D.healthFull.types) || []);
+  const items = [];
+  for(const c of cols){
+    const v = row.values[c.key];
+    if(typeof v !== 'number' || v <= 0) continue;
+    const paid = taxR2(v * periods);
+    const it = {key:c.key, label:c.label, paid, cat:'nodata', eligible:0, basis:''};
+    if(c.key === 'main'){
+      it.cat = mainCat.cat; it.basis = mainCat.note;
+      if(it.cat === 'life' || it.cat === 'pension') it.eligible = paid;
+    } else if(c.key.startsWith('health_')){
+      const cfg = inp.healthList[parseInt(c.key.slice(7), 10)];
+      if(cfg && healthFull.has(cfg.type)){ it.cat = 'health'; it.eligible = paid; it.basis = 'เต็มจำนวน'; }
+    } else if(c.key.startsWith('opd_')){
+      const cfg = inp.opdList[parseInt(c.key.slice(4), 10)];
+      if(cfg && healthFull.has('opd_' + cfg.type)){ it.cat = 'health'; it.eligible = paid; it.basis = 'เต็มจำนวน'; }
+    } else if(c.key.startsWith('careplus_')){
+      if(healthFull.has('careplus')){ it.cat = 'health'; it.eligible = paid; it.basis = 'เต็มจำนวน'; }
+    } else if(c.key === 'cancer' || c.key === 'cipc'){
+      const P = D.pctByAge && D.pctByAge[c.key];
+      const tbl = c.key === 'cancer' ? (P && P.byPlan[inp.cancerPlan] || {})[sex] : (P && P.bySex[sex]);
+      const pct = taxPctAt(tbl, row.age);
+      if(pct != null){
+        it.cat = 'health'; it.eligible = taxR2(paid * pct / 100);
+        it.basis = `${pct.toFixed(2)}% ของเบี้ย (อายุ ${row.age} ปี)`;
+      } else {
+        it.basis = 'อายุนี้อยู่นอกตารางสัดส่วนของบริษัท';
+      }
+    } else if(c.key === 'pa'){
+      const amt = occOk ? taxPaAmount(D, inp.paPlan, row.age) : null;
+      if(amt != null){
+        it.cat = 'health'; it.eligible = Math.min(paid, amt);
+        it.basis = `ส่วนค่ารักษา ${taxFmt(amt)} บาท/ปี` + (periods === 1 ? '' : ' (ตามตารางเบี้ยรายปี)');
+      } else {
+        it.basis = occOk ? 'แผนหรืออายุนี้ไม่มีในตารางของบริษัท' : 'บริษัทให้ตารางเฉพาะอาชีพขั้น 1-2';
+      }
+    }
+    if(it.cat === 'nodata' && !it.basis) it.basis = 'ยังไม่มีข้อมูลสัดส่วนจากบริษัท';
+    items.push(it);
+  }
+  return items;
+}
+
+/** รวมรายสัญญาเป็นยอดลดหย่อนตามเพดาน
+ *  สุขภาพไม่เกินเพดานสุขภาพ · ชีวิตรวมกับสุขภาพไม่เกินเพดานกลุ่ม
+ *  เบี้ยบำนาญใช้สิทธิหมวดชีวิตที่เหลือก่อน ส่วนที่เกินไปหมวดบำนาญ (ไม่เกินเพดาน และไม่เกิน % ของเงินได้) */
+function taxAggregate(items, caps){
+  const sum = cat => taxR2(items.filter(i => i.cat === cat).reduce((a, i) => a + i.eligible, 0));
+  const healthRaw = sum('health'), lifeRaw = sum('life'), pensionRaw = sum('pension');
+  const health = Math.min(healthRaw, caps.health);
+  const lifeLimit = Math.max(0, Math.min(caps.life, caps.group - health));
+  let life = Math.min(lifeRaw, lifeLimit);
+  const pensionToLife = Math.min(pensionRaw, lifeLimit - life);
+  life = taxR2(life + pensionToLife);
+  const pension = Math.min(taxR2(pensionRaw - pensionToLife), caps.pension);
+  const noDataPaid = taxR2(items.filter(i => i.cat === 'nodata').reduce((a, i) => a + i.paid, 0));
+  return {healthRaw, lifeRaw, pensionRaw, health, life, pension, pensionToLife,
+          total: taxR2(health + life + pension), noDataPaid};
+}
+
+/** คำนวณทั้งตาราง คืน null ถ้ายังไม่มีข้อมูลสัดส่วนหรือเพดาน */
+function taxDeductTable(inp, T, D, caps, pensionPid){
+  if(!T || !D || !caps) return null;
+  const mainCat = taxMainCategory(inp, D, pensionPid);
+  const ctx = {inp, cols: T.cols, periods: T.paymentInfo.periods, D, mainCat};
+  const rows = T.rows.map(r => {
+    const items = taxSplitRow(r, ctx);
+    return Object.assign({age: r.age, policyYear: r.policyYear, items}, taxAggregate(items, caps));
+  });
+  return {rows, caps, mainCat, hasPension: rows.some(r => r.pensionRaw > 0)};
+}
+function taxPensionPid(){
+  try { return (typeof currentPensionMain !== 'undefined' && currentPensionMain) ? currentPensionMain.pid : null; }
+  catch(e){ return null; }
+}
+/** ใช้ในหน้าเว็บ: คำนวณจากข้อมูลที่โหลดไว้แล้ว */
+function calcTaxFor(inp, T){
+  return taxDeductTable(inp, T, TAX_DEDUCT, taxDeductCaps(), inp.mainPlan === 'pension' ? taxPensionPid() : null);
+}
+
+const TAX_CAT_LABEL = {life:'ชีวิต', health:'สุขภาพ', pension:'บำนาญ', none:'ลดหย่อนไม่ได้', nodata:'ยังไม่นับ'};
+
+/** หัวคอลัมน์ภาษีที่ต่อท้ายตารางเบี้ย */
+function taxTableHeaders(tax){
+  const c = tax.caps;
+  return `<th class="tax-col">ลดหย่อนได้ หมวดชีวิต</th>`
+    + `<th class="tax-col">ลดหย่อนได้ หมวดสุขภาพ (ไม่เกิน <span>${taxFmt(c.health)}</span>)</th>`
+    + (tax.hasPension ? `<th class="tax-col">ลดหย่อนได้ หมวดบำนาญ</th>` : '')
+    + `<th class="tax-col">รวมเบี้ยที่ลดหย่อนได้/ปี</th>`;
+}
+function taxTableCells(tax, i){
+  const t = tax.rows[i];
+  const cell = v => v > 0 ? `<td class="tax-col">${taxFmt(v)}</td>` : '<td class="tax-col dash">-</td>';
+  return cell(t.life) + cell(t.health) + (tax.hasPension ? cell(t.pension) : '') + cell(t.total);
+}
+
+/** ข้อความหมายเหตุ ใช้ทั้งบนจอ Excel และ PDF */
+function taxNotes(tax){
+  const c = tax.caps;
+  const notes = [];
+  notes.push(`ลดหย่อนภาษี: เบี้ยประกันสุขภาพตนเองไม่เกิน ${taxFmt(c.health)} บาท และรวมกับเบี้ยประกันชีวิตต้องไม่เกิน ${taxFmt(c.group)} บาทต่อปี`
+    + (tax.hasPension ? ` · เบี้ยบำนาญใช้สิทธิหมวดชีวิตที่เหลือก่อน ส่วนที่เกินลดหย่อนในหมวดบำนาญได้ไม่เกิน ${Math.round(c.pensionPct * 100)}% ของเงินได้ และไม่เกิน ${taxFmt(c.pension)} บาท (รวมกลุ่มเกษียณไม่เกินเพดานของกลุ่ม)` : ''));
+  notes.push('สัญญาโรคมะเร็งและ CI Perfect Care ลดหย่อนหมวดสุขภาพได้ตามสัดส่วน % ที่บริษัทกำหนดตามเพศและอายุในปีนั้น · PA Easy Plan ใช้ได้เฉพาะส่วนค่ารักษาตามตารางเบี้ยรายปีของบริษัท (อาชีพขั้น 1-2)');
+  const nd = new Map();
+  tax.rows.forEach(r => r.items.forEach(it => { if(it.cat === 'nodata' && !nd.has(it.label)) nd.set(it.label, it.basis); }));
+  if(nd.size) notes.push('ยังไม่นับรวม เพราะยังไม่มีข้อมูลสัดส่วนจากบริษัท: ' + [...nd.keys()].join(', '));
+  const none = tax.rows[0] && tax.rows[0].items.find(it => it.cat === 'none');
+  if(none) notes.push(`${none.label} ลดหย่อนภาษีไม่ได้ (${none.basis})`);
+  notes.push('ตัวเลขนี้เป็นการประมาณการตามเงื่อนไขกรมสรรพากรและข้อมูลของบริษัท สิทธิจริงยึดตามหนังสือรับรองการชำระเบี้ยที่บริษัทออกให้แต่ละปี');
+  return notes;
+}
+
+/** หมายเหตุที่มีชื่อสัญญาปนอยู่ แยกชื่อสัญญาเป็นท่อนของตัวเอง หน้าอังกฤษจะแปลได้ทีละท่อน */
+function taxNoteHtml(n){
+  const esc = plannerEscapeHtml;
+  const NODATA = 'ยังไม่นับรวม เพราะยังไม่มีข้อมูลสัดส่วนจากบริษัท: ';
+  if(n.startsWith(NODATA))
+    return esc(NODATA.trim()) + ' ' + n.slice(NODATA.length).split(', ').map(x => `<span>${esc(x)}</span>`).join(', ');
+  const m = n.match(/^(.+) ลดหย่อนภาษีไม่ได้ \((.+)\)$/);
+  if(m) return `<span>${esc(m[1])}</span> <span>ลดหย่อนภาษีไม่ได้</span> (<span>${esc(m[2])}</span>)`;
+  return esc(n);
+}
+/** กล่องสรุปปีแรก: แต่ละสัญญาใช้หมวดไหน ได้เท่าไร */
+function taxSummaryHtml(tax){
+  const t = tax.rows[0];
+  if(!t) return '';
+  const c = tax.caps;
+  const lines = t.items.map(it => `<tr><td>${plannerEscapeHtml(it.label)}</td><td>${taxFmt(it.paid)}</td>`
+    + `<td>${TAX_CAT_LABEL[it.cat]}</td><td>${it.eligible > 0 ? taxFmt(it.eligible) : '-'}</td>`
+    + `<td class="tax-basis">${plannerEscapeHtml(it.basis || '')}</td></tr>`).join('');
+  const capNote = (raw, got) => raw > got ? ` <span class="tax-cap">(ยอดก่อนเพดาน <span>${taxFmt(raw)}</span>)</span>` : '';
+  return `<div class="tax-box">
+    <div class="tax-box-head">เบี้ยที่ใช้ลดหย่อนภาษีได้ ปีแรก (อายุ <span>${t.age}</span> ปี)</div>
+    <div class="tax-stats">
+      <div class="tax-stat"><div class="k">หมวดสุขภาพ (ไม่เกิน <span>${taxFmt(c.health)}</span>)</div><div class="v">${taxFmt(t.health)} บาท${capNote(t.healthRaw, t.health)}</div></div>
+      <div class="tax-stat"><div class="k">หมวดชีวิต</div><div class="v">${taxFmt(t.life)} บาท${capNote(t.lifeRaw + t.pensionToLife, t.life)}</div></div>
+      ${tax.hasPension ? `<div class="tax-stat"><div class="k">หมวดบำนาญ</div><div class="v">${taxFmt(t.pension)} บาท${capNote(taxR2(t.pensionRaw - t.pensionToLife), t.pension)}</div></div>` : ''}
+      <div class="tax-stat tax-total"><div class="k">รวมลดหย่อนได้</div><div class="v">${taxFmt(t.total)} บาท</div></div>
+    </div>
+    <table class="tax-items" data-noreorder><thead><tr><th>สัญญา</th><th>เบี้ยปีแรก</th><th>หมวด</th><th>ส่วนที่ลดหย่อนได้</th><th>ที่มา</th></tr></thead><tbody>${lines}</tbody></table>
+    <ul class="tax-notes">${taxNotes(tax).map(n => `<li>${taxNoteHtml(n)}</li>`).join('')}</ul>
+  </div>`;
+}
+
+/* ---------- ส่วน "ลดหย่อนภาษีได้เท่าไร" ในหน้ารายละเอียดแบบประกัน
+   ตารางสัดส่วนสร้างจาก data/tax-deduct.json ตรง ๆ ไม่พิมพ์ตัวเลขค้างไว้ในหน้า */
+const TAX_HEALTH_FULL_PLAN_IDS = ['dhl','ehp','maochai','ecp','ec','hsn','opd','opdmaochai','careplus'];
+/** รวมช่วงอายุที่สัดส่วนเท่ากันทุกคอลัมน์ไว้แถวเดียว ตารางจะสั้นลงโดยไม่เสียตัวเลข */
+function taxGroupAges(ages, valuesAt){
+  const out = [];
+  for(const a of ages){
+    const v = valuesAt(a), key = JSON.stringify(v), last = out[out.length - 1];
+    if(last && last.key === key && last.to === a - 1){ last.to = a; continue; }
+    out.push({from: a, to: a, key, v});
+  }
+  return out;
+}
+function taxAgeLabel(g){ return g.from === g.to ? String(g.from) : `${g.from}–${g.to}`; }
+function taxPct(v){ return typeof v === 'number' ? v.toFixed(2) + '%' : '-'; }
+function taxPlanSection(id){
+  const D = TAX_DEDUCT, caps = taxDeductCaps();
+  if(!D || !caps) return '';
+  const capLine = `<p class="meta">หมวดประกันสุขภาพตนเองใช้ได้ไม่เกิน <span>${taxFmt(caps.health)}</span> บาทต่อปี และเมื่อรวมกับเบี้ยประกันชีวิตต้องไม่เกิน <span>${taxFmt(caps.group)}</span> บาท สิทธิจริงยึดตามหนังสือรับรองการชำระเบี้ยที่บริษัทออกให้แต่ละปี</p>`;
+  if(TAX_HEALTH_FULL_PLAN_IDS.includes(id)){
+    return `<div class="content-card tax-plan"><h2>ลดหย่อนภาษีได้เท่าไร</h2>
+      <p>เบี้ยของสัญญานี้เป็นเบี้ยประกันสุขภาพ (ค่ารักษาพยาบาล) <b>ใช้ลดหย่อนหมวดประกันสุขภาพได้เต็มจำนวนที่จ่าย</b></p>${capLine}
+      <p class="meta">ดูยอดที่ลดหย่อนได้จริงของแผนที่จัดไว้ได้ในหน้าคำนวณเบี้ย ระบบแยกหมวดชีวิตกับสุขภาพให้ทุกปี</p></div>`;
+  }
+  const sexes = [['m', 'ชาย'], ['f', 'หญิง']];
+  if(id === 'cancer' && D.pctByAge && D.pctByAge.cancer){
+    const P = D.pctByAge.cancer, plans = Object.keys(P.byPlan);
+    const ages = []; for(let a = P.ageMin; a <= P.ageMax; a++) ages.push(a);
+    const groups = taxGroupAges(ages, a => plans.flatMap(pl => sexes.map(([s]) => P.byPlan[pl][s][String(a)])));
+    const planLabel = {'300k':'300,000', '500k':'500,000', '1m':'1,000,000', '2m':'2,000,000'};
+    const head = '<tr><th rowspan="2">อายุ (ปี)</th>' + plans.map(pl => `<th colspan="2">ทุน ${planLabel[pl] || pl}</th>`).join('') + '</tr>'
+      + '<tr>' + plans.map(() => sexes.map(([, l]) => `<th>${l}</th>`).join('')).join('') + '</tr>';
+    const body = groups.map(g => `<tr><td>${taxAgeLabel(g)}</td>${g.v.map(v => `<td>${taxPct(v)}</td>`).join('')}</tr>`).join('');
+    return `<div class="content-card tax-plan"><h2>ลดหย่อนภาษีได้เท่าไร</h2>
+      <p>สัญญานี้ลดหย่อนหมวดประกันสุขภาพได้<b>เพียงบางส่วน</b> ตามสัดส่วน % ของเบี้ยที่บริษัทกำหนด แยกตามทุน เพศ และอายุในปีที่ชำระเบี้ย (แบบ ${plannerEscapeHtml(P.planCode || '')})</p>
+      <p class="meta">วิธีคิด: เบี้ยที่จ่ายในปีนั้น × สัดส่วน % = เบี้ยที่ใช้ลดหย่อนได้ เช่น เบี้ย <span>10,000</span> บาท ที่สัดส่วน <span>80.00%</span> ใช้ลดหย่อนได้ <span>8,000</span> บาท</p>
+      <div class="tax-scroll"><table class="tax-pct" data-noreorder><thead>${head}</thead><tbody>${body}</tbody></table></div>${capLine}</div>`;
+  }
+  if(id === 'cipc' && D.pctByAge && D.pctByAge.cipc){
+    const P = D.pctByAge.cipc;
+    const ages = []; for(let a = P.ageMin; a <= P.ageMax; a++) ages.push(a);
+    const rows = ages.map(a => `<tr><td>${a}</td>${sexes.map(([s]) => `<td>${taxPct(P.bySex[s][String(a)])}</td>`).join('')}</tr>`);
+    // ตารางยาว 85 แถว แบ่งเป็นสามก้อนวางเรียงกัน อ่านง่ายกว่าเลื่อนยาวลงไป
+    const n = Math.ceil(rows.length / 3);
+    const head = '<tr><th>อายุ (ปี)</th>' + sexes.map(([, l]) => `<th>${l}</th>`).join('') + '</tr>';
+    const chunks = [0, 1, 2].map(i => rows.slice(i * n, (i + 1) * n)).filter(c => c.length)
+      .map(c => `<table class="tax-pct" data-noreorder><thead>${head}</thead><tbody>${c.join('')}</tbody></table>`).join('');
+    return `<div class="content-card tax-plan"><h2>ลดหย่อนภาษีได้เท่าไร</h2>
+      <p>สัญญานี้ลดหย่อนหมวดประกันสุขภาพได้<b>เพียงบางส่วน</b> ตามสัดส่วน % ของเบี้ยที่บริษัทกำหนด แยกตามเพศและอายุในปีที่ชำระเบี้ย</p>
+      <p class="meta">วิธีคิด: เบี้ยที่จ่ายในปีนั้น × สัดส่วน % = เบี้ยที่ใช้ลดหย่อนได้</p>
+      <div class="tax-pct-grid">${chunks}</div>${capLine}</div>`;
+  }
+  if(id === 'pa' && D.pa){
+    const bands = D.pa.bands || [];
+    const nPlans = Math.max(...bands.map(b => b.amounts.length));
+    const head = '<tr><th>อายุ (ปี)</th>' + Array.from({length: nPlans}, (_, i) => `<th>แผน ${i + 1}</th>`).join('') + '</tr>';
+    const body = bands.map(b => `<tr><td>${b.from === 0 ? '30 วัน' : b.from}–${b.to}</td>${b.amounts.map(v => `<td>${typeof v === 'number' ? taxFmt(v) : '-'}</td>`).join('')}</tr>`).join('');
+    return `<div class="content-card tax-plan"><h2>ลดหย่อนภาษีได้เท่าไร</h2>
+      <p>PA Easy Plan ลดหย่อนหมวดประกันสุขภาพได้<b>เฉพาะส่วนที่คุ้มครองค่ารักษาพยาบาล</b> ตามจำนวนเงินต่อปีด้านล่าง (บาท/คน/ปี) ส่วนความคุ้มครองเสียชีวิตและทุพพลภาพจากอุบัติเหตุใช้ลดหย่อนไม่ได้</p>
+      <div class="tax-scroll"><table class="tax-pct" data-noreorder><thead>${head}</thead><tbody>${body}</tbody></table></div>
+      <p class="meta">ตารางนี้สำหรับกลุ่มอาชีพ 1-2 และเบี้ยแบบรายปีเท่านั้น</p>${capLine}</div>`;
+  }
+  return '';
+}
+
 function calcBuildTable(inp){
   const entryAge = inp.entryAge;
   const gender = inp.gender;
@@ -7427,6 +7743,7 @@ function calcBuildTable(inp){
   return {entryAge, gender, occupationClass, freq, paymentInfo, cols, rows, payTermMain, endAge, issues, riderTotalYear1};
 }
 
+let lastCalcTax = null;
 function renderAll(){
   const inp = readInputs();
   const ageInfoEl = document.getElementById('ageInfo');
@@ -7502,8 +7819,11 @@ function renderAll(){
      และถ้าเสียชีวิตผู้รับประโยชน์ได้เท่าไร จึงเติมสองคอลัมน์นี้เฉพาะแบบบำนาญ */
   const pen = isPensionMainPlan(inp.mainPlan) ? pensionBenefitColumns(inp, entryAge, gender, rows) : null;
   const benefitHeaders = pen ? pen.headers : '';
+  // ส่วนที่ลดหย่อนภาษีได้ของแต่ละปี ต่อท้ายตาราง จึงตามไปทั้ง Excel และ PDF ที่อ่านจากตารางนี้
+  const tax = calcTaxFor(inp, T);
+  lastCalcTax = tax;
   let thead = '<tr><th>อายุ</th><th>ปี กธ.</th>' + cols.map(c=>`<th>${c.label}</th>`).join('')
-    + benefitHeaders + totalHeaders + '</tr>';
+    + benefitHeaders + totalHeaders + (tax ? taxTableHeaders(tax) : '') + '</tr>';
   let tbody = rows.map((r, i) => {
     const cells = cols.map(c => {
       const v = r.values[c.key];
@@ -7513,7 +7833,7 @@ function renderAll(){
     const totalCells = paymentInfo.periods === 1
       ? `<td class="total-col">${fmt(r.annualPayable)}</td><td class="total-col">${fmt(r.cumulative)}</td>`
       : `<td class="total-col">${fmt(r.installmentTotal)}</td><td class="total-col">${fmt(r.annualPayable)}</td><td class="total-col">${fmt(r.cumulative)}</td>`;
-    return `<tr><td>${r.age}</td><td>${r.policyYear}</td>${cells}${benefitCells}${totalCells}</tr>`;
+    return `<tr><td>${r.age}</td><td>${r.policyYear}</td>${cells}${benefitCells}${totalCells}${tax ? taxTableCells(tax, i) : ''}</tr>`;
   }).join('');
 
   /* ต้องบอกลูกค้าเสมอว่าตัวเลขคุ้มครองชีวิตมาจากกติกาข้อไหน
@@ -7538,7 +7858,7 @@ function renderAll(){
   const frequencyNote = warnLabels.length
     ? `<p class="meta" style="padding:10px 12px;margin:0;background:#fffafc;color:var(--danger);">หมายเหตุ: ยังไม่มีตารางเบี้ยที่เผยแพร่สำหรับ "${warnLabels.join(', ')}" ที่งวดชำระ/ขั้นอาชีพนี้ ระบบจึงแสดง "-" แทนแทนที่จะเดาตัวเลข กรุณาเลือก "รายปี" และ/หรือขั้นอาชีพ 1-3 สำหรับแผนดังกล่าว หรือตรวจอัตราที่แท้จริงจาก SmartWeb ก่อนออกใบเสนอราคา</p>`
     : '';
-  tableWrap.innerHTML = `<div class="table-export-actions"><p class="meta">ดาวน์โหลดตารางเบี้ยที่คำนวณแล้วเพื่อส่งให้ลูกค้า ทั้งสองแบบจัดหน้าแนวนอนให้พอดีกระดาษ A4 แล้ว</p><div class="export-btns"><button type="button" class="btn btn-export-excel" onclick="exportPremiumTableExcel()">ดาวน์โหลด Excel</button><button type="button" class="btn btn-export-pdf" onclick="exportPremiumTablePdf()">ดาวน์โหลด PDF</button></div></div><table><thead>${thead}</thead><tbody>${tbody}</tbody></table>${benefitNote}${frequencyNote}<p class="meta" style="padding:10px 12px;margin:0;background:#fffafc;">หมายเหตุ: ตารางแสดงถึงอายุ 98 ปีเท่านั้น เพราะเบี้ยอายุ 98 คือปีกรมธรรม์ที่คุ้มครองไปจนถึงปีที่จะอายุ 99 ก่อนสิ้นสุดความคุ้มครอง</p><p class="meta rider-adjust-note" style="padding:10px 12px;margin:0;background:#fffafc;border-top:1px solid var(--line);">${plannerEscapeHtml(RIDER_PREMIUM_ADJUST_NOTE)}</p>`;
+  tableWrap.innerHTML = `<div class="table-export-actions"><p class="meta">ดาวน์โหลดตารางเบี้ยที่คำนวณแล้วเพื่อส่งให้ลูกค้า ทั้งสองแบบจัดหน้าแนวนอนให้พอดีกระดาษ A4 แล้ว</p><div class="export-btns"><button type="button" class="btn btn-export-excel" onclick="exportPremiumTableExcel()">ดาวน์โหลด Excel</button><button type="button" class="btn btn-export-pdf" onclick="exportPremiumTablePdf()">ดาวน์โหลด PDF</button></div></div>${tax ? taxSummaryHtml(tax) : ''}<table><thead>${thead}</thead><tbody>${tbody}</tbody></table>${benefitNote}${frequencyNote}<p class="meta" style="padding:10px 12px;margin:0;background:#fffafc;">หมายเหตุ: ตารางแสดงถึงอายุ 98 ปีเท่านั้น เพราะเบี้ยอายุ 98 คือปีกรมธรรม์ที่คุ้มครองไปจนถึงปีที่จะอายุ 99 ก่อนสิ้นสุดความคุ้มครอง</p><p class="meta rider-adjust-note" style="padding:10px 12px;margin:0;background:#fffafc;border-top:1px solid var(--line);">${plannerEscapeHtml(RIDER_PREMIUM_ADJUST_NOTE)}</p>`;
 
   renderContractSummary(inp, rows, cols, entryAge, gender);
 }
@@ -7592,7 +7912,7 @@ function frequencyOccupationWarnings(inp, cols, row0, gender, entryAge){
 
 // Export the exact table currently shown as a standards-compliant .xlsx workbook.
 async function exportPremiumTableExcel(){
-  const table = document.querySelector('#tableWrap table');
+  const table = document.querySelector('#tableWrap table:not(.tax-items)');
   if(!table){
     alert('กรุณาคำนวณตารางเบี้ยก่อนดาวน์โหลดครับ');
     return;
@@ -7639,7 +7959,14 @@ async function exportPremiumTableExcel(){
   const head = [...table.querySelectorAll('thead tr')].map(tr => [...tr.children].map(td => td.textContent.trim()));
   const body = [...table.querySelectorAll('tbody tr')].map(tr => [...tr.children].map(td => td.textContent.trim()));
   const fileName = `ตารางเบี้ย-${mainLabel.replace(/[\\/:*?"<>|]/g, '-')}-อายุ${inp.entryAge}`;
-  dgDownloadXlsx(fileName, {title, details, meta, head, body});
+  const tax = lastCalcTax && lastCalcTax.rows.length ? lastCalcTax : null;
+  if(tax){
+    const t0 = tax.rows[0];
+    meta.push(['เบี้ยลดหย่อนภาษีได้ ปีแรก', `สุขภาพ ${taxFmt(t0.health)} บาท · ชีวิต ${taxFmt(t0.life)} บาท`
+      + (tax.hasPension ? ` · บำนาญ ${taxFmt(t0.pension)} บาท` : '') + ` · รวม ${taxFmt(t0.total)} บาท`]);
+  }
+  const notes = (tax ? taxNotes(tax) : []).concat([RIDER_PREMIUM_ADJUST_NOTE]);
+  dgDownloadXlsx(fileName, {title, details, meta, head, body, notes});
 }
 
 /* ---------- สร้างไฟล์ .xlsx ----------
@@ -8002,7 +8329,7 @@ function pdfCleanExtras(root){
 }
 
 function exportPremiumTablePdf(){
-  const table = document.querySelector('#tableWrap table');
+  const table = document.querySelector('#tableWrap table:not(.tax-items)');
   if(!table){
     alert('กรุณาคำนวณตารางเบี้ยก่อนดาวน์โหลดครับ');
     return;
@@ -8054,6 +8381,11 @@ function exportPremiumTablePdf(){
 
   dgFitPrintTable(host, cols);
   // วัดความพอดีของตารางเบี้ยก่อน แล้วค่อยต่อสรุปและรายละเอียดแบบ เพื่อไม่ให้ตารางในรายละเอียดไปถ่วงการย่ออักษร
+  // สรุปเบี้ยลดหย่อนภาษีก็ต่อหลังวัดเช่นกัน
+  if(lastCalcTax){
+    const anchor = host.querySelector('.print-adjust-note');
+    if(anchor) anchor.insertAdjacentHTML('beforebegin', `<div class="print-tax">${taxSummaryHtml(lastCalcTax)}</div>`);
+  }
   host.insertAdjacentHTML('beforeend', pdfPlanExtrasHtml(inp));
   pdfCleanExtras(host.querySelector('.pdf-extra'));
   host.querySelectorAll('.pdf-plan[data-plan]').forEach(sec => pdfKeepTierColumns(sec, pdfSelectedTier(sec.dataset.plan, inp)));
@@ -12740,6 +13072,7 @@ function showPlanDetail(id, options = {}){
     ${p.benefitTable ? `<div class="content-card"><h2>${p.benefitTitle || (p.pension ? 'อัตราเงินบำนาญที่ได้รับ' : 'ตารางความคุ้มครอง 13 หมวด')}</h2>${p.benefitTable()}</div>` : ''}
     ${p.pension ? `<div class="content-card"><h2>คำนวณเบี้ยและเงินบำนาญของคุณ</h2><p class="meta" style="margin-bottom:12px;">กรอกอายุและทุนประกัน หรือจะกรอกงบต่อปีแล้วให้ระบบหาทุนให้ก็ได้ พร้อมดูผลตอบแทน IRR จุดคุ้มทุน และภาษีที่ประหยัดได้</p><div id="pensionCalc-${id}"></div></div>` : ''}
     ${p.detailSections ? p.detailSections() : ''}
+    ${typeof taxPlanSection === 'function' ? taxPlanSection(id) : ''}
     <div class="content-card">
       <h2>เงื่อนไขและข้อควรทราบ</h2>
       <ul>${p.conditions.map(c=>`<li>${c}</li>`).join('')}</ul>
@@ -21291,7 +21624,9 @@ function pkgComputeAll(){
         return {plan, inp, T: null, issues: ['อายุอยู่นอกช่วงที่ตารางเบี้ยรองรับ (0–98 ปี)']};
       const T = calcBuildTable(inp);
       if(!T) return {plan, inp, T: null, issues: ['ยังคำนวณตารางเบี้ยของสัญญาหลักแบบนี้ไม่ได้']};
-      return {plan, inp, T, issues: T.issues};
+      // ส่วนที่ลดหย่อนภาษีได้ ใช้ฟังก์ชันเดียวกับตารางในหน้าคำนวณ
+      const tax = typeof calcTaxFor === 'function' ? calcTaxFor(inp, T) : null;
+      return {plan, inp, T, tax, issues: T.issues};
     } catch(e){
       console.error('คำนวณแผนเปรียบเทียบไม่สำเร็จ', e);
       return {plan, inp: null, T: null, issues: ['คำนวณแผนนี้ไม่สำเร็จ ลองแก้ไขสัญญาใหม่อีกครั้ง']};
@@ -21458,6 +21793,17 @@ function pkgSummaryTable(results){
   const rows = ages.map(a => `<tr><th><span>อายุ</span> ${a}</th>${results.map(r => td(at(r, a))).join('')}</tr>`);
   [60, 70, end].filter((a, i, arr) => a > start && a <= end && arr.indexOf(a) === i).forEach(a =>
     rows.push(`<tr class="pkg-tot"><th><span>รวมจ่ายถึงอายุ</span> ${a}</th>${results.map(r => td(cum(r, a))).join('')}</tr>`));
+  // เบี้ยที่ลดหย่อนภาษีได้ในปีแรกของแต่ละแผน แยกหมวดสุขภาพกับชีวิต
+  const tax0 = r => (r.tax && !r.issues.length && r.tax.rows[0]) || null;
+  if(results.some(tax0)){
+    const tv = (r, k) => { const t = tax0(r); return t ? t[k] : null; };
+    const tdx = v => v == null ? `<td class="pkg-na">${PKG_NONE}</td>` : `<td>${taxFmt(v)}</td>`;
+    rows.push(`<tr class="pkg-tax"><th>ลดหย่อนภาษีปีแรก หมวดสุขภาพ</th>${results.map(r => tdx(tv(r, 'health'))).join('')}</tr>`);
+    rows.push(`<tr class="pkg-tax"><th>ลดหย่อนภาษีปีแรก หมวดชีวิต</th>${results.map(r => tdx(tv(r, 'life'))).join('')}</tr>`);
+    if(results.some(r => r.tax && r.tax.hasPension))
+      rows.push(`<tr class="pkg-tax"><th>ลดหย่อนภาษีปีแรก หมวดบำนาญ</th>${results.map(r => tdx(tv(r, 'pension'))).join('')}</tr>`);
+    rows.push(`<tr class="pkg-tax pkg-tax-total"><th>รวมเบี้ยที่ลดหย่อนภาษีได้ ปีแรก</th>${results.map(r => tdx(tv(r, 'total'))).join('')}</tr>`);
+  }
   return `<table class="pkg-sum" data-noreorder><thead><tr><th>เบี้ยรวมต่อปี (บาท)</th>${results.map((r, i) => `<th><span>แผน</span> ${i + 1}</th>`).join('')}</tr></thead>
     <tbody>${rows.join('')}</tbody></table>`;
 }
@@ -21467,10 +21813,11 @@ function pkgPremiumTable(r){
   const T = r.T, multi = T.paymentInfo.periods > 1;
   const th = '<tr><th>อายุ</th><th>ปีที่</th>' + T.cols.map(c => `<th>${c.label}</th>`).join('')
     + (multi ? `<th class="pkg-total"><span>ต่องวด</span> (<span>${T.paymentInfo.label}</span>)</th><th class="pkg-total">รวมทั้งปี</th>` : '<th class="pkg-total">เบี้ยรวม/ปี</th>')
-    + '<th class="pkg-total">เบี้ยรวมสะสม</th></tr>';
-  const tb = T.rows.map(x => '<tr><td>' + x.age + '</td><td>' + x.policyYear + '</td>'
+    + '<th class="pkg-total">เบี้ยรวมสะสม</th>' + (r.tax ? '<th class="pkg-taxcol">ลดหย่อนภาษีได้/ปี</th>' : '') + '</tr>';
+  const taxCell = i => { if(!r.tax) return ''; const t = r.tax.rows[i]; return t && t.total > 0 ? `<td class="pkg-taxcol">${taxFmt(t.total)}</td>` : '<td class="pkg-taxcol pkg-na">-</td>'; };
+  const tb = T.rows.map((x, i) => '<tr><td>' + x.age + '</td><td>' + x.policyYear + '</td>'
     + T.cols.map(c => { const v = x.values[c.key]; return v === null || v === undefined ? '<td class="pkg-na">-</td>' : `<td>${fmt(v)}</td>`; }).join('')
-    + (multi ? `<td class="pkg-total">${fmt(x.installmentTotal)}</td>` : '') + `<td class="pkg-total">${fmt(x.annualPayable)}</td><td class="pkg-total">${fmt(x.cumulative)}</td></tr>`).join('');
+    + (multi ? `<td class="pkg-total">${fmt(x.installmentTotal)}</td>` : '') + `<td class="pkg-total">${fmt(x.annualPayable)}</td><td class="pkg-total">${fmt(x.cumulative)}</td>` + taxCell(i) + '</tr>').join('');
   return `<table class="pkg-prem" data-noreorder><thead>${th}</thead><tbody>${tb}</tbody></table>`;
 }
 
