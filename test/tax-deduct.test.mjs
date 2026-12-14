@@ -63,17 +63,28 @@ test('สุขภาพเกินเพดานถูกตัด และ�
   assert.equal(r.total, caps.group);
 });
 
-test('สัญญาที่ไม่มีข้อมูลสัดส่วนไม่ถูกนับ และ Easy Protection 5/5 ลดหย่อนไม่ได้', () => {
-  const inp = base({mainPlan: 'easy_protection_5_5'});
-  const cols = [{key: 'main', label: 'EP 5/5'}, {key: 'mci', label: 'Multiple CI'}, {key: 'hb', label: 'HB'}];
-  const tax = run('taxDeductTable', inp, T(cols, [{age: 30, policyYear: 1, values: {main: 3000, mci: 4000, hb: 2000}}]), D, caps, null);
-  const r = tax.rows[0];
-  assert.equal(r.total, 0);
+test('Easy Protection 5/5 ลดหย่อนไม่ได้ · สัญญาโรคร้ายแรง/ชดเชย/TPD นับสุขภาพเต็ม · ภายในระยะเวลา 10 ปีขึ้นไปนับชีวิต', () => {
+  const inp = base({mainPlan: 'easy_protection_5_5', termPlan: '15/5'});
+  const cols = ['mci', 'hb', 'tpd', 'pure_cancer', 'happy_lady', 'diabetes', 'smart_silver', 'dcare_0', 'term']
+    .map(key => ({key, label: key}));
+  cols.unshift({key: 'main', label: 'EP 5/5'});
+  const values = {main: 3000, mci: 4000, hb: 2000, tpd: 500, pure_cancer: 1000, happy_lady: 600, diabetes: 700, smart_silver: 800, dcare_0: 900, term: 5000};
+  const r = run('taxDeductTable', inp, T(cols, [{age: 30, policyYear: 1, values}]), D, caps, null).rows[0];
   assert.equal(r.items.find(i => i.key === 'main').cat, 'none');
-  assert.equal(r.items.find(i => i.key === 'mci').cat, 'nodata');
-  assert.equal(r.noDataPaid, 6000);
-  const notes = run('taxNotes', tax).join(' ');
-  assert.match(notes, /ยังไม่นับรวม.*Multiple CI/);
+  assert.equal(r.healthRaw, 4000 + 2000 + 500 + 1000 + 600 + 700 + 800 + 900);
+  assert.equal(r.life, 5000);
+  assert.equal(r.noDataPaid, 0);
+  for(const pl of ['10/5', '19/19']){
+    const t = run('taxDeductTable', base({termPlan: pl}), T([{key: 'term', label: 'term'}], [{age: 30, policyYear: 1, values: {term: 1000}}]), D, caps, null).rows[0];
+    assert.equal(t.life, 1000, pl);
+  }
+  // ต่ำกว่า 10 ปีไม่นับ (กันไว้ ถ้ามีแผนสั้นเพิ่มในอนาคต)
+  const short = run('taxDeductTable', base({termPlan: '5/5'}), T([{key: 'term', label: 'term'}], [{age: 30, policyYear: 1, values: {term: 1000}}]), D, caps, null).rows[0];
+  assert.equal(short.total, 0);
+  // วัยเก๋า 99/10 ยังไม่มีสัดส่วน ต้องไม่นับ
+  const wg = run('taxDeductTable', base({mainPlan: 'sabaijai_99_10'}), T([{key: 'main', label: 'WG'}], [{age: 60, policyYear: 1, values: {main: 30000}}]), D, caps, null);
+  assert.equal(wg.rows[0].total, 0);
+  assert.match(run('taxNotes', wg).join(' '), /ยังไม่นับรวม.*WG/);
 });
 
 test('PA ใช้จำนวนเงินส่วนค่ารักษาตามช่วงอายุ เฉพาะอาชีพขั้น 1-2', () => {
