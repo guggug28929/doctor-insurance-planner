@@ -903,6 +903,15 @@
   .tax-plan table.tax-pct tbody td:first-child,.tax-plan table.tax-pct tbody td:nth-child(2){color:inherit;text-align:center;}
   .tax-scroll{overflow-x:auto;}
   .tax-pct-grid{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-start;}
+  #taxSummary .tax-box{margin:12px 0 0;}
+  .tax-compact{padding:12px 14px;}
+  .tax-compact .tax-box-head{font-size:.92rem;margin-bottom:8px;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;}
+  .tax-hint{font-weight:400;font-size:.76rem;color:var(--muted);}
+  .tax-compact .tax-stats{margin-bottom:6px;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));}
+  .tax-compact .tax-stat{padding:6px 10px;}
+  .tax-compact .tax-stat .v{font-size:.92rem;}
+  .tax-more summary{cursor:pointer;font-size:.82rem;font-weight:700;color:#1f6b45;padding:4px 0;}
+  .tax-more[open] summary{margin-bottom:6px;}
   .tax-box{margin:12px;padding:14px 16px;border:1px solid #b9d8c6;border-radius:12px;background:#f7fbf8;}
   .tax-box-head{font-weight:700;color:#1f6b45;font-size:1.02rem;margin-bottom:10px;}
   .tax-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;margin-bottom:10px;}
@@ -3885,6 +3894,7 @@ html.lang-en .ai-plan-card.recommended::before{content:"Top pick";}
     <div class="table-wrap" id="tableWrap">
       <div class="empty-state">เลือกแผนจากผู้ช่วยออกแบบ หรือกรอกข้อมูลด้านซ้าย แล้วกด "คำนวณตารางเบี้ย"</div>
     </div>
+    <div id="taxSummary"></div>
     <div id="advisorBox" style="margin-top:14px;"></div>
   </div>
 
@@ -5374,7 +5384,7 @@ html.lang-en .ai-plan-card.recommended::before{content:"Top pick";}
 
 
 <script>
-const DATA_VERSION = '2026-12-14c';   // bump เมื่อแก้ไฟล์ใน data/ เพื่อบังคับให้โหลดใหม่
+const DATA_VERSION = '2026-12-14d';   // bump เมื่อแก้ไฟล์ใน data/ เพื่อบังคับให้โหลดใหม่
 const ratesRequest = new XMLHttpRequest();
 ratesRequest.open("GET", "/data/premium-rates.json?v=" + DATA_VERSION, false);
 ratesRequest.send(null);
@@ -7529,7 +7539,8 @@ function taxNoteHtml(n){
   return esc(n);
 }
 /** กล่องสรุปปีแรก: แต่ละสัญญาใช้หมวดไหน ได้เท่าไร */
-function taxSummaryHtml(tax){
+/** compact = หน้าคำนวณ: โชว์แค่ยอดรวมแต่ละหมวด รายละเอียดรายสัญญาพับไว้ (PDF ใช้แบบเต็ม) */
+function taxSummaryHtml(tax, opts = {}){
   const t = tax.rows[0];
   if(!t) return '';
   const c = tax.caps;
@@ -7537,16 +7548,17 @@ function taxSummaryHtml(tax){
     + `<td>${TAX_CAT_LABEL[it.cat]}</td><td>${it.eligible > 0 ? taxFmt(it.eligible) : '-'}</td>`
     + `<td class="tax-basis">${plannerEscapeHtml(it.basis || '')}</td></tr>`).join('');
   const capNote = (raw, got) => raw > got ? ` <span class="tax-cap">(ยอดก่อนเพดาน <span>${taxFmt(raw)}</span>)</span>` : '';
-  return `<div class="tax-box">
-    <div class="tax-box-head">เบี้ยที่ใช้ลดหย่อนภาษีได้ ปีแรก (อายุ <span>${t.age}</span> ปี)</div>
+  const detail = `<table class="tax-items" data-noreorder><thead><tr><th>สัญญา</th><th>เบี้ยปีแรก</th><th>หมวด</th><th>ส่วนที่ลดหย่อนได้</th><th>ที่มา</th></tr></thead><tbody>${lines}</tbody></table>
+    <ul class="tax-notes">${taxNotes(tax).map(n => `<li>${taxNoteHtml(n)}</li>`).join('')}</ul>`;
+  return `<div class="tax-box${opts.compact ? ' tax-compact' : ''}">
+    <div class="tax-box-head">เบี้ยที่ใช้ลดหย่อนภาษีได้ ปีแรก (อายุ <span>${t.age}</span> ปี)${opts.compact ? ' <span class="tax-hint">ยอดของแต่ละปีอยู่ในคอลัมน์สีเขียวท้ายตารางเบี้ย</span>' : ''}</div>
     <div class="tax-stats">
       <div class="tax-stat"><div class="k">หมวดสุขภาพ (ไม่เกิน <span>${taxFmt(c.health)}</span>)</div><div class="v">${taxFmt(t.health)} บาท${capNote(t.healthRaw, t.health)}</div></div>
       <div class="tax-stat"><div class="k">หมวดชีวิต</div><div class="v">${taxFmt(t.life)} บาท${capNote(t.lifeRaw + t.pensionToLife, t.life)}</div></div>
       ${tax.hasPension ? `<div class="tax-stat"><div class="k">หมวดบำนาญ</div><div class="v">${taxFmt(t.pension)} บาท${capNote(taxR2(t.pensionRaw - t.pensionToLife), t.pension)}</div></div>` : ''}
       <div class="tax-stat tax-total"><div class="k">รวมลดหย่อนได้</div><div class="v">${taxFmt(t.total)} บาท</div></div>
     </div>
-    <table class="tax-items" data-noreorder><thead><tr><th>สัญญา</th><th>เบี้ยปีแรก</th><th>หมวด</th><th>ส่วนที่ลดหย่อนได้</th><th>ที่มา</th></tr></thead><tbody>${lines}</tbody></table>
-    <ul class="tax-notes">${taxNotes(tax).map(n => `<li>${taxNoteHtml(n)}</li>`).join('')}</ul>
+    ${opts.compact ? `<details class="tax-more"><summary>ดูว่าแต่ละสัญญาลดหย่อนได้เท่าไร และเงื่อนไข</summary>${detail}</details>` : detail}
   </div>`;
 }
 
@@ -7765,6 +7777,9 @@ function calcBuildTable(inp){
 
 let lastCalcTax = null;
 function renderAll(){
+  // ล้างสรุปภาษีของรอบก่อนทุกครั้ง ถ้ารอบนี้ไม่มีตารางเบี้ย จะได้ไม่เหลือตัวเลขค้าง
+  lastCalcTax = null;
+  { const el = document.getElementById('taxSummary'); if(el) el.innerHTML = ''; }
   const inp = readInputs();
   const ageInfoEl = document.getElementById('ageInfo');
   const tableWrap = document.getElementById('tableWrap');
@@ -7878,8 +7893,11 @@ function renderAll(){
   const frequencyNote = warnLabels.length
     ? `<p class="meta" style="padding:10px 12px;margin:0;background:#fffafc;color:var(--danger);">หมายเหตุ: ยังไม่มีตารางเบี้ยที่เผยแพร่สำหรับ "${warnLabels.join(', ')}" ที่งวดชำระ/ขั้นอาชีพนี้ ระบบจึงแสดง "-" แทนแทนที่จะเดาตัวเลข กรุณาเลือก "รายปี" และ/หรือขั้นอาชีพ 1-3 สำหรับแผนดังกล่าว หรือตรวจอัตราที่แท้จริงจาก SmartWeb ก่อนออกใบเสนอราคา</p>`
     : '';
-  tableWrap.innerHTML = `<div class="table-export-actions"><p class="meta">ดาวน์โหลดตารางเบี้ยที่คำนวณแล้วเพื่อส่งให้ลูกค้า ทั้งสองแบบจัดหน้าแนวนอนให้พอดีกระดาษ A4 แล้ว</p><div class="export-btns"><button type="button" class="btn btn-export-excel" onclick="exportPremiumTableExcel()">ดาวน์โหลด Excel</button><button type="button" class="btn btn-export-pdf" onclick="exportPremiumTablePdf()">ดาวน์โหลด PDF</button></div></div>${tax ? taxSummaryHtml(tax) : ''}<table><thead>${thead}</thead><tbody>${tbody}</tbody></table>${benefitNote}${frequencyNote}<p class="meta" style="padding:10px 12px;margin:0;background:#fffafc;">หมายเหตุ: ตารางแสดงถึงอายุ 98 ปีเท่านั้น เพราะเบี้ยอายุ 98 คือปีกรมธรรม์ที่คุ้มครองไปจนถึงปีที่จะอายุ 99 ก่อนสิ้นสุดความคุ้มครอง</p><p class="meta rider-adjust-note" style="padding:10px 12px;margin:0;background:#fffafc;border-top:1px solid var(--line);">${plannerEscapeHtml(RIDER_PREMIUM_ADJUST_NOTE)}</p>`;
+  tableWrap.innerHTML = `<div class="table-export-actions"><p class="meta">ดาวน์โหลดตารางเบี้ยที่คำนวณแล้วเพื่อส่งให้ลูกค้า ทั้งสองแบบจัดหน้าแนวนอนให้พอดีกระดาษ A4 แล้ว</p><div class="export-btns"><button type="button" class="btn btn-export-excel" onclick="exportPremiumTableExcel()">ดาวน์โหลด Excel</button><button type="button" class="btn btn-export-pdf" onclick="exportPremiumTablePdf()">ดาวน์โหลด PDF</button></div></div><table><thead>${thead}</thead><tbody>${tbody}</tbody></table>${benefitNote}${frequencyNote}<p class="meta" style="padding:10px 12px;margin:0;background:#fffafc;">หมายเหตุ: ตารางแสดงถึงอายุ 98 ปีเท่านั้น เพราะเบี้ยอายุ 98 คือปีกรมธรรม์ที่คุ้มครองไปจนถึงปีที่จะอายุ 99 ก่อนสิ้นสุดความคุ้มครอง</p><p class="meta rider-adjust-note" style="padding:10px 12px;margin:0;background:#fffafc;border-top:1px solid var(--line);">${plannerEscapeHtml(RIDER_PREMIUM_ADJUST_NOTE)}</p>`;
 
+  // สรุปลดหย่อนภาษีวางใต้กรอบตารางเบี้ย ไม่อยู่ในกรอบเลื่อน และพับรายละเอียดไว้
+  const taxEl = document.getElementById('taxSummary');
+  if(taxEl) taxEl.innerHTML = tax ? taxSummaryHtml(tax, {compact: true}) : '';
   renderContractSummary(inp, rows, cols, entryAge, gender);
 }
 
