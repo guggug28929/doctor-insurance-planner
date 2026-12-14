@@ -13,8 +13,18 @@
    "hsn",
    "opd_krang",
    "opd_mao",
-   "careplus"
-  ]
+   "careplus",
+   "mci",
+   "dcare",
+   "pure_cancer",
+   "happy_lady",
+   "happy_lady_plus",
+   "diabetes",
+   "smart_silver",
+   "hb",
+   "tpd"
+  ],
+  "ownerRule": "Multiple CI, D Care, เพียว แคนเซอร์, Happy Lady/Plus, เบาหวาน, สมาร์ท ซิลเวอร์, HB, TPD ให้นับหมวดสุขภาพเต็มจำนวน ตามที่หมอกึ๊กกำหนด 14 ธ.ค. 2569"
  },
  "pctByAge": {
   "cancer": {
@@ -847,18 +857,7 @@
  },
  "noData": {
   "label": "ยังไม่มีข้อมูลสัดส่วนที่ลดหย่อนได้จากบริษัท จึงยังไม่นับรวม",
-  "keys": [
-   "mci",
-   "pure_cancer",
-   "happy_lady",
-   "happy_lady_plus",
-   "diabetes",
-   "smart_silver",
-   "dcare",
-   "hb",
-   "tpd",
-   "term"
-  ]
+  "keys": []
  },
  "main": {
   "life": [
@@ -897,5 +896,10 @@
   "pensionLifeOnly": [
    "mt_happy_retire_60"
   ]
+ },
+ "termRider": {
+  "label": "สัญญาเพิ่มเติมภายในระยะเวลา",
+  "lifeMinCoverYears": 10,
+  "ownerRule": "ระยะคุ้มครองตั้งแต่ 10 ปีขึ้นไป นับหมวดชีวิตเต็มจำนวน ตามที่หมอกึ๊กกำหนด 14 ธ.ค. 2569"
  }
 }
