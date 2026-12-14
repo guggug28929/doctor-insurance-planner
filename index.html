@@ -5374,7 +5374,7 @@ html.lang-en .ai-plan-card.recommended::before{content:"Top pick";}
 
 
 <script>
-const DATA_VERSION = '2026-12-14b';   // bump เมื่อแก้ไฟล์ใน data/ เพื่อบังคับให้โหลดใหม่
+const DATA_VERSION = '2026-12-14c';   // bump เมื่อแก้ไฟล์ใน data/ เพื่อบังคับให้โหลดใหม่
 const ratesRequest = new XMLHttpRequest();
 ratesRequest.open("GET", "/data/premium-rates.json?v=" + DATA_VERSION, false);
 ratesRequest.send(null);
@@ -7434,6 +7434,14 @@ function taxSplitRow(row, ctx){
       } else {
         it.basis = occOk ? 'แผนหรืออายุนี้ไม่มีในตารางของบริษัท' : 'บริษัทให้ตารางเฉพาะอาชีพขั้น 1-2';
       }
+    } else if(c.key === 'term'){
+      // สัญญาภายในระยะเวลา: ระยะคุ้มครองตามแผน เช่น "15/5" คือคุ้มครอง 15 ปี
+      const cover = parseInt(String(inp.termPlan || '').split('/')[0], 10);
+      const min = D.termRider && D.termRider.lifeMinCoverYears;
+      if(Number.isFinite(cover) && min && cover >= min){ it.cat = 'life'; it.eligible = paid; it.basis = `คุ้มครอง ${cover} ปี`; }
+      else if(Number.isFinite(cover) && min){ it.cat = 'none'; it.basis = `คุ้มครอง ${cover} ปี`; }
+    } else if(healthFull.has(c.key) || (c.key.startsWith('dcare_') && healthFull.has('dcare'))){
+      it.cat = 'health'; it.eligible = paid; it.basis = 'เต็มจำนวน';
     }
     if(it.cat === 'nodata' && !it.basis) it.basis = 'ยังไม่มีข้อมูลสัดส่วนจากบริษัท';
     items.push(it);
@@ -7545,6 +7553,8 @@ function taxSummaryHtml(tax){
 /* ---------- ส่วน "ลดหย่อนภาษีได้เท่าไร" ในหน้ารายละเอียดแบบประกัน
    ตารางสัดส่วนสร้างจาก data/tax-deduct.json ตรง ๆ ไม่พิมพ์ตัวเลขค้างไว้ในหน้า */
 const TAX_HEALTH_FULL_PLAN_IDS = ['dhl','ehp','maochai','ecp','ec','hsn','opd','opdmaochai','careplus'];
+// สัญญาโรคร้ายแรง ชดเชย และทุพพลภาพ ที่นับหมวดสุขภาพเต็มจำนวน (ตามที่กำหนดใน data/tax-deduct.json)
+const TAX_HEALTH_RIDER_PLAN_IDS = ['multipleci','dcare','purecancer','happylady','happyladyplus','diabetes','smartsilver','hb','tpd'];
 /** รวมช่วงอายุที่สัดส่วนเท่ากันทุกคอลัมน์ไว้แถวเดียว ตารางจะสั้นลงโดยไม่เสียตัวเลข */
 function taxGroupAges(ages, valuesAt){
   const out = [];
@@ -7564,6 +7574,16 @@ function taxPlanSection(id){
   if(TAX_HEALTH_FULL_PLAN_IDS.includes(id)){
     return `<div class="content-card tax-plan"><h2>ลดหย่อนภาษีได้เท่าไร</h2>
       <p>เบี้ยของสัญญานี้เป็นเบี้ยประกันสุขภาพ (ค่ารักษาพยาบาล) <b>ใช้ลดหย่อนหมวดประกันสุขภาพได้เต็มจำนวนที่จ่าย</b></p>${capLine}
+      <p class="meta">ดูยอดที่ลดหย่อนได้จริงของแผนที่จัดไว้ได้ในหน้าคำนวณเบี้ย ระบบแยกหมวดชีวิตกับสุขภาพให้ทุกปี</p></div>`;
+  }
+  if(TAX_HEALTH_RIDER_PLAN_IDS.includes(id)){
+    return `<div class="content-card tax-plan"><h2>ลดหย่อนภาษีได้เท่าไร</h2>
+      <p>เบี้ยของสัญญานี้<b>ใช้ลดหย่อนหมวดประกันสุขภาพได้เต็มจำนวนที่จ่าย</b></p>${capLine}
+      <p class="meta">ดูยอดที่ลดหย่อนได้จริงของแผนที่จัดไว้ได้ในหน้าคำนวณเบี้ย ระบบแยกหมวดชีวิตกับสุขภาพให้ทุกปี</p></div>`;
+  }
+  if(id === 'termrider' && D.termRider){
+    return `<div class="content-card tax-plan"><h2>ลดหย่อนภาษีได้เท่าไร</h2>
+      <p>แผนที่ระยะคุ้มครองตั้งแต่ <span>${D.termRider.lifeMinCoverYears}</span> ปีขึ้นไป <b>ใช้ลดหย่อนหมวดประกันชีวิตได้เต็มจำนวนที่จ่าย</b> รวมกับเบี้ยประกันชีวิตอื่นและเบี้ยสุขภาพแล้วไม่เกิน <span>${taxFmt(caps.group)}</span> บาทต่อปี</p>
       <p class="meta">ดูยอดที่ลดหย่อนได้จริงของแผนที่จัดไว้ได้ในหน้าคำนวณเบี้ย ระบบแยกหมวดชีวิตกับสุขภาพให้ทุกปี</p></div>`;
   }
   const sexes = [['m', 'ชาย'], ['f', 'หญิง']];
@@ -12413,7 +12433,7 @@ const PLAN_DETAILS = {
       'ระยะเวลาที่ไม่คุ้มครอง (Waiting Period) 60 วัน นับแต่วันเริ่มมีผลคุ้มครอง หรือวันต่ออายุสัญญาที่ขาดผลบังคับ (Reinstatement) ครั้งสุดท้าย',
       'การตรวจสุขภาพเป็นไปตามเกณฑ์ที่บริษัทกำหนด',
       'บริษัทอาจปรับเบี้ยในรอบปีกรมธรรม์ตามอายุ อาชีพ หรือประสบการณ์สินไหมโดยรวมของพอร์ต โดยแจ้งล่วงหน้าเป็นหนังสือไม่น้อยกว่า 30 วัน',
-      'เบี้ยประกันนำไปใช้สิทธิลดหย่อนภาษีได้บางส่วน ตามหลักเกณฑ์ของกรมสรรพากร',
+      'เบี้ยประกันใช้สิทธิลดหย่อนภาษีหมวดประกันสุขภาพได้ ตามหลักเกณฑ์ของกรมสรรพากร',
       'แผนนี้จ่ายเป็นเงินก้อนตามเหตุการณ์ที่สัญญากำหนด ไม่ได้จ่ายตามใบเสร็จ จึงได้เต็มจำนวนแม้ใช้สิทธิข้าราชการ รัฐวิสาหกิจ หรือประกันสังคมจ่ายค่ารักษาไปแล้ว อ่านเพิ่มที่ <span class="mini-link" onclick="openLegacyDest({page:\'faq\',group:\'welfare\',key:\'wf-overview\'})">FAQ ใช้คู่สิทธิรัฐ</span>',
     ],
     exclusions: [
