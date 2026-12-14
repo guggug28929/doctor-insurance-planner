@@ -120,7 +120,11 @@ test('เชื่อมกับตารางเบี้ย Excel PDF แล
   assert.match(render, /const tax = calcTaxFor\(inp, T\);/);
   assert.match(render, /taxTableHeaders\(tax\)/);
   assert.match(render, /taxTableCells\(tax, i\)/);
-  assert.match(render, /taxSummaryHtml\(tax\)/);
+  // สรุปภาษีอยู่ใต้กรอบตารางเบี้ย (นอกกรอบเลื่อน) และพับรายละเอียดรายสัญญาไว้
+  assert.match(render, /taxSummaryHtml\(tax, \{compact: true\}\)/);
+  assert.doesNotMatch(render, /\$\{tax \? taxSummaryHtml\(tax\) : ''\}<table>/);
+  assert.match(html, /<div class="table-wrap" id="tableWrap">[\s\S]{0,200}?<\/div>\n    <div id="taxSummary"><\/div>/);
+  assert.match(cut('function taxSummaryHtml(', '\n}\n'), /<details class="tax-more">/);
   assert.match(cut('async function exportPremiumTableExcel(){', '\n}\n'), /taxNotes\(tax\)/);
   assert.match(cut('function exportPremiumTablePdf(){', '\n}\n'), /taxSummaryHtml\(lastCalcTax\)/);
   assert.match(cut('function pkgComputeAll(){', '\n}\n'), /calcTaxFor\(inp, T\)/);
