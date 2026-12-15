@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>แบบสอบถามประวัติสุขภาพ | หมอกึ๊ก DoctorInsurance</title>
+<title>แบบฟอร์มข้อมูลขอเอาประกันภัย | หมอกึ๊ก DoctorInsurance</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/kanit@5/400.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/kanit@5/500.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/prompt@5/400.css">
@@ -63,6 +63,16 @@ button.submit:disabled{opacity:.6}
 .lw.off .checks{opacity:.5}
 .lw.off .hint{opacity:.7}
 .hp{position:absolute;left:-9999px}
+.stepper{position:sticky;top:0;z-index:5;background:var(--bg);padding:10px 2px 8px}
+.stepper .top{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:13px;color:var(--mute)}
+.stepper b{font-family:Kanit,sans-serif;color:var(--pink-d);font-weight:500;font-size:16px}
+.track{height:6px;background:var(--line);border-radius:6px;margin-top:6px;overflow:hidden}#bar{height:100%;background:var(--pink);width:0;transition:width .3s}
+.nav{display:flex;gap:10px;margin:6px 0 20px}.nav button{flex:1;padding:13px;border-radius:12px;font:500 16px Kanit,sans-serif;cursor:pointer}
+#prev{background:#fff;border:1.5px solid var(--pink);color:var(--pink)}#next{background:var(--pink);border:0;color:#fff}
+.checks.one{grid-template-columns:1fr!important}
+details.terms{margin-top:12px;font-size:13px;color:var(--mute)}details.terms summary{cursor:pointer;color:var(--pink-d)}details.terms ol{padding-left:18px;margin:6px 0}
+p.small{font-size:13px;color:var(--mute);margin:2px 0 8px;line-height:1.5}
+input[type=email]{width:100%;font:inherit;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:#fff}
 .done{text-align:center;padding:30px 16px}
 .done h2{font-family:Kanit;color:var(--pink-d)}
 footer{text-align:center;font-size:12px;color:var(--mute);padding:0 12px 30px}
@@ -70,30 +80,114 @@ footer{text-align:center;font-size:12px;color:var(--mute);padding:0 12px 30px}
 </head>
 <body>
 <header>
-  <h1>แบบสอบถามประวัติสุขภาพ</h1>
-  <p>ใช้ประกอบการพิจารณาก่อนยื่นใบคำขอเอาประกันภัย เมืองไทยประกันชีวิต · หมอกึ๊ก DoctorInsurance</p>
+  <h1>แบบฟอร์มข้อมูลขอเอาประกันภัย</h1>
+  <p>กรอกข้อมูลให้ครบตามใบคำขอของเมืองไทยประกันชีวิต หมอกึ๊กจะนำไปกรอกในระบบให้ · หมอกึ๊ก DoctorInsurance</p>
 </header>
 
 <main>
+<div class="stepper"><div class="top"><b id="stepTitle"></b><span id="stepNo"></span></div><div class="track"><div id="bar"></div></div></div>
 <form id="f" novalidate>
 <input class="hp" type="text" name="website" tabindex="-1" autocomplete="off">
 
+<!-- ===== STEP 1: ข้อมูลส่วนตัว ===== -->
+<section class="step" data-title="ข้อมูลส่วนตัว">
 <div class="card">
-  <h2>ข้อมูลผู้ขอเอาประกันภัย</h2>
-  <div class="field" data-req><span>ชื่อ-นามสกุล <b class="req">*</b></span><input type="text" name="fullname" autocomplete="name" maxlength="100"><div class="err">กรุณากรอกชื่อ-นามสกุล</div></div>
+  <h2>ข้อมูลส่วนตัวผู้ขอเอาประกันภัย</h2>
+  <div class="field" data-radio="sex"><span>เพศ <b class="req">*</b></span><div class="pills"><label><input type="radio" name="sex" value="ชาย"><span>ชาย</span></label><label><input type="radio" name="sex" value="หญิง"><span>หญิง</span></label></div><div class="err">กรุณาเลือกเพศ</div></div>
   <div class="row2">
-    <div class="field" data-req><span>วันเกิด <b class="req">*</b></span><input type="date" name="dob"><div class="err">กรุณาระบุวันเกิด</div></div>
-    <div class="field" data-req><span>เพศ <b class="req">*</b></span><select name="sex"><option value="">- เลือก -</option><option>ชาย</option><option>หญิง</option></select><div class="err">กรุณาเลือกเพศ</div></div>
+    <div class="field" data-req><span>คำนำหน้าชื่อ <b class="req">*</b></span><select name="title" data-title-for="sex"><option value="">- เลือกเพศก่อน -</option></select><div class="err">กรุณาเลือกคำนำหน้า</div></div>
+    <div class="field hidden" data-req data-show="title=อื่นๆ (ยศ/ตำแหน่ง)"><span>ระบุคำนำหน้า <b class="req">*</b></span><input type="text" name="titleOther" maxlength="30" placeholder="เช่น ร.ต.อ., พ.ต.ท."><div class="err">กรุณาระบุ</div></div>
   </div>
   <div class="row2">
-    <div class="field" data-req><span>เบอร์โทร <b class="req">*</b></span><input type="tel" name="phone" inputmode="tel" autocomplete="tel" maxlength="10" data-digits><div class="err">กรุณากรอกเบอร์โทร</div></div>
+    <div class="field" data-req><span>ชื่อ <b class="req">*</b></span><input type="text" name="fname" maxlength="70" autocomplete="given-name"><div class="err">กรุณากรอกชื่อ</div></div>
+    <div class="field" data-req><span>นามสกุล <b class="req">*</b></span><input type="text" name="lname" maxlength="70" autocomplete="family-name"><div class="err">กรุณากรอกนามสกุล (ไม่มีนามสกุลใส่ ".")</div></div>
+  </div>
+  <div class="row2">
+    <div class="field" data-req><span>ชื่อภาษาอังกฤษ <b class="req">*</b></span><input type="text" name="fnameEn" maxlength="70" data-en autocapitalize="characters"><div class="err">กรุณากรอกชื่อภาษาอังกฤษ</div></div>
+    <div class="field" data-req><span>นามสกุลภาษาอังกฤษ <b class="req">*</b></span><input type="text" name="lnameEn" maxlength="70" data-en autocapitalize="characters"><div class="err">กรุณากรอก (ไม่มีนามสกุลใส่ ".")</div></div>
+  </div>
+  <p class="hint">กรณีไม่มีนามสกุล โปรดระบุเครื่องหมาย "." (จุด) · ชื่อภาษาอังกฤษให้ตรงกับหนังสือเดินทางหรือบัตรประชาชน</p>
+  <div class="row2">
+    <div class="field" data-req><span>วัน เดือน ปีเกิด <b class="req">*</b></span><input type="date" name="dob"><div class="err">กรุณาระบุวันเกิด</div><div class="bmi" id="age"></div></div>
+    <div class="field" data-req><span>สถานภาพ <b class="req">*</b></span><select name="marital"><option value="">- กรุณาเลือก -</option><option>โสด</option><option>สมรส</option><option>หม้าย</option><option>หย่า</option></select><div class="err">กรุณาเลือกสถานภาพ</div></div>
+  </div>
+  <div class="field" data-radio="nation"><span>สัญชาติ <b class="req">*</b></span><div class="pills"><label><input type="radio" name="nation" value="ไทย"><span>ไทย</span></label><label><input type="radio" name="nation" value="อื่นๆ"><span>สัญชาติอื่น</span></label></div><div class="err">กรุณาเลือกสัญชาติ</div></div>
+  <div class="field hidden" data-req data-show="nation=อื่นๆ"><span>ระบุสัญชาติ <b class="req">*</b></span><input type="text" name="nationOther" list="countries" maxlength="60"><div class="err">กรุณาระบุสัญชาติ</div></div>
+  <div class="field hidden" data-req data-show="nation=ไทย" data-thaiid><span>เลขบัตรประจำตัวประชาชน 13 หลัก <b class="req">*</b></span><input type="text" name="idno" inputmode="numeric" maxlength="17" autocomplete="off" placeholder="x-xxxx-xxxxx-xx-x"><div class="err">เลขบัตรประชาชนไม่ถูกต้อง</div></div>
+  <div class="field hidden" data-req data-show="nation=อื่นๆ"><span>เลขที่หนังสือเดินทาง (Passport) <b class="req">*</b></span><input type="text" name="passport" maxlength="20" data-en><div class="err">กรุณาระบุเลขหนังสือเดินทาง</div></div>
+  <div class="field"><span>วันที่บัตร/เอกสารหมดอายุ <b class="req">*</b></span><div class="checks one"><label><input type="checkbox" name="idLifetime" value="ตลอดชีพ"><span>ตลอดชีพ</span></label></div></div>
+  <div class="field" data-req data-hide="idLifetime"><input type="date" name="idExp"><div class="err">กรุณาระบุวันหมดอายุ หรือติ๊ก "ตลอดชีพ"</div></div>
+</div>
+<div class="card">
+  <h2>อาชีพและรายได้</h2>
+  <div class="field" data-req><span>อาชีพประจำ / ตำแหน่ง <b class="req">*</b></span><input type="text" name="occupation" maxlength="100" placeholder="เช่น พนักงานบริษัท ตำแหน่งบัญชี, ค้าขายออนไลน์"><div class="err">กรุณาระบุอาชีพ</div></div>
+  <div class="field" data-req><span>ลักษณะงานที่ทำ <b class="req">*</b></span><input type="text" name="jobDesc" maxlength="100" placeholder="เช่น ทำงานในสำนักงาน, ขับรถส่งของ, ทำงานบนที่สูง"><div class="err">กรุณาระบุลักษณะงาน</div></div>
+  <div class="field" data-req><span>รายได้ต่อปี <b class="req">*</b></span><div class="unit"><input type="text" name="income" inputmode="decimal" data-dec="10.2" data-comma><em>บาท/ปี</em></div><div class="err">กรุณาระบุรายได้ต่อปี</div></div>
+  <div class="field"><div class="checks one"><label><input type="checkbox" name="hasOtherJob" value="มี"><span>มีอาชีพอื่นด้วย</span></label></div></div>
+  <div class="sub hidden" data-show="hasOtherJob">
+    <div class="field" data-req><span>อาชีพอื่นๆ <b class="req">*</b></span><input type="text" name="occupation2" maxlength="100"><div class="err">กรุณาระบุอาชีพ</div></div>
+    <div class="field"><span>รายได้ต่อปีจากอาชีพนี้</span><div class="unit"><input type="text" name="income2" inputmode="decimal" data-dec="10.2" data-comma><em>บาท/ปี</em></div></div>
+  </div>
+</div>
+</section>
+
+<!-- ===== STEP 2: ที่อยู่และการติดต่อ ===== -->
+<section class="step hidden" data-title="ที่อยู่และการติดต่อ">
+<div class="card">
+  <h2>ที่อยู่ตามทะเบียนบ้าน <b class="req">*</b></h2>
+  <div data-addr="reg"></div>
+</div>
+<div class="card">
+  <h2>ที่อยู่ปัจจุบัน <b class="req">*</b></h2>
+  <div class="field" data-radio="curAddr"><div class="pills"><label><input type="radio" name="curAddr" value="เหมือนที่อยู่ตามทะเบียนบ้าน"><span>เหมือนทะเบียนบ้าน</span></label><label><input type="radio" name="curAddr" value="ที่อยู่อื่นๆ"><span>ที่อยู่อื่น</span></label></div><div class="err">กรุณาเลือก</div></div>
+  <div class="sub hidden" data-show="curAddr=ที่อยู่อื่นๆ"><div data-addr="cur"></div></div>
+</div>
+<div class="card">
+  <h2>ที่ทำงาน <b class="req">*</b></h2>
+  <div class="hint">ที่อยู่ที่ทำงาน ที่อยู่ปัจจุบัน และที่อยู่ตามทะเบียนบ้าน เป็นข้อมูลการแสดงตนตามประกาศของสำนักงาน ปปง. โปรดระบุให้ถูกต้องครบถ้วน</div>
+  <div class="field" data-req data-hide="noWorkName"><span>ชื่อสถานที่ทำงาน <b class="req">*</b></span><input type="text" name="workName" maxlength="60" placeholder="ชื่อบริษัท ชื่อโรงพยาบาล ชื่อหน่วยงานราชการ"><div class="err">กรุณาระบุชื่อสถานที่ทำงาน หรือติ๊ก "ไม่มีชื่อสถานที่ทำงาน"</div></div>
+  <div class="field"><div class="checks one"><label><input type="checkbox" name="noWorkName" value="ไม่มีชื่อสถานที่ทำงาน"><span>ไม่มีชื่อสถานที่ทำงาน (เช่น อาชีพอิสระ แม่บ้านดูแลบุตร ไม่ได้ประกอบอาชีพ)</span></label></div></div>
+  <div class="field" data-radio="workAddr"><span>ที่อยู่ที่ทำงาน <b class="req">*</b></span><div class="pills"><label><input type="radio" name="workAddr" value="เหมือนที่อยู่ตามทะเบียนบ้าน"><span>เหมือนทะเบียนบ้าน</span></label><label><input type="radio" name="workAddr" value="เหมือนที่อยู่ปัจจุบัน"><span>เหมือนที่อยู่ปัจจุบัน</span></label><label><input type="radio" name="workAddr" value="ที่อยู่อื่นๆ"><span>ที่อยู่อื่น</span></label></div><div class="err">กรุณาเลือก</div></div>
+  <div class="sub hidden" data-show="workAddr=ที่อยู่อื่นๆ"><div data-addr="work"></div></div>
+</div>
+<div class="card">
+  <h2>การติดต่อและการจัดส่งเอกสาร</h2>
+  <div class="field" data-radio="mailAddr"><span>สถานที่สะดวกในการติดต่อ/จัดส่งเอกสาร <b class="req">*</b></span><div class="pills"><label><input type="radio" name="mailAddr" value="เหมือนที่อยู่ตามทะเบียนบ้าน"><span>ทะเบียนบ้าน</span></label><label><input type="radio" name="mailAddr" value="เหมือนที่อยู่ปัจจุบัน"><span>ที่อยู่ปัจจุบัน</span></label><label><input type="radio" name="mailAddr" value="เหมือนที่อยู่ที่ทำงาน"><span>ที่ทำงาน</span></label></div><div class="err">กรุณาเลือก</div></div>
+  <div class="field" data-radio="policyForm"><span>เมื่อบริษัทตกลงรับประกันภัยแล้ว ต้องการให้จัดส่งกรมธรรม์ในรูปแบบใด <b class="req">*</b></span><div class="pills"><label><input type="radio" name="policyForm" value="แบบกระดาษ"><span>แบบกระดาษ</span></label><label><input type="radio" name="policyForm" value="แบบอิเล็กทรอนิกส์"><span>แบบอิเล็กทรอนิกส์ (E-Policy)</span></label></div><div class="err">กรุณาเลือก</div></div>
+  <div class="field" data-radio="receiptForm"><span>เอกสารแสดงการรับเงิน และ/หรือเอกสารอื่นที่เกี่ยวข้อง ต้องการรับในรูปแบบใด <b class="req">*</b></span><div class="pills"><label><input type="radio" name="receiptForm" value="แบบกระดาษ"><span>แบบกระดาษ</span></label><label><input type="radio" name="receiptForm" value="แบบอิเล็กทรอนิกส์"><span>แบบอิเล็กทรอนิกส์</span></label></div><div class="err">กรุณาเลือก</div></div>
+  <p class="hint">บางเอกสารบริษัทออกเป็นแบบอิเล็กทรอนิกส์ไม่ได้ กรณีนั้นบริษัทจะจัดส่งแบบกระดาษ</p>
+  <div class="field" data-radio="docLang"><span>ภาษาของใบเสนอขายและใบคำขอ <b class="req">*</b></span><div class="pills"><label><input type="radio" name="docLang" value="ภาษาไทย"><span>ภาษาไทย</span></label><label><input type="radio" name="docLang" value="2 ภาษา (ไทย/อังกฤษ)"><span>2 ภาษา (ไทย/อังกฤษ)</span></label></div><div class="err">กรุณาเลือก</div></div>
+  <div class="row2">
+    <div class="field" data-req data-phone><span>โทรศัพท์มือถือ <b class="req">*</b></span><input type="tel" name="phone" inputmode="tel" autocomplete="tel" data-tel placeholder="08x-xxx-xxxx"><div class="err">กรุณากรอกเบอร์มือถือ 10 หลัก</div></div>
     <div class="field"><span>LINE ID</span><input type="text" name="line" maxlength="50"></div>
   </div>
-  <div class="field"><span>อาชีพ / ลักษณะงาน</span><input type="text" name="occupation" maxlength="100"></div>
+  <div class="field" data-req data-email><span>อีเมล <b class="req">*</b></span><input type="email" name="email" inputmode="email" autocomplete="email" maxlength="100"><div class="err">กรุณากรอกอีเมลให้ถูกต้อง</div></div>
+  <p class="hint">อีเมลใช้รับกรมธรรม์และเอกสารแบบอิเล็กทรอนิกส์ ตอนทำใบคำขอจริงจะมีรหัส OTP ส่งไปยืนยันที่อีเมลนี้</p>
 </div>
+</section>
 
+<!-- ===== STEP 3: ลักษณะลูกค้าและวัตถุประสงค์ ===== -->
+<section class="step hidden" data-title="ลักษณะลูกค้าและวัตถุประสงค์">
 <div class="card">
-  <h2>คำถามสุขภาพ</h2>
+  <h2>ข้อมูลประกอบการให้คำแนะนำ</h2>
+  <div class="field" data-radio="edu"><span>ระดับการศึกษา <b class="req">*</b></span><div class="pills"><label><input type="radio" name="edu" value="ต่ำกว่าปริญญาตรี"><span>ต่ำกว่าปริญญาตรี</span></label><label><input type="radio" name="edu" value="ปริญญาตรี"><span>ปริญญาตรี</span></label><label><input type="radio" name="edu" value="สูงกว่าปริญญาตรี"><span>สูงกว่าปริญญาตรี</span></label></div><div class="err">กรุณาเลือก</div></div>
+  <div class="field" data-radio="hadPolicy"><span>เคยมีกรมธรรม์ประกันชีวิต หรือเป็นผู้ชำระเบี้ยประกันภัยมาก่อนหรือไม่ <b class="req">*</b></span><div class="pills"><label><input type="radio" name="hadPolicy" value="ไม่มี"><span>ไม่มี</span></label><label><input type="radio" name="hadPolicy" value="มี"><span>มี</span></label></div><div class="err">กรุณาเลือก</div></div>
+  <div class="sub hidden" data-show="hadPolicy=มี">
+    <div class="field" data-minone="polStat"><span>สถานะของกรมธรรม์ (เลือกได้มากกว่า 1 ข้อ) <b class="req">*</b></span><div class="checks"><label><input type="checkbox" data-lk="polStat" value="ยังต้องชำระเบี้ยประกันชีวิตอยู่"><span>ยังต้องชำระเบี้ยประกันชีวิตอยู่</span></label><label><input type="checkbox" data-lk="polStat" value="ไม่ต้องชำระเบี้ยประกันชีวิตแล้ว"><span>ไม่ต้องชำระเบี้ยประกันชีวิตแล้ว</span></label><label><input type="checkbox" data-lk="polStat" value="ไม่มีผลบังคับแล้ว"><span>ไม่มีผลบังคับแล้ว</span></label></div><div class="err">กรุณาเลือกอย่างน้อย 1 ข้อ</div></div>
+  </div>
+  <div class="field" data-radio="commLimit"><span>มีข้อจำกัดในการสื่อสาร หรือการตัดสินใจด้วยตนเองหรือไม่ <b class="req">*</b></span><div class="pills"><label><input type="radio" name="commLimit" value="ไม่มี"><span>ไม่มี</span></label><label><input type="radio" name="commLimit" value="มี"><span>มี</span></label></div><div class="err">กรุณาเลือก</div></div>
+</div>
+<div class="card">
+  <h2>วัตถุประสงค์การซื้อประกันชีวิต</h2>
+  <div class="field" data-minone="purpose" data-max="3"><span>ต้องการซื้อประกันครั้งนี้เพื่อวัตถุประสงค์ใด (เลือกได้มากที่สุด 3 ข้อ) <b class="req">*</b></span><div class="checks" id="purposeChecks"></div><div class="err">กรุณาเลือก 1–3 ข้อ</div></div>
+  <div class="field"><span>แบบประกันที่สนใจ / งบประมาณต่อปี (ถ้ามี)</span><input type="text" name="interest" maxlength="100" placeholder="เช่น ประกันสุขภาพเหมาจ่าย งบ 20,000 บาท/ปี"></div>
+</div>
+</section>
+
+<!-- ===== STEP 4: สุขภาพ ===== -->
+<section class="step hidden" data-title="คำถามสุขภาพ">
+<div class="card">
+  <h2>คำถามสุขภาพของผู้ขอเอาประกันภัย</h2>
   <div class="warn">กรุณาตอบตามความจริงทุกข้อ การปกปิดข้อเท็จจริงอาจเป็นเหตุให้บริษัทปฏิเสธการจ่ายเงินตามสัญญาประกันชีวิต (ป.พ.พ. มาตรา 865) ถ้าไม่แน่ใจข้อไหน ให้ตอบ "เคย" แล้วเล่ารายละเอียดไว้ หมอจะช่วยดูให้</div>
 
   <div class="q">
@@ -231,20 +325,119 @@ footer{text-align:center;font-size:12px;color:var(--mute);padding:0 12px 30px}
     <div class="field"><textarea name="q11" rows="3" maxlength="155" placeholder="เช่น ยาที่กินประจำ ผลตรวจล่าสุด หรือเรื่องที่ไม่แน่ใจว่าต้องแจ้งไหม"></textarea><div class="cnt" data-cnt="q11">0/155</div></div>
   </div>
 </div>
+</section>
+
+<!-- ===== STEP 5: ผู้ชำระเบี้ย ===== -->
+<section class="step hidden" data-title="ผู้ชำระเบี้ยประกันภัย">
+<div class="card">
+  <h2>ข้อมูลผู้ชำระเบี้ยประกันภัย</h2>
+  <div class="field" data-radio="selfPay"><span>ผู้ขอเอาประกันภัยเป็นผู้ชำระเบี้ยเองหรือไม่ <b class="req">*</b></span><div class="pills"><label><input type="radio" name="selfPay" value="ใช่"><span>ใช่ ชำระเอง</span></label><label><input type="radio" name="selfPay" value="ไม่ใช่"><span>ไม่ใช่ (มีผู้ชำระแทน)</span></label></div><div class="err">กรุณาเลือก</div></div>
+  <p class="hint">กรณีขอสัญญาเพิ่มเติมการยกเว้นเบี้ยประกันภัย (WP) ผู้ขอเอาประกันภัยต้องเป็นผู้ชำระเบี้ยเอง</p>
+  <div class="sub hidden" data-show="selfPay=ไม่ใช่">
+    <div class="field" data-radio="pSex"><span>เพศ <b class="req">*</b></span><div class="pills"><label><input type="radio" name="pSex" value="ชาย"><span>ชาย</span></label><label><input type="radio" name="pSex" value="หญิง"><span>หญิง</span></label></div><div class="err">กรุณาเลือกเพศ</div></div>
+    <div class="row2">
+      <div class="field" data-req><span>คำนำหน้าชื่อ <b class="req">*</b></span><select name="pTitle" data-title-for="pSex"><option value="">- เลือกเพศก่อน -</option></select><div class="err">กรุณาเลือก</div></div>
+      <div class="field hidden" data-req data-show="pTitle=อื่นๆ (ยศ/ตำแหน่ง)"><span>ระบุคำนำหน้า <b class="req">*</b></span><input type="text" name="pTitleOther" maxlength="30"><div class="err">กรุณาระบุ</div></div>
+    </div>
+    <div class="row2">
+      <div class="field" data-req><span>ชื่อ <b class="req">*</b></span><input type="text" name="pFname" maxlength="70"><div class="err">กรุณากรอกชื่อ</div></div>
+      <div class="field" data-req><span>นามสกุล <b class="req">*</b></span><input type="text" name="pLname" maxlength="70"><div class="err">กรุณากรอก (ไม่มีนามสกุลใส่ ".")</div></div>
+    </div>
+    <div class="row2">
+      <div class="field" data-req><span>วัน เดือน ปีเกิด <b class="req">*</b></span><input type="date" name="pDob"><div class="err">กรุณาระบุวันเกิด</div></div>
+      <div class="field" data-req><span>ความสัมพันธ์กับผู้ขอเอาประกันภัย <b class="req">*</b></span><select name="pRel" data-opts="PAYER_REL"></select><div class="err">กรุณาเลือก</div></div>
+    </div>
+    <div class="field" data-req><span>อาชีพ / ลักษณะงาน <b class="req">*</b></span><input type="text" name="pOcc" maxlength="100"><div class="err">กรุณาระบุอาชีพ</div></div>
+  </div>
+</div>
+</section>
+
+<!-- ===== STEP 6: FATCA & CRS ===== -->
+<section class="step hidden" data-title="FATCA & CRS">
+<div class="card">
+  <h2>FATCA (สถานะเกี่ยวกับสหรัฐอเมริกา)</h2>
+  <div class="field" data-radio="fatca"><span>ท่านมีสัญชาติอเมริกันและ/หรือเกิดในสหรัฐอเมริกา หรือเป็น/เคยเป็นผู้ถือ Green Card หรือมีหน้าที่เสียภาษีให้กรมสรรพากรสหรัฐอเมริกา หรือเป็นผู้มีถิ่นที่อยู่ในสหรัฐอเมริกาเพื่อวัตถุประสงค์ทางภาษี (เช่น อยู่ในสหรัฐอเมริกาอย่างน้อย 183 วันในปีปฏิทินที่ผ่านมา) หรือไม่ <b class="req">*</b></span><div class="pills"><label><input type="radio" name="fatca" value="ไม่ใช่"><span>ไม่ใช่</span></label><label><input type="radio" name="fatca" value="ใช่"><span>ใช่</span></label></div><div class="err">กรุณาเลือก</div></div>
+  <div class="sub hidden" data-show="fatca=ใช่">
+    <div class="field" data-radio="f1"><span>1. มีสัญชาติ หรือประเทศที่เกิด ที่เกี่ยวข้องกับสหรัฐอเมริกาหรือไม่ <b class="req">*</b></span><div class="pills"><label><input type="radio" name="f1" value="ไม่มี"><span>ไม่มี</span></label><label><input type="radio" name="f1" value="มี"><span>มี</span></label></div><div class="err">กรุณาเลือก</div></div>
+    <div class="field hidden" data-radio="f1t" data-show="f1=มี"><div class="pills"><label><input type="radio" name="f1t" value="ถือสัญชาติอเมริกัน"><span>ถือสัญชาติอเมริกัน</span></label><label><input type="radio" name="f1t" value="เกิดในประเทศสหรัฐอเมริกา"><span>เกิดในสหรัฐอเมริกา</span></label><label><input type="radio" name="f1t" value="ถือสัญชาติอเมริกันและเกิดในประเทศสหรัฐอเมริกา"><span>ทั้งสองอย่าง</span></label></div><div class="err">กรุณาเลือก</div></div>
+    <div class="field" data-radio="f2"><span>2. เป็นหรือเคยเป็นผู้ถือบัตรผู้มีถิ่นที่อยู่ถาวรในสหรัฐอเมริกา (Green Card) หรือไม่ <b class="req">*</b></span><div class="pills"><label><input type="radio" name="f2" value="ไม่เป็น"><span>ไม่เป็น</span></label><label><input type="radio" name="f2" value="เป็น"><span>เป็น</span></label><label><input type="radio" name="f2" value="เคยเป็นและสิ้นผลบังคับ"><span>เคยเป็นและสิ้นผลบังคับ</span></label></div><div class="err">กรุณาเลือก</div></div>
+    <div class="row2 hidden" data-show-any="f2=เป็น|เคยเป็นและสิ้นผลบังคับ">
+      <div class="field"><span>เลขที่ Green Card</span><input type="text" name="gcNo" maxlength="50" data-en></div>
+      <div class="field"><span>วันบัตรหมดอายุ (ค.ศ.)</span><input type="date" name="gcExp"></div>
+    </div>
+    <div class="field" data-radio="f3"><span>3. มีหน้าที่เสียภาษีให้แก่กรมสรรพากรของสหรัฐอเมริกาหรือไม่ <b class="req">*</b></span><div class="pills"><label><input type="radio" name="f3" value="ไม่มี"><span>ไม่มี</span></label><label><input type="radio" name="f3" value="มี"><span>มี</span></label></div><div class="err">กรุณาเลือก</div></div>
+    <div class="field" data-radio="f4"><span>4. เป็นผู้มีถิ่นที่อยู่ในสหรัฐอเมริกาเพื่อวัตถุประสงค์ทางภาษี (เช่น อยู่อย่างน้อย 183 วันในปีปฏิทินที่ผ่านมา) หรือไม่ <b class="req">*</b></span><div class="pills"><label><input type="radio" name="f4" value="ไม่มี"><span>ไม่มี</span></label><label><input type="radio" name="f4" value="มี"><span>มี</span></label></div><div class="err">กรุณาเลือก</div></div>
+  </div>
+  <details class="terms"><summary>คำรับรอง FATCA</summary><ol><li>ข้าพเจ้ารับทราบว่าบริษัทประกันชีวิตมีข้อผูกพันหรือต้องปฏิบัติตามกฎหมาย FATCA</li><li>ข้าพเจ้ารับทราบว่าบริษัทจำเป็นต้องเก็บรวบรวม ใช้ หรือเปิดเผยข้อมูลของข้าพเจ้าที่บริษัทมีหน้าที่ต้องเปิดเผยต่อหน่วยงานภาครัฐในประเทศหรือต่างประเทศ เพื่อปฏิบัติตามกฎหมาย FATCA</li><li>ข้าพเจ้าจะให้ข้อมูลเพิ่มเติมตามที่บริษัทร้องขอเป็นหนังสือภายในระยะเวลาที่กำหนด</li><li>ข้าพเจ้าจะแจ้งบริษัทภายใน 30 วัน หากมีการเปลี่ยนแปลงสถานะหรือข้อมูลที่เกี่ยวข้องกับสหรัฐอเมริกา</li><li>หากข้าพเจ้าไม่เปิดเผยข้อมูลตามข้อ 3 และ 4 ข้าพเจ้าให้สิทธิบริษัทรายงานข้อมูลของข้าพเจ้าไปยังหน่วยงานภาครัฐเพื่อปฏิบัติตามกฎหมาย FATCA</li></ol></details>
+</div>
+<div class="card">
+  <h2>CRS (ถิ่นที่อยู่ทางภาษีประเทศอื่น)</h2>
+  <div class="field" data-radio="crs"><span>ท่านเป็นผู้มีถิ่นที่อยู่ทางภาษีในประเทศอื่น นอกเหนือจากประเทศไทยหรือสหรัฐอเมริกา ใช่หรือไม่ <b class="req">*</b></span><div class="pills"><label><input type="radio" name="crs" value="ไม่ใช่"><span>ไม่ใช่</span></label><label><input type="radio" name="crs" value="ใช่"><span>ใช่</span></label></div><div class="err">กรุณาเลือก</div></div>
+  <div class="sub hidden" data-show="crs=ใช่">
+    <p class="hint">สถานที่เกิด (เมืองและประเทศ) โปรดระบุเป็นภาษาอังกฤษ</p>
+    <div class="row2">
+      <div class="field" data-req><span>ประเทศที่เกิด <b class="req">*</b></span><input type="text" name="birthCountry" list="countries" maxlength="60" data-en><div class="err">กรุณาระบุ</div></div>
+      <div class="field" data-req><span>เมืองที่เกิด <b class="req">*</b></span><input type="text" name="birthCity" maxlength="100" data-en><div class="err">กรุณาระบุ</div></div>
+    </div>
+    <div data-rep="crs"></div><button type="button" class="add" data-add="crs">+ เพิ่มประเทศถิ่นที่อยู่ทางภาษี</button>
+  </div>
+  <details class="terms"><summary>การยืนยันการเปลี่ยนแปลงสถานะ (CRS)</summary><ol><li>ท่านยืนยันว่าข้อความข้างต้นเป็นความจริง ถูกต้อง ครบถ้วน และเป็นปัจจุบัน</li><li>หากข้อมูลเป็นเท็จ ไม่ถูกต้อง หรือไม่ครบถ้วน บริษัทมีสิทธิใช้ดุลยพินิจแต่เพียงฝ่ายเดียวที่จะยุติความสัมพันธ์กับท่านทั้งหมดหรือบางส่วน</li><li>ท่านตกลงแจ้งบริษัทและนำส่งเอกสารประกอบภายใน 30 วัน หลังมีเหตุการณ์ที่ทำให้ข้อมูลไม่ถูกต้อง ไม่ครบถ้วน หรือไม่เป็นปัจจุบัน</li><li>หากไม่ดำเนินการตามข้อ 3 หรือนำส่งข้อมูลอันเป็นเท็จ บริษัทมีสิทธิยุติความสัมพันธ์กับท่านทั้งหมดหรือบางส่วน</li></ol></details>
+</div>
+</section>
+
+<!-- ===== STEP 7: ผู้รับประโยชน์ ===== -->
+<section class="step hidden" data-title="ผู้รับประโยชน์">
+<div class="card">
+  <h2>ข้อมูลผู้รับประโยชน์</h2>
+  <div class="field" data-radio="benWant"><span>ต้องการระบุข้อมูลผู้รับประโยชน์หรือไม่ <b class="req">*</b></span><div class="pills"><label><input type="radio" name="benWant" value="ต้องการระบุ"><span>ต้องการระบุ</span></label><label><input type="radio" name="benWant" value="ไม่ต้องการระบุ"><span>ไม่ต้องการระบุ</span></label></div><div class="err">กรุณาเลือก</div></div>
+  <div class="sub hidden" data-show="benWant=ต้องการระบุ">
+    <div class="field"><div class="checks one"><label><input type="checkbox" name="benEqual" value="แบ่งเท่าๆกัน"><span>ไม่ระบุร้อยละผลประโยชน์ (แบ่งให้ผู้รับประโยชน์ในสัดส่วนเท่าๆ กัน)</span></label></div></div>
+    <div data-rep="ben"></div><button type="button" class="add" data-add="ben">+ เพิ่มผู้รับประโยชน์</button>
+    <div class="field" data-bensum><div class="bmi" id="benLeft"></div><div class="err">ร้อยละผลประโยชน์รวมต้องเท่ากับ 100%</div></div>
+  </div>
+</div>
+</section>
+
+<!-- ===== STEP 8: ภาษี Smile Club และความยินยอม ===== -->
+<section class="step hidden" data-title="ภาษี Smile Club และความยินยอม">
+<div class="card">
+  <h2>สิทธิประโยชน์ทางภาษี</h2>
+  <div class="field" data-radio="tax"><span>ประสงค์จะใช้สิทธิขอยกเว้นภาษีเงินได้ตามกฎหมายว่าด้วยภาษีอากรหรือไม่ <b class="req">*</b></span><div class="pills"><label><input type="radio" name="tax" value="ประสงค์"><span>ประสงค์</span></label><label><input type="radio" name="tax" value="ไม่ประสงค์"><span>ไม่ประสงค์</span></label></div><div class="err">กรุณาเลือก</div></div>
+  <p class="hint">การเปลี่ยนแปลงหรือยกเลิกสัญญา หรือการเวนคืนกรมธรรม์ก่อนเกณฑ์เวลาตามเงื่อนไขที่กรมสรรพากรกำหนด อาจมีผลกระทบกับการใช้สิทธิลดหย่อนภาษีเงินได้บุคคลธรรมดา</p>
+</div>
+<div class="card">
+  <h2>เมืองไทย Smile Club</h2>
+  <div class="field" data-radio="smile"><span>สนใจสมัครสมาชิก เมืองไทย Smile Club หรือไม่ <b class="req">*</b></span><div class="pills"><label><input type="radio" name="smile" value="ไม่สนใจ"><span>ไม่สนใจ</span></label><label><input type="radio" name="smile" value="สนใจ"><span>สนใจ</span></label></div><div class="err">กรุณาเลือก</div></div>
+  <div class="sub hidden" data-show="smile=สนใจ">
+    <div class="field" style="max-width:200px"><span>จำนวนบุตร</span><div class="unit"><input type="text" name="kids" inputmode="numeric" data-dec="2.0"><em>คน</em></div></div>
+    <div class="field" data-minone="hobby" data-max="3"><span>กิจกรรมยามว่างที่ชื่นชอบ (เลือกได้สูงสุด 3 ข้อ) <b class="req">*</b></span><div class="checks" id="hobbyChecks"></div><div class="err">กรุณาเลือก 1–3 ข้อ</div></div>
+    <div class="field hidden" data-req data-show-check="hobby=อื่นๆ (โปรดระบุ)"><span>ระบุกิจกรรมอื่นๆ <b class="req">*</b></span><input type="text" name="hobbyOther" maxlength="100"><div class="err">กรุณาระบุ</div></div>
+    <details class="terms"><summary>ข้อความคุ้มครองข้อมูลส่วนบุคคล Smile Club</summary><p>บริษัท เมืองไทยประกันชีวิต จำกัด (มหาชน) อยู่ภายใต้บทบังคับตาม พ.ร.บ.คุ้มครองข้อมูลส่วนบุคคล พ.ศ. 2562 ข้อมูลที่เก็บรวบรวม ใช้ ประมวลผล และเปิดเผยเพื่อการสมัครสมาชิกเมืองไทยสไมล์คลับ มอบสิทธิประโยชน์ และให้บริการ MTL Click Application อยู่ภายใต้กฎหมายดังกล่าว การลงนามในใบสมัครถือว่าท่านรับทราบและยอมรับข้อตกลงและเงื่อนไขการสมัครสมาชิก ศึกษาเพิ่มเติมได้ที่ muangthai.co.th/th/smileclub</p></details>
+  </div>
+</div>
+<div class="card">
+  <h2>การให้ความยินยอมเพื่อวัตถุประสงค์ทางการตลาด</h2>
+  <div class="field" data-radio="mk1"><span>1. ความยินยอมให้บริษัทพัฒนาผลิตภัณฑ์หรือบริการให้ดียิ่งขึ้น <b class="req">*</b></span><p class="small">เพื่อให้คุณได้รับบริการที่ถูกใจมากยิ่งขึ้น จากการวิเคราะห์ วิจัย ทำสถิติ และพัฒนาปรับปรุงผลิตภัณฑ์หรือบริการของบริษัท รวมถึงพันธมิตรทางธุรกิจ คุณยินยอมให้บริษัทเก็บรวบรวม ใช้ และเปิดเผยข้อมูลของคุณ</p><div class="pills"><label><input type="radio" name="mk1" value="ยินยอม"><span>ยินยอม</span></label><label><input type="radio" name="mk1" value="ไม่ยินยอม"><span>ไม่ยินยอม</span></label></div><div class="err">กรุณาเลือก</div></div>
+  <div class="field" data-radio="mk2"><span>2. ความยินยอมให้บริษัทนำเสนอผลิตภัณฑ์และบริการ <b class="req">*</b></span><p class="small">เพื่อให้คุณไม่พลาดข้อเสนอผลิตภัณฑ์หรือบริการ สิทธิพิเศษในการเข้าร่วมกิจกรรม ข่าวสาร คำแนะนำ และโปรโมชั่นที่คัดสรรอย่างเหมาะสม คุณยินยอมให้บริษัทเก็บรวบรวม ใช้ และเปิดเผยข้อมูลของคุณ</p><div class="pills"><label><input type="radio" name="mk2" value="ยินยอม"><span>ยินยอม</span></label><label><input type="radio" name="mk2" value="ไม่ยินยอม"><span>ไม่ยินยอม</span></label></div><div class="err">กรุณาเลือก</div></div>
+  <div class="field" data-radio="mk3"><span>3. ความยินยอมให้บริษัทในเครือเมืองไทยประกันชีวิตและพันธมิตรทางธุรกิจนำเสนอผลิตภัณฑ์หรือบริการ <b class="req">*</b></span><p class="small">คุณยินยอมให้บริษัทเปิดเผยข้อมูลของคุณให้บริษัทในเครือเมืองไทยประกันชีวิตและพันธมิตรทางธุรกิจ เพื่อการวิเคราะห์และนำเสนอผลิตภัณฑ์ บริการพิเศษ หรือโปรโมชั่น ดูรายชื่อบริษัทในเครือและพันธมิตรได้ที่ www.muangthai.co.th หากมีผู้รับข้อมูลรายใหม่ที่ไม่ใช่บริษัทในเครือ บริษัทจะขอความยินยอมจากคุณก่อน</p><div class="pills"><label><input type="radio" name="mk3" value="ยินยอม"><span>ยินยอม</span></label><label><input type="radio" name="mk3" value="ไม่ยินยอม"><span>ไม่ยินยอม</span></label></div><div class="err">กรุณาเลือก</div></div>
+  <p class="hint">ความยินยอม 3 ข้อนี้เป็นความยินยอมเพื่อการตลาดของบริษัท เมืองไทยประกันชีวิต เลือกได้ตามความสมัครใจ</p>
+</div>
 
 <div class="card consent">
   <h2>ยืนยันและให้ความยินยอม</h2>
   <div class="field" data-check><label><input type="checkbox" name="truth"><span>ข้าพเจ้ายืนยันว่าข้อมูลข้างต้นเป็นความจริงตามที่ข้าพเจ้าทราบ <b class="req">*</b></span></label><div class="err">กรุณายืนยัน</div></div>
-  <div class="field" data-check><label><input type="checkbox" name="pdpa"><span>ข้าพเจ้ายินยอมให้ นพ.หนึ่งบุรุษ เทียมถนอม (ตัวแทนประกันชีวิต ใบอนุญาตเลขที่ 6601072160) เก็บและใช้ข้อมูลสุขภาพข้างต้น ซึ่งเป็นข้อมูลส่วนบุคคลที่มีความอ่อนไหวตาม พ.ร.บ.คุ้มครองข้อมูลส่วนบุคคล พ.ศ. 2562 เพื่อประเมินและจัดทำใบคำขอเอาประกันภัยกับบริษัท เมืองไทยประกันชีวิต จำกัด (มหาชน) เท่านั้น และทราบว่าสามารถขอถอนความยินยอมหรือให้ลบข้อมูลได้ทุกเมื่อ ทางโทร 085-231-2027 หรือ LINE: nuengburut <b class="req">*</b></span></label><div class="err">ต้องให้ความยินยอมก่อนส่งข้อมูล</div></div>
-  <p class="hint">แบบสอบถามนี้ใช้คัดกรองเบื้องต้นเท่านั้น ไม่ใช่ใบคำขอเอาประกันภัย ท่านยังต้องตรวจทานคำตอบในใบคำขอจริงและลงนามด้วยตนเอง</p>
+  <div class="field" data-check><label><input type="checkbox" name="pdpa"><span>ข้าพเจ้ายินยอมให้ นพ.หนึ่งบุรุษ เทียมถนอม (ตัวแทนประกันชีวิต ใบอนุญาตเลขที่ 6601072160) เก็บและใช้ข้อมูลข้างต้น รวมถึงข้อมูลสุขภาพซึ่งเป็นข้อมูลส่วนบุคคลที่มีความอ่อนไหวตาม พ.ร.บ.คุ้มครองข้อมูลส่วนบุคคล พ.ศ. 2562 เพื่อประเมินและจัดทำใบคำขอเอาประกันภัยกับบริษัท เมืองไทยประกันชีวิต จำกัด (มหาชน) เท่านั้น และทราบว่าสามารถขอถอนความยินยอมหรือให้ลบข้อมูลได้ทุกเมื่อ ทางโทร 085-231-2027 หรือ LINE: nuengburut <b class="req">*</b></span></label><div class="err">ต้องให้ความยินยอมก่อนส่งข้อมูล</div></div>
+  <p class="hint">แบบฟอร์มนี้ใช้เตรียมข้อมูลเท่านั้น ไม่ใช่ใบคำขอเอาประกันภัย ท่านยังต้องตรวจทานคำตอบในใบคำขอจริงและลงนามด้วยตนเอง</p>
   <button type="submit" class="submit" id="btn">ส่งข้อมูลให้หมอกึ๊ก</button>
   <div class="err" id="sendErr" style="text-align:center;margin-top:10px"></div>
 </div>
+</section>
+<div class="nav"><button type="button" id="prev">‹ ย้อนกลับ</button><button type="button" id="next">ถัดไป ›</button></div>
 </form>
 
 <div class="card done hidden" id="done">
   <h2>ส่งข้อมูลเรียบร้อยแล้ว</h2>
-  <p>ขอบคุณครับ หมอกึ๊กจะดูประวัติสุขภาพและติดต่อกลับโดยเร็ว</p>
+  <p>ขอบคุณครับ หมอกึ๊กจะตรวจข้อมูลและติดต่อกลับโดยเร็ว</p>
   <p class="hint">ถ้ามีเรื่องเพิ่มเติม ทักได้ที่ LINE: nuengburut หรือโทร 085-231-2027</p>
 </div>
 </main>
@@ -324,6 +517,8 @@ function buildList(key){const L=LISTS[key];const box=$(`[data-list="${key}"]`);l
 $('#q10checks').innerHTML=FAMILY.map(n=>`<label><input type="checkbox" data-lk="q10d" value="${esc(n)}"><span>${esc(n)}</span></label>`).join('');
 
 document.addEventListener('change',e=>{const t=e.target;
+  if(t.dataset.lk&&t.checked){const fd=t.closest('[data-max]');if(fd&&$$(`input[data-lk="${t.dataset.lk}"]:checked`).length>+fd.dataset.max){t.checked=false;alert('เลือกได้สูงสุด '+fd.dataset.max+' ข้อ');return;}}
+  if(t.name==='sex'||t.name==='pSex')$$(`select[data-title-for="${t.name}"]`).forEach(fillTitle);
   if(t.dataset.lk&&t.checked&&LIST_Q[t.dataset.lk]){const [rn,yes]=LIST_Q[t.dataset.lk];const r=F.querySelector(`input[name="${rn}"][value="${yes}"]`);if(!r.checked)r.checked=true;}
   if(t.type==='radio'){const k=Object.keys(LIST_Q).find(k=>LIST_Q[k][0]===t.name);if(k&&t.value!==LIST_Q[k][1]){const on=$$(`input[data-lk="${k}"]:checked`);if(on.length&&!confirm('ข้อนี้มีรายการที่ติ๊กไว้ '+on.length+' รายการ ถ้าเปลี่ยนเป็น "'+t.value+'" รายการและรายละเอียดที่กรอกไว้จะถูกลบ ยืนยันไหม?')){F.querySelector(`input[name="${t.name}"][value="${LIST_Q[k][1]}"]`).checked=true;}else{on.forEach(c=>{c.checked=false;c.dispatchEvent(new Event('change',{bubbles:true}))});}}}
   if(t.dataset.lk&&LISTS[t.dataset.lk]){const key=t.dataset.lk;const d=$('.gdet',t.closest('[data-sex]'));
@@ -369,13 +564,101 @@ const REP={
 function addRep(k){const box=$(`[data-rep="${k}"]`);const n=box.children.length+1;box.insertAdjacentHTML('beforeend',`<div class="detail rep-item"><h4>รายการที่ ${n}</h4>${n>1?'<button type="button" class="rm">ลบ</button>':''}${REP[k]()}</div>`);}
 document.addEventListener('click',e=>{if(e.target.dataset.add)addRep(e.target.dataset.add);if(e.target.classList.contains('rm')){const box=e.target.closest('[data-rep]');e.target.closest('.rep-item').remove();$$('.rep-item h4',box).forEach((h,i)=>h.textContent='รายการที่ '+(i+1));}});
 
+/* ===== ส่วนอื่นของใบคำขอ (ตัวเลือกตาม NST) ===== */
+const TITLES = {
+  'ชาย':['นาย','ด.ช.','คุณ','นพ.','ท.พ.','ภก.','นายสัตวแพทย์','ดร.','ผศ.','รศ.','ผศ.ดร.','รศ.ดร.','ศ.ดร.','อาจารย์','ม.ร.ว.','ม.ล.','พระภิกษุ','สามเณร','อื่นๆ (ยศ/ตำแหน่ง)'],
+  'หญิง':['นาง','น.ส.','ด.ญ.','คุณ','พ.ญ.','ภก.','ดร.','ผศ.','รศ.','ผศ.ดร.','รศ.ดร.','ศ.ดร.','อาจารย์','คุณหญิง','ท่านผู้หญิง','ม.ร.ว.','ม.ล.','แม่ชี','อื่นๆ (ยศ/ตำแหน่ง)']};
+const PAYER_REL = ['ผู้ปกครองที่ชอบด้วยกฎหมาย','บิดา','มารดา','บุตร','คู่สมรส','คู่ชีวิต','น้อง','พี่','ปู่','ย่า','ตา','ยาย','หลาน','ลุง','ป้า','น้า','อา'];
+const BEN_REL = ['บิดา','มารดา','บุตร','คู่สมรส','คู่ชีวิต','น้อง','พี่','ปู่','ย่า','ตา','ยาย','บิดาบุญธรรม','มารดาบุญธรรม','บุตรบุญธรรม','หลาน','เหลน','ลุง','ป้า','น้า','อา','เจ้าหนี้ (สถาบันการเงิน)','บริษัท','บริจาคเพื่อสาธารณะกุศล','คู่หมั้น','ภรรยา','สามี','ผู้ปกครองที่ชอบด้วยกฎหมาย'];
+const BEN_TYPE = ['คนไทย','คนต่างชาติ','องค์กร'];
+const PURPOSES = ['ออมเงินตามระยะเวลาที่กำหนด','การเกษียณอายุ','เพื่อคุ้มครองค่าใช้จ่ายการศึกษาบุตร','สร้างเงินทุนทดแทนรายได้ สำหรับครอบครัว','สร้างมรดกเพื่อคนที่คุณรัก','ลดหย่อนภาษีเงินได้บุคคลธรรมดา','คุ้มครองค่ารักษาโรคร้ายแรง','คุ้มครองค่ารักษาพยาบาล','คุ้มครองกรณีจากอุบัติเหตุ','โครงการต่อยอดลูกค้าเก่า'];
+const HOBBIES = ['ฟังเพลง/ชมคอนเสิร์ต','เล่นกีฬา/ฟิตเนส','ท่องเที่ยวต่างประเทศ','สังสรรค์นอกบ้าน','ช้อปปิ้ง','แรลลี่/ผจญภัย','ดูดวง/ฮวงจุ้ย','ทำงานฝีมือ/ศิลปะ/ถ่ายภาพ','สปา/ดูแลสุขภาพ','ทำอาหาร/ทำขนม','ทำกิจกรรมร่วมกับครอบครัว','ชมการแสดง/ละครเวที','ท่องเที่ยวในประเทศ','อ่านหนังสือ','ดูหนัง/ชมภาพยนตร์','เลี้ยงสัตว์','เล่นเกม/อินเตอร์เน็ต','ตกแต่งบ้านและสวน','ไหว้พระ/ทำบุญ','แต่งหน้า/เสริมความงาม','เต้น/ลีลาศ','อื่นๆ (โปรดระบุ)'];
+const NO_TIN = ['(เอ) ประเทศที่ท่านมีถิ่นที่อยู่ทางภาษี ไม่ได้ออกเลขประจำตัวผู้เสียภาษีให้กับผู้อาศัยอยู่ในประเทศนั้น','(บี) ท่านยังไม่ได้รับเลขประจำตัวผู้เสียภาษีที่ออกโดยประเทศนั้น','(ซี) ไม่จำเป็นต้องให้หรือเปิดเผยเลขประจำตัวผู้เสียภาษี'];
+const PROVINCES = 'กรุงเทพมหานคร|กระบี่|กาญจนบุรี|กาฬสินธุ์|กำแพงเพชร|ขอนแก่น|จันทบุรี|ฉะเชิงเทรา|ชลบุรี|ชัยนาท|ชัยภูมิ|ชุมพร|เชียงราย|เชียงใหม่|ตรัง|ตราด|ตาก|นครนายก|นครปฐม|นครพนม|นครราชสีมา|นครศรีธรรมราช|นครสวรรค์|นนทบุรี|นราธิวาส|น่าน|บึงกาฬ|บุรีรัมย์|ปทุมธานี|ประจวบคีรีขันธ์|ปราจีนบุรี|ปัตตานี|พระนครศรีอยุธยา|พังงา|พัทลุง|พิจิตร|พิษณุโลก|เพชรบุรี|เพชรบูรณ์|แพร่|พะเยา|ภูเก็ต|มหาสารคาม|มุกดาหาร|แม่ฮ่องสอน|ยะลา|ยโสธร|ระนอง|ระยอง|ราชบุรี|ลพบุรี|ลำปาง|ลำพูน|เลย|ศรีสะเกษ|สกลนคร|สงขลา|ร้อยเอ็ด|สตูล|สมุทรปราการ|สมุทรสงคราม|สมุทรสาคร|สระแก้ว|สระบุรี|สิงห์บุรี|สุโขทัย|สุพรรณบุรี|สุราษฎร์ธานี|สุรินทร์|หนองคาย|หนองบัวลำภู|อ่างทอง|อุดรธานี|อุทัยธานี|อุตรดิตถ์|อุบลราชธานี|อำนาจเจริญ'.split('|');
+const COUNTRIES = "Afghanistan|Albania|Algeria|Andorra|Angola|Anguilla|Antigua and Barbuda|Argentina|Armenia|Aruba|Australia|Austria|Azerbaijan|Bahamas|Bahrain|Bangladesh|Barbados|Belarus|Belgium|Belize|Benin|Bermuda|Bhutan|Bolivia|Bosnia and Herzegovina|Botswana|Brazil|Brunei|Brunei Darussalam|Bulgaria|Burkina Faso|BRITISH VIRGIN ISLANDS|Cambodia|Cameroon|Canada|Cape Verde|Cayman Islands|Chile|China (Peoples Republic of)|Chinese Taipei|Colombia|Comoros|Cook Islands|Costa Rica|Croatia|Cuba|Curacao|Cyprus|Czech Republic|Democratic People's Republic of Korea|Democratic Republic of the Congo|Denmark|Dominica|Dominican Republic|Ecuador|Egypt|El Salvador|Estonia|Ethiopia|Fiji|Finland|France|FAROE ISLANDS|Gambia|Georgia|Germany|Ghana|Gibraltar|Greece|Grenada|Guatemala|Guinea|Guinea-Bissau|Guyana|GREENLAND|GUERNSEY|Haiti|Holy See|Honduras|Hong Kong, China|Hungary|Iceland|Including NEW CALEDONIA|India|Indonesia|Iraq|Ireland|Islamic Republic of Iran|Israel|Italy|Ivory Coast|ISLE OF MAN|Jamaica|Japan|Jordan|JERSEY|Kazakhstan|Kenya|Korea|Kuwait|Kyrgyzstan|Lao People's Democratic Republic|Latvia|Lebanon|Lesotho|Liberia|Libya|Liechtenstein|Lithuania|Luxembourg|Macao (China)|Malawi|Malaysia|Maldives|Mali|Malta|Marshall Islands|Mauritania|Mauritius|Mexico|Moldova|Monaco|Mongolia|Montenegro|Montserrat|Morocco|Mozambique|Myanmar|MONOCO|Namibia|Nauru|Nepal|Netherlands|New Zealand|Nicaragua|Niger|Nigeria|Niue|Northern Ireland|Norway|Oman|Pakistan|Palau|Panama|Papua New Guinea|Paraguay|Peru|Philippines|Poland|Portugal|Qatar|Romania|Russian Federation|Saint Kitts and Nevis|Saint Lucia|Saint Maarten|Saint Vincent and the Grenadines|Samoa|San Marino|Sao Tome and Principe|Saudi Arabia|Scotland|Senegal|Serbia|Seychelles|Sierra Leone|Singapore|Slovak Republic|Slovenia|Solomon Islands|South Africa|South Sudan|Spain|Sri Lanka|Sudan|Suriname|Swaziland|Sweden|Switzerland|Syrian Arab Republic|SAUDAI ARABIA|Tajikistan|Tanzania|Timor-Leste|Togo|Tonga|Trinidad and Tobago|Tunisia|Turkey|Turkmenistan|Turks and Caicos Islands|Uganda|Ukraine|United Arab Emirates|United Kingdom|Uruguay|Uzbekistan|Vanuatu|Venezuela|Vietnam|Virgin Islands (UK)|Yemen|Zambia|Zimbabwe".split('|');
+
+document.body.insertAdjacentHTML('beforeend',`<datalist id="countries">${COUNTRIES.map(c=>`<option value="${esc(c)}">`).join('')}</datalist>`);
+const checkList=(id,key,arr)=>{$(id).innerHTML=arr.map(n=>`<label><input type="checkbox" data-lk="${key}" value="${esc(n)}"><span>${esc(n)}</span></label>`).join('');};
+checkList('#purposeChecks','purpose',PURPOSES);checkList('#hobbyChecks','hobby',HOBBIES);
+$$('select[data-opts]').forEach(s=>s.innerHTML=opts({PAYER_REL}[s.dataset.opts]));
+
+/* ที่อยู่ (ตาม NST: บ้านเลขที่ 50 ตัวอักษร, หมู่ที่เป็นตัวเลข, รหัสไปรษณีย์ 5 หลัก, โทรศัพท์ 10 หลัก) */
+function addrHTML(p,req=true,asK=false){const R=req?'data-req':'';const s=req?' <b class="req">*</b>':'';const n=x=>asK?`data-k="a_${x}"`:`name="${p}_${x}"`;
+  return `<div class="row2"><div class="field" ${R}><span>บ้านเลขที่${s}</span><input type="text" ${n('house')} maxlength="50"><div class="err">กรุณาระบุบ้านเลขที่</div></div>
+  <div class="field"><span>หมู่ที่</span><input type="text" ${n('moo')} inputmode="numeric" data-digitsonly maxlength="4"></div></div>
+  <div class="field"><span>หมู่บ้าน/อาคาร</span><input type="text" ${n('village')} maxlength="100"></div>
+  <div class="row2"><div class="field"><span>ตรอก/ซอย</span><input type="text" ${n('soi')} maxlength="100"></div>
+  <div class="field"><span>ถนน</span><input type="text" ${n('road')} maxlength="100"></div></div>
+  <div class="field" ${R}><span>จังหวัด${s}</span><select ${n('prov')}>${opts(PROVINCES,'- กรุณาเลือก -')}</select><div class="err">กรุณาเลือกจังหวัด</div></div>
+  <div class="row2"><div class="field" ${R}><span>เขต/อำเภอ${s}</span><input type="text" ${n('amp')} maxlength="60"><div class="err">กรุณาระบุเขต/อำเภอ</div></div>
+  <div class="field" ${R}><span>แขวง/ตำบล${s}</span><input type="text" ${n('tam')} maxlength="60"><div class="err">กรุณาระบุแขวง/ตำบล</div></div></div>
+  <div class="row2"><div class="field" ${R} data-zip><span>รหัสไปรษณีย์${s}</span><input type="text" ${n('zip')} inputmode="numeric" data-digitsonly maxlength="5"><div class="err">รหัสไปรษณีย์ 5 หลัก</div></div>
+  <div class="field" data-phone-opt><span>เบอร์โทรศัพท์บ้าน</span><input type="tel" ${n('tel')} inputmode="tel" data-tel><div class="err">เบอร์โทร 9–10 หลัก</div></div></div>`;}
+$$('[data-addr]').forEach(el=>el.innerHTML=addrHTML(el.dataset.addr));
+
+/* คำนำหน้าตามเพศ */
+function fillTitle(sel){const sex=F.elements[sel.dataset.titleFor].value;const cur=sel.value;sel.innerHTML=sex?opts(TITLES[sex],'- กรุณาเลือก -'):'<option value="">- เลือกเพศก่อน -</option>';if(sex&&TITLES[sex].includes(cur))sel.value=cur;}
+
+/* repeater: CRS และผู้รับประโยชน์ */
+REP.crs=()=>`<div class="field" data-req><span>ประเทศถิ่นที่อยู่ทางภาษี <b class="req">*</b></span><input type="text" list="countries" data-k="country" maxlength="60"><div class="err">กรุณาระบุประเทศ</div></div>
+  <div class="field" data-req data-k-hide="noTin"><span>หมายเลขประจำตัวผู้เสียภาษีในต่างประเทศ (TIN) <b class="req">*</b></span><input type="text" data-k="tin" maxlength="20" data-en><div class="err">กรุณาระบุ TIN หรือติ๊ก "ไม่มี"</div></div>
+  <div class="field"><div class="checks one"><label><input type="checkbox" data-k="noTin" value="ไม่มี TIN"><span>ไม่มีหมายเลขประจำตัวผู้เสียภาษีในต่างประเทศ</span></label></div></div>
+  <div class="field" data-req data-k-show="noTin"><span>โปรดระบุเหตุผล <b class="req">*</b></span><select data-k="reason">${opts(NO_TIN)}</select><div class="err">กรุณาเลือกเหตุผล</div></div>`;
+REP.ben=()=>{const id='b'+(++uid);return `<div class="field" data-req><span>ประเภทบุคคล/องค์กร <b class="req">*</b></span><select data-k="type">${opts(BEN_TYPE)}</select><div class="err">กรุณาเลือก</div></div>
+  <div class="row2" data-k-person><div class="field" data-req><span>ชื่อ <b class="req">*</b></span><input type="text" data-k="fname" maxlength="80"><div class="err">กรุณากรอกชื่อ</div></div>
+  <div class="field" data-req><span>นามสกุล <b class="req">*</b></span><input type="text" data-k="lname" maxlength="80"><div class="err">ไม่มีนามสกุลใส่ "."</div></div></div>
+  <div class="field" data-req data-k-org><span>ชื่อองค์กร/มูลนิธิ <b class="req">*</b></span><input type="text" data-k="org" maxlength="150" placeholder="เช่น มูลนิธิ..."><div class="err">กรุณาระบุชื่อองค์กร</div></div>
+  <div class="row2"><div class="field" data-req data-k-person><span>ความสัมพันธ์ <b class="req">*</b></span><select data-k="rel">${opts(BEN_REL)}</select><div class="err">กรุณาเลือก</div></div>
+  <div class="field" data-req data-k-pct><span>ร้อยละผลประโยชน์ <b class="req">*</b></span><div class="unit"><input type="text" data-k="pct" inputmode="numeric" data-pct><em>%</em></div><div class="err">1–100</div></div></div>
+  <div class="field" data-k-foreign><div class="checks one"><label><input type="checkbox" data-k="hasAddr" value="มี"><span>กรอกที่อยู่ (สำหรับชาวต่างชาติ)</span></label></div></div>
+  <div class="field" data-k-foreign data-req-check="hasAddr"><div class="err">ผู้รับประโยชน์ชาวต่างชาติต้องกรอกที่อยู่</div></div>
+  <div class="sub" data-k-addr>${addrHTML(id,true,true)}</div>`;};
+
+function refreshItems(){
+  $$('[data-rep="crs"] .rep-item').forEach(it=>{const no=$('[data-k="noTin"]',it).checked;$('[data-k-hide="noTin"]',it).classList.toggle('hidden',no);$('[data-k-show="noTin"]',it).classList.toggle('hidden',!no);});
+  const eq=F.benEqual&&F.benEqual.checked;
+  $$('[data-rep="ben"] .rep-item').forEach(it=>{const t=$('[data-k="type"]',it).value;const org=t==='องค์กร',fr=t==='คนต่างชาติ';
+    $$('[data-k-person]',it).forEach(e=>e.classList.toggle('hidden',!t||org));$$('[data-k-org]',it).forEach(e=>e.classList.toggle('hidden',!org));
+    $$('[data-k-foreign]',it).forEach(e=>e.classList.toggle('hidden',!fr));$('[data-k-addr]',it).classList.toggle('hidden',!(fr&&$('[data-k="hasAddr"]',it).checked));
+    $('[data-k-pct]',it).classList.toggle('hidden',eq);});
+  benSum();}
+function benSum(){const el=$('#benLeft');if(!el)return;const eq=F.benEqual.checked;const items=$$('[data-rep="ben"] .rep-item');
+  if(eq){el.textContent=items.length?`แบ่งเท่าๆ กัน คนละ ${(100/items.length).toFixed(2)}%`:'';return;}
+  const s=items.reduce((a,it)=>a+(+$('[data-k="pct"]',it).value||0),0);el.textContent=`รวม ${s}% · เหลือ ${100-s}%`;}
+
+/* ตรวจรูปแบบข้อมูล */
+const thaiIdOK=s=>{const d=s.replace(/\D/g,'');if(d.length!==13)return false;let sum=0;for(let i=0;i<12;i++)sum+=+d[i]*(13-i);return (11-sum%11)%10===+d[12];};
+const fmtId=s=>{const d=s.replace(/\D/g,'').slice(0,13);return [d.slice(0,1),d.slice(1,5),d.slice(5,10),d.slice(10,12),d.slice(12)].filter(Boolean).join('-');};
+const fmtTel=s=>{const d=s.replace(/\D/g,'').slice(0,10);if(/^02/.test(d))return d.length>5?d.slice(0,2)+'-'+d.slice(2,5)+'-'+d.slice(5):d.length>2?d.slice(0,2)+'-'+d.slice(2):d;return d.length>6?d.slice(0,3)+'-'+d.slice(3,6)+'-'+d.slice(6):d.length>3?d.slice(0,3)+'-'+d.slice(3):d;};
+document.addEventListener('input',e=>{const t=e.target;
+  if(t.name==='idno'){const p=t.selectionStart===t.value.length;t.value=fmtId(t.value);}
+  if(t.hasAttribute('data-tel'))t.value=fmtTel(t.value);
+  if(t.hasAttribute('data-digitsonly'))t.value=t.value.replace(/\D/g,'');
+  if(t.hasAttribute('data-en'))t.value=t.value.replace(/[^A-Za-z0-9 .,'\-()]/g,'');
+  if(t.hasAttribute('data-pct')){let d=t.value.replace(/\D/g,'').replace(/^0+/,'');if(+d>100)d='100';t.value=d;benSum();}
+  if(t.name==='dob')age();
+});
+function ageOf(s){if(!s)return null;const b=new Date(s),n=new Date();let a=n.getFullYear()-b.getFullYear();if(n<new Date(n.getFullYear(),b.getMonth(),b.getDate()))a--;return a;}
+function age(){const a=ageOf(v('dob'));$('#age').textContent=a!=null&&a>=0?`อายุ ${a} ปี`:'';}
+
+/* wizard */
+const STEPS=$$('.step');let cur=0;
+function showStep(i){STEPS.forEach((s,k)=>s.classList.toggle('hidden',k!==i));cur=i;$('#stepNo').textContent=`ขั้นตอน ${i+1}/${STEPS.length}`;$('#stepTitle').textContent=STEPS[i].dataset.title;$('#bar').style.width=((i+1)/STEPS.length*100)+'%';
+  $('#prev').classList.toggle('hidden',i===0);$('#next').classList.toggle('hidden',i===STEPS.length-1);refresh();window.scrollTo({top:0,behavior:'smooth'});}
+$('#next').addEventListener('click',()=>{const bad=validate();if(bad){bad.scrollIntoView({behavior:'smooth',block:'center'});return;}showStep(cur+1);});
+$('#prev').addEventListener('click',()=>showStep(cur-1));
+function validateAll(){for(let i=0;i<STEPS.length;i++){STEPS.forEach((st,k)=>st.classList.toggle('hidden',k!==i));refresh();const bad=validate();if(bad){showStep(i);validate();setTimeout(()=>bad.scrollIntoView({behavior:'smooth',block:'center'}),350);return bad;}}showStep(cur);return null;}
+
 /* show/hide */
 function refresh(){
   $$('[data-show]').forEach(el=>{const [n,v]=el.dataset.show.split('=');const inp=F.elements[n];let on;
     if(v===undefined){on=inp&&inp.checked;}else{const val=inp instanceof RadioNodeList?inp.value:(inp&&inp.value);on=val===v;}
     el.classList.toggle('hidden',!on);
     if(on){const rep=$('[data-rep]',el);if(rep&&!rep.children.length)addRep(rep.dataset.rep);}});
-  dim();
+  $$('[data-show-any]').forEach(el=>{const [n,vs]=el.dataset.showAny.split('=');el.classList.toggle('hidden',!vs.split('|').includes(F.elements[n].value));});
+  $$('[data-show-check]').forEach(el=>{const [k,val]=el.dataset.showCheck.split('=');const c=$$(`input[data-lk="${k}"]`).find(x=>x.value===val);el.classList.toggle('hidden',!(c&&c.checked));});
+  $$('[data-hide]').forEach(el=>el.classList.toggle('hidden',F.elements[el.dataset.hide].checked));
+  refreshItems();dim();
 }
 function dim(){Object.entries(LIST_Q).forEach(([k,[rn,yes]])=>{const w=$(`[data-lw="${k}"]`);const v=F.elements[rn].value;w.classList.toggle('off',!!v&&v!==yes);});}
 function bmi(){const w=+F.weight.value,h=+F.height.value/100;$('#bmi').textContent=(w&&h)?`BMI ${(w/h/h).toFixed(1)}`:'';}
@@ -385,9 +668,17 @@ refresh();
 const visible = el=>!el.closest('.hidden');
 function fieldOK(fd){
   if(fd.hasAttribute('data-radio'))return !!F.elements[fd.dataset.radio].value;
-  if(fd.hasAttribute('data-minone')){const [rn,yes]=LIST_Q[fd.dataset.minone];if(F.elements[rn].value!==yes)return true;return $$(`input[data-lk="${fd.dataset.minone}"]`).some(c=>c.checked&&visible(c));}
+  if(fd.hasAttribute('data-minone')){const k=fd.dataset.minone;if(LIST_Q[k]){const [rn,yes]=LIST_Q[k];if(F.elements[rn].value!==yes)return true;}const n=$$(`input[data-lk="${k}"]`).filter(c=>c.checked&&visible(c)).length;return n>=1&&n<=(+fd.dataset.max||99);}
   if(fd.hasAttribute('data-check'))return $('input',fd).checked;
-  if(fd.hasAttribute('data-req')){const i=$('input,select,textarea',fd);return i&&String(i.value).trim()!=='';}
+  if(fd.hasAttribute('data-req-check'))return $(`[data-k="${fd.dataset.reqCheck}"]`,fd.closest('.rep-item')).checked;
+  if(fd.hasAttribute('data-bensum')){if(F.benEqual.checked)return true;return $$('[data-rep="ben"] .rep-item').reduce((a,it)=>a+(+$('[data-k="pct"]',it).value||0),0)===100;}
+  const i=$('input,select,textarea',fd);const val=i?String(i.value).trim():'';
+  if(fd.hasAttribute('data-phone-opt'))return !val||/^0\d{8,9}$/.test(val.replace(/\D/g,''));
+  if(fd.hasAttribute('data-req')){if(!val)return false;
+    if(fd.hasAttribute('data-thaiid'))return thaiIdOK(val);
+    if(fd.hasAttribute('data-phone'))return /^0\d{9}$/.test(val.replace(/\D/g,''));
+    if(fd.hasAttribute('data-email'))return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(val);
+    if(fd.hasAttribute('data-zip'))return /^\d{5}$/.test(val);}
   return true;}
 function validateLive(t){const fd=t.closest&&t.closest('.field');if(fd&&fd.classList.contains('invalid')&&fieldOK(fd))fd.classList.remove('invalid');}
 function validate(){let first=null;$$('.field').forEach(fd=>{if(!visible(fd)){fd.classList.remove('invalid');return}const ok=fieldOK(fd);fd.classList.toggle('invalid',!ok);if(!ok&&!first)first=fd;});return first;}
@@ -395,11 +686,21 @@ function validate(){let first=null;$$('.field').forEach(fd=>{if(!visible(fd)){fd
 /* collect */
 const v=n=>{const e=F.elements[n];return e?(e instanceof RadioNodeList?e.value:e.value).trim():''};
 const fmtD=s=>{if(!s)return '';const [y,m,d]=s.split('-');return `${d}/${m}/${+y+543}`};
-function items(box,map){return $$('.detail',box).map(d=>{const o={};$$('[data-k]',d).forEach(i=>o[i.dataset.k]=i.value.trim());return map(o,d)});}
+function items(box,map){return $$('.detail',box).map(d=>{const o={};$$('[data-k]',d).forEach(i=>{if(i.matches('input,select,textarea'))o[i.dataset.k]=i.type==='checkbox'?(i.checked?i.value:''):i.value.trim();});return map(o,d)});}
 function collect(){
   const S=[];const flags=[];
   const w=+v('weight'),h=+v('height');const b=(w&&h)?(w/((h/100)**2)):0;
-  S.push({title:'ข้อมูลผู้ขอเอาประกันภัย',rows:[['ชื่อ-นามสกุล',v('fullname')],['วันเกิด',fmtD(v('dob'))],['เพศ',v('sex')],['เบอร์โทร',v('phone')],['LINE ID',v('line')],['อาชีพ',v('occupation')]]});
+  const titleOf=(t,o)=>t==='อื่นๆ (ยศ/ตำแหน่ง)'?o+' ':t;
+  const fullName=`${titleOf(v('title'),v('titleOther'))}${v('fname')} ${v('lname')}`.trim();
+  const a=ageOf(v('dob'));
+  const addrStr=g=>[g('house'),g('moo')&&'หมู่ '+g('moo'),g('village'),g('soi')&&'ซ.'+g('soi'),g('road')&&'ถ.'+g('road'),g('tam')&&'แขวง/ต.'+g('tam'),g('amp')&&'เขต/อ.'+g('amp'),g('prov')&&'จ.'+g('prov'),g('zip')].filter(Boolean).join(' ')+(g('tel')?` (โทร ${g('tel')})`:'');
+  const addr=p=>addrStr(x=>v(p+'_'+x));
+  S.push({title:'1. ข้อมูลส่วนตัว',rows:[['ชื่อ-นามสกุล',fullName],['ชื่อ-นามสกุล (อังกฤษ)',`${v('fnameEn')} ${v('lnameEn')}`],['เพศ',v('sex')],['วันเกิด',`${fmtD(v('dob'))} (อายุ ${a} ปี)`],['สถานภาพ',v('marital')],['สัญชาติ',v('nation')==='ไทย'?'ไทย':v('nationOther')],[v('nation')==='ไทย'?'เลขบัตรประชาชน':'เลขหนังสือเดินทาง',v('nation')==='ไทย'?v('idno'):v('passport')],['วันหมดอายุบัตร',F.idLifetime.checked?'ตลอดชีพ':fmtD(v('idExp'))],['อาชีพประจำ',v('occupation')],['ลักษณะงานที่ทำ',v('jobDesc')],['รายได้ต่อปี',v('income')+' บาท'],...(F.hasOtherJob.checked?[['อาชีพอื่น',v('occupation2')+(v('income2')?` (รายได้ ${v('income2')} บาท/ปี)`:'')]]:[])]});
+  if(a>=60)flags.push(`อายุ ${a} ปี (กลุ่มที่ต้องให้บริการเป็นพิเศษ)`);
+  S.push({title:'2. ที่อยู่และการติดต่อ',rows:[['ที่อยู่ตามทะเบียนบ้าน',addr('reg')],['ที่อยู่ปัจจุบัน',v('curAddr')==='ที่อยู่อื่นๆ'?addr('cur'):v('curAddr')],['ชื่อสถานที่ทำงาน',F.noWorkName.checked?'ไม่มีชื่อสถานที่ทำงาน':v('workName')],['ที่อยู่ที่ทำงาน',v('workAddr')==='ที่อยู่อื่นๆ'?addr('work'):v('workAddr')],['สถานที่ติดต่อ/จัดส่งเอกสาร',v('mailAddr')],['รูปแบบกรมธรรม์',v('policyForm')],['เอกสารแสดงการรับเงิน',v('receiptForm')],['ภาษาของเอกสาร',v('docLang')],['โทรศัพท์มือถือ',v('phone')],['อีเมล',v('email')],['LINE ID',v('line')||'-']]});
+  const polSt=$$('input[data-lk="polStat"]:checked').map(c=>c.value),purp=$$('input[data-lk="purpose"]:checked').map(c=>c.value);
+  S.push({title:'3. ลักษณะลูกค้าและวัตถุประสงค์',rows:[['อายุตั้งแต่ 60 ปีขึ้นไป',a>=60?'ใช่':'ไม่ใช่'],['การศึกษา',v('edu')],['เคยมีกรมธรรม์/เคยชำระเบี้ย',v('hadPolicy')+(polSt.length?': '+polSt.join(', '):'')],['ข้อจำกัดในการสื่อสาร/ตัดสินใจ',v('commLimit')],['วัตถุประสงค์',purp.join(', ')],['แบบที่สนใจ/งบประมาณ',v('interest')||'-']]});
+  if(v('commLimit')==='มี')flags.push('มีข้อจำกัดในการสื่อสาร/ตัดสินใจ');
   const r=[['น้ำหนัก',w+' กก.'],['ส่วนสูง',h+' ซม.'],['BMI',b?b.toFixed(1):'']];
   if(b&&(b>=30||b<17))flags.push(`BMI ${b.toFixed(1)}`);
   r.push(['1. น้ำหนักเปลี่ยนใน 6 เดือน',v('q1')]);
@@ -427,12 +728,26 @@ function collect(){
   S.push({title:'8-9. ประกันเดิม',rows:[...r8,...r9]});
   const fam=$$('input[data-lk="q10d"]:checked').map(c=>c.value);
   S.push({title:'10-11. ครอบครัว และข้อมูลเพิ่มเติม',rows:[['10. ประวัติครอบครัว',v('q10')+(fam.length?': '+fam.join(', '):'')],...(v('q10who')?[['   ใครเป็น',v('q10who')]]:[]),['11. ข้อมูลเพิ่มเติม',v('q11')||'-']]});
-  return {name:v('fullname'),phone:v('phone'),flags,sections:S,submittedAt:new Date().toISOString(),consent:F.pdpa.checked};
+  const pr=v('selfPay')==='ใช่'?[['ผู้ชำระเบี้ย','ผู้ขอเอาประกันภัยชำระเอง']]:[['ผู้ชำระเบี้ย','บุคคลอื่น'],['ชื่อ-นามสกุล',`${titleOf(v('pTitle'),v('pTitleOther'))}${v('pFname')} ${v('pLname')}`],['เพศ',v('pSex')],['วันเกิด',`${fmtD(v('pDob'))} (อายุ ${ageOf(v('pDob'))} ปี)`],['ความสัมพันธ์',v('pRel')],['อาชีพ',v('pOcc')]];
+  if(v('selfPay')==='ไม่ใช่')flags.push('ผู้ชำระเบี้ยเป็นบุคคลอื่น ('+v('pRel')+')');
+  S.push({title:'ผู้ชำระเบี้ยประกันภัย',rows:pr});
+  const fr=[['FATCA',v('fatca')]];
+  if(v('fatca')==='ใช่'){fr.push(['1. สัญชาติ/เกิดในสหรัฐฯ',v('f1')+(v('f1')==='มี'?': '+v('f1t'):'')],['2. Green Card',v('f2')+(v('gcNo')?` เลขที่ ${v('gcNo')}`:'')+(v('gcExp')?` หมดอายุ ${v('gcExp')}`:'')],['3. หน้าที่เสียภาษีสหรัฐฯ',v('f3')],['4. ถิ่นที่อยู่ทางภาษีสหรัฐฯ',v('f4')]);flags.push('FATCA: เกี่ยวข้องกับสหรัฐอเมริกา');}
+  fr.push(['CRS',v('crs')]);
+  if(v('crs')==='ใช่'){fr.push(['สถานที่เกิด',`${v('birthCity')}, ${v('birthCountry')}`]);items($('[data-rep="crs"]'),o=>fr.push(['   • '+o.country,o.noTin?'ไม่มี TIN: '+o.reason:'TIN '+o.tin]));flags.push('CRS: มีถิ่นที่อยู่ทางภาษีประเทศอื่น');}
+  S.push({title:'FATCA & CRS',rows:fr});
+  const br=[['ระบุผู้รับประโยชน์',v('benWant')]];
+  if(v('benWant')==='ต้องการระบุ'){const eq=F.benEqual.checked;if(eq)br.push(['สัดส่วน','แบ่งเท่าๆ กัน']);let n=0;
+    items($('[data-rep="ben"]'),o=>{n++;const nm=o.type==='องค์กร'?o.org:`${o.fname} ${o.lname}`;const ad=o.hasAddr?addrStr(x=>o['a_'+x]||''):'';br.push([`   ${n}. ${nm}`,[o.type,o.type!=='องค์กร'?o.rel:'',eq?'':o.pct+'%',ad&&'ที่อยู่: '+ad].filter(Boolean).join(' | ')]);});}
+  S.push({title:'ผู้รับประโยชน์',rows:br});
+  const hob=$$('input[data-lk="hobby"]:checked').map(c=>c.value==='อื่นๆ (โปรดระบุ)'?'อื่นๆ: '+v('hobbyOther'):c.value);
+  S.push({title:'ภาษี Smile Club และความยินยอมทางการตลาด',rows:[['ใช้สิทธิยกเว้นภาษีเงินได้',v('tax')],['สมัคร Smile Club',v('smile')],...(v('smile')==='สนใจ'?[['จำนวนบุตร',v('kids')||'-'],['กิจกรรมยามว่าง',hob.join(', ')]]:[]),['1. พัฒนาผลิตภัณฑ์/บริการ',v('mk1')],['2. บริษัทนำเสนอผลิตภัณฑ์',v('mk2')],['3. บริษัทในเครือ/พันธมิตรนำเสนอ',v('mk3')]]});
+  return {name:fullName,phone:v('phone'),flags,sections:S,submittedAt:new Date().toISOString(),consent:F.pdpa.checked};
 }
 
 /* submit */
 F.addEventListener('submit',async e=>{e.preventDefault();$('#sendErr').style.display='none';
-  const bad=validate();if(bad){bad.scrollIntoView({behavior:'smooth',block:'center'});return;}
+  const bad=validateAll();if(bad)return;
   if(F.website.value)return; // spam bot
   const payload=collect();const btn=$('#btn');btn.disabled=true;btn.textContent='กำลังส่ง...';
   try{
@@ -441,6 +756,7 @@ F.addEventListener('submit',async e=>{e.preventDefault();$('#sendErr').style.dis
     F.classList.add('hidden');$('#done').classList.remove('hidden');window.scrollTo({top:0,behavior:'smooth'});
   }catch(err){const m=$('#sendErr');m.textContent='ส่งไม่สำเร็จ กรุณาลองใหม่ หรือแคปหน้าจอส่งทาง LINE: nuengburut ('+err.message+')';m.style.display='block';btn.disabled=false;btn.textContent='ส่งข้อมูลให้หมอกึ๊ก';}
 });
+showStep(0);age();
 </script>
 </body>
 </html>
