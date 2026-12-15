@@ -59,6 +59,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--pink)}
 button.submit{width:100%;background:var(--pink);color:#fff;border:0;border-radius:12px;padding:14px;font:500 17px Kanit,sans-serif;cursor:pointer}
 button.submit:disabled{opacity:.6}
 .hidden{display:none!important}
+.cnt{font-size:12px;color:var(--mute);text-align:right;margin-top:2px}
 .lw.off .checks{opacity:.5}
 .lw.off .hint{opacity:.7}
 .hp{position:absolute;left:-9999px}
@@ -79,16 +80,16 @@ footer{text-align:center;font-size:12px;color:var(--mute);padding:0 12px 30px}
 
 <div class="card">
   <h2>ข้อมูลผู้ขอเอาประกันภัย</h2>
-  <div class="field" data-req><span>ชื่อ-นามสกุล <b class="req">*</b></span><input type="text" name="fullname" autocomplete="name"><div class="err">กรุณากรอกชื่อ-นามสกุล</div></div>
+  <div class="field" data-req><span>ชื่อ-นามสกุล <b class="req">*</b></span><input type="text" name="fullname" autocomplete="name" maxlength="100"><div class="err">กรุณากรอกชื่อ-นามสกุล</div></div>
   <div class="row2">
     <div class="field" data-req><span>วันเกิด <b class="req">*</b></span><input type="date" name="dob"><div class="err">กรุณาระบุวันเกิด</div></div>
     <div class="field" data-req><span>เพศ <b class="req">*</b></span><select name="sex"><option value="">- เลือก -</option><option>ชาย</option><option>หญิง</option></select><div class="err">กรุณาเลือกเพศ</div></div>
   </div>
   <div class="row2">
-    <div class="field" data-req><span>เบอร์โทร <b class="req">*</b></span><input type="tel" name="phone" inputmode="tel" autocomplete="tel"><div class="err">กรุณากรอกเบอร์โทร</div></div>
-    <div class="field"><span>LINE ID</span><input type="text" name="line"></div>
+    <div class="field" data-req><span>เบอร์โทร <b class="req">*</b></span><input type="tel" name="phone" inputmode="tel" autocomplete="tel" maxlength="10" data-digits><div class="err">กรุณากรอกเบอร์โทร</div></div>
+    <div class="field"><span>LINE ID</span><input type="text" name="line" maxlength="50"></div>
   </div>
-  <div class="field"><span>อาชีพ / ลักษณะงาน</span><input type="text" name="occupation"></div>
+  <div class="field"><span>อาชีพ / ลักษณะงาน</span><input type="text" name="occupation" maxlength="100"></div>
 </div>
 
 <div class="card">
@@ -97,8 +98,8 @@ footer{text-align:center;font-size:12px;color:var(--mute);padding:0 12px 30px}
 
   <div class="q">
     <div class="row2">
-      <div class="field" data-req><span>น้ำหนัก <b class="req">*</b></span><div class="unit"><input type="number" name="weight" inputmode="decimal" step="0.1" min="1"><em>กก.</em></div><div class="err">กรุณากรอกน้ำหนัก</div></div>
-      <div class="field" data-req><span>ส่วนสูง <b class="req">*</b></span><div class="unit"><input type="number" name="height" inputmode="decimal" step="0.1" min="30"><em>ซม.</em></div><div class="err">กรุณากรอกส่วนสูง</div></div>
+      <div class="field" data-req><span>น้ำหนัก <b class="req">*</b></span><div class="unit"><input type="text" name="weight" inputmode="decimal" data-dec="3.2" autocomplete="off"><em>กก.</em></div><div class="err">กรุณากรอกน้ำหนัก</div></div>
+      <div class="field" data-req><span>ส่วนสูง <b class="req">*</b></span><div class="unit"><input type="text" name="height" inputmode="decimal" data-dec="3.2" autocomplete="off"><em>ซม.</em></div><div class="err">กรุณากรอกส่วนสูง</div></div>
     </div>
     <div class="bmi" id="bmi"></div>
   </div>
@@ -110,7 +111,7 @@ footer{text-align:center;font-size:12px;color:var(--mute);padding:0 12px 30px}
     <div class="field" data-radio="q1"><div class="pills"><label><input type="radio" name="q1" value="ไม่เปลี่ยน"><span>ไม่เปลี่ยน</span></label><label><input type="radio" name="q1" value="เปลี่ยน"><span>เปลี่ยน</span></label></div><div class="err">กรุณาตอบข้อนี้</div></div>
     <div class="sub hidden" data-show="q1=เปลี่ยน">
       <div class="field" data-radio="q1dir"><span>1.1 น้ำหนักเพิ่มขึ้นหรือลดลง <b class="req">*</b></span><div class="pills"><label><input type="radio" name="q1dir" value="เพิ่มขึ้น"><span>+ เพิ่มขึ้น</span></label><label><input type="radio" name="q1dir" value="ลดลง"><span>- ลดลง</span></label></div><div class="err">กรุณาเลือก</div></div>
-      <div class="field" data-req><span>จำนวน <b class="req">*</b></span><div class="unit"><input type="number" name="q1kg" inputmode="decimal" step="0.1" min="0"><em>กก.</em></div><div class="err">กรุณาระบุจำนวนกิโลกรัม</div></div>
+      <div class="field" data-req><span>จำนวน <b class="req">*</b></span><div class="unit"><input type="text" name="q1kg" inputmode="decimal" data-dec="3.2" autocomplete="off"><em>กก.</em></div><div class="err">กรุณาระบุจำนวนกิโลกรัม</div></div>
       <div class="field" data-req><span>1.2 สาเหตุที่น้ำหนักเปลี่ยนแปลง <b class="req">*</b></span><select name="q1cause"><option value="">- กรุณาระบุ -</option></select><div class="err">กรุณาเลือกสาเหตุ</div></div>
       <div class="field hidden" data-req data-show="q1cause=อื่นๆ"><span>ระบุสาเหตุ <b class="req">*</b></span><input type="text" name="q1causeOther"><div class="err">กรุณาระบุสาเหตุ</div></div>
     </div>
@@ -124,10 +125,10 @@ footer{text-align:center;font-size:12px;color:var(--mute);padding:0 12px 30px}
     <div class="sub hidden" data-show="q2=ดื่ม/เคยดื่ม">
       <div class="field" data-req><span>2.1 ชนิด <b class="req">*</b></span><select name="q2type"><option value="">- กรุณาระบุ -</option><option>เบียร์</option><option>ไวน์</option><option>เหล้า</option><option>สาโท</option></select><div class="err">กรุณาเลือกชนิด</div></div>
       <div class="row2">
-        <div class="field" data-req><span>2.2 ปริมาณ <b class="req">*</b></span><div class="unit"><input type="number" name="q2qty" inputmode="decimal" step="0.1" min="0"><em>ขวด/ครั้ง</em></div><div class="err">กรุณาระบุ</div></div>
-        <div class="field" data-req><span>2.3 ดื่มมานาน <b class="req">*</b></span><div class="unit"><input type="number" name="q2yrs" inputmode="decimal" step="0.5" min="0"><em>ปี</em></div><div class="err">กรุณาระบุ</div></div>
+        <div class="field" data-req><span>2.2 ปริมาณ <b class="req">*</b></span><div class="unit"><input type="text" name="q2qty" inputmode="decimal" data-dec="3.2" autocomplete="off"><em>ขวด/ครั้ง</em></div><div class="err">กรุณาระบุ</div></div>
+        <div class="field" data-req><span>2.3 ดื่มมานาน <b class="req">*</b></span><div class="unit"><input type="text" name="q2yrs" inputmode="decimal" data-dec="3.2" autocomplete="off"><em>ปี</em></div><div class="err">กรุณาระบุ</div></div>
       </div>
-      <div class="field" data-req><span>2.4 ความถี่ <b class="req">*</b></span><div class="unit"><input type="number" name="q2freq" inputmode="decimal" step="0.5" min="0"><em>ครั้ง/สัปดาห์</em></div><div class="err">กรุณาระบุ</div></div>
+      <div class="field" data-req><span>2.4 ความถี่ <b class="req">*</b></span><div class="unit"><input type="text" name="q2freq" inputmode="decimal" data-dec="3.2" autocomplete="off"><em>ครั้ง/สัปดาห์</em></div><div class="err">กรุณาระบุ</div></div>
       <div class="field"><span>2.5 เลิกดื่ม เมื่อ</span><div class="checks" style="grid-template-columns:1fr"><label><input type="checkbox" name="q2quit" value="เลิกดื่มแล้ว"><span>เลิกดื่มแล้ว</span></label></div></div>
       <div class="field hidden" data-req data-show="q2quit"><span>วันที่เลิกดื่ม <b class="req">*</b></span><input type="date" name="q2quitDate"><div class="err">กรุณาระบุวันที่เลิก</div></div>
     </div>
@@ -140,8 +141,8 @@ footer{text-align:center;font-size:12px;color:var(--mute);padding:0 12px 30px}
     <div class="field" data-radio="q3"><div class="pills"><label><input type="radio" name="q3" value="ไม่สูบ/ไม่เคยสูบ"><span>ไม่สูบ/ไม่เคยสูบ</span></label><label><input type="radio" name="q3" value="สูบ/เคยสูบ"><span>สูบ/เคยสูบ</span></label></div><div class="err">กรุณาตอบข้อนี้</div></div>
     <div class="sub hidden" data-show="q3=สูบ/เคยสูบ">
       <div class="row2">
-        <div class="field" data-req><span>3.1 ปริมาณ <b class="req">*</b></span><div class="unit"><input type="number" name="q3qty" inputmode="decimal" step="1" min="0"><em>มวน/วัน</em></div><div class="err">กรุณาระบุ</div></div>
-        <div class="field" data-req><span>3.2 สูบมานาน <b class="req">*</b></span><div class="unit"><input type="number" name="q3yrs" inputmode="decimal" step="0.5" min="0"><em>ปี</em></div><div class="err">กรุณาระบุ</div></div>
+        <div class="field" data-req><span>3.1 ปริมาณ <b class="req">*</b></span><div class="unit"><input type="text" name="q3qty" inputmode="decimal" data-dec="3.2" autocomplete="off"><em>มวน/วัน</em></div><div class="err">กรุณาระบุ</div></div>
+        <div class="field" data-req><span>3.2 สูบมานาน <b class="req">*</b></span><div class="unit"><input type="text" name="q3yrs" inputmode="decimal" data-dec="3.2" autocomplete="off"><em>ปี</em></div><div class="err">กรุณาระบุ</div></div>
       </div>
       <div class="field"><span>3.3 เลิกสูบ เมื่อ</span><div class="checks" style="grid-template-columns:1fr"><label><input type="checkbox" name="q3quit" value="เลิกสูบแล้ว"><span>เลิกสูบแล้ว</span></label></div></div>
       <div class="field hidden" data-req data-show="q3quit"><span>วันที่เลิกสูบ <b class="req">*</b></span><input type="date" name="q3quitDate"><div class="err">กรุณาระบุวันที่เลิก</div></div>
@@ -156,12 +157,12 @@ footer{text-align:center;font-size:12px;color:var(--mute);padding:0 12px 30px}
     <div class="sub hidden" data-show="q4=เสพ/เคยเสพ">
       <div class="field" data-req><span>4.1 ชนิด <b class="req">*</b></span><select name="q4type"><option value="">- กรุณาระบุ -</option></select><div class="err">กรุณาเลือกชนิด</div></div>
       <div class="row2">
-        <div class="field" data-req><span>4.2 ปริมาณ <b class="req">*</b></span><input type="number" name="q4qty" inputmode="decimal" step="0.1" min="0"><div class="err">กรุณาระบุ</div></div>
+        <div class="field" data-req><span>4.2 ปริมาณ <b class="req">*</b></span><input type="text" name="q4qty" inputmode="decimal" data-dec="3.2" autocomplete="off"><div class="err">กรุณาระบุ</div></div>
         <div class="field" data-req><span>หน่วย <b class="req">*</b></span><select name="q4unit"><option value="">- เลือกชนิดก่อน -</option></select><div class="err">กรุณาเลือกหน่วย</div></div>
       </div>
       <div class="row2">
-        <div class="field" data-req><span>4.3 เสพมานาน <b class="req">*</b></span><div class="unit"><input type="number" name="q4yrs" inputmode="decimal" step="0.5" min="0"><em>ปี</em></div><div class="err">กรุณาระบุ</div></div>
-        <div class="field" data-req><span>4.4 ความถี่ <b class="req">*</b></span><div class="unit"><input type="number" name="q4freq" inputmode="decimal" step="0.5" min="0"><em>ครั้ง/สัปดาห์</em></div><div class="err">กรุณาระบุ</div></div>
+        <div class="field" data-req><span>4.3 เสพมานาน <b class="req">*</b></span><div class="unit"><input type="text" name="q4yrs" inputmode="decimal" data-dec="3.2" autocomplete="off"><em>ปี</em></div><div class="err">กรุณาระบุ</div></div>
+        <div class="field" data-req><span>4.4 ความถี่ <b class="req">*</b></span><div class="unit"><input type="text" name="q4freq" inputmode="decimal" data-dec="3.2" autocomplete="off"><em>ครั้ง/สัปดาห์</em></div><div class="err">กรุณาระบุ</div></div>
       </div>
       <div class="field"><span>4.5 เลิกเสพ เมื่อ</span><div class="checks" style="grid-template-columns:1fr"><label><input type="checkbox" name="q4quit" value="เลิกเสพแล้ว"><span>เลิกเสพแล้ว</span></label></div></div>
       <div class="field hidden" data-req data-show="q4quit"><span>วันที่เลิกเสพ <b class="req">*</b></span><input type="date" name="q4quitDate"><div class="err">กรุณาระบุวันที่เลิก</div></div>
@@ -220,14 +221,14 @@ footer{text-align:center;font-size:12px;color:var(--mute);padding:0 12px 30px}
     <div class="sub lw" data-lw="q10d">
       <div class="hint">ถ้าเป็น ให้ติ๊กโรคที่คนในครอบครัวเป็น (เลือกได้มากกว่า 1 ข้อ)</div>
       <div class="field" data-minone="q10d"><div class="checks" id="q10checks"></div><div class="err">กรุณาเลือกอย่างน้อย 1 โรค</div></div>
-      <div class="field hidden" data-show="q10=เป็น"><span>ใครเป็น (เช่น บิดา-เบาหวาน, มารดา-มะเร็งเต้านม)</span><input type="text" name="q10who"></div>
+      <div class="field hidden" data-show="q10=เป็น"><span>ใครเป็น (เช่น บิดา-เบาหวาน, มารดา-มะเร็งเต้านม)</span><input type="text" name="q10who" maxlength="100"></div>
     </div>
   </div>
 
   <!-- 11 -->
   <div class="q">
     <div class="qt"><span class="n">11</span>ข้อมูลเพิ่มเติมที่ต้องการแจ้ง (ถ้ามี)</div>
-    <div class="field"><textarea name="q11" rows="3" placeholder="เช่น ยาที่กินประจำ ผลตรวจล่าสุด หรือเรื่องที่ไม่แน่ใจว่าต้องแจ้งไหม"></textarea></div>
+    <div class="field"><textarea name="q11" rows="3" maxlength="155" placeholder="เช่น ยาที่กินประจำ ผลตรวจล่าสุด หรือเรื่องที่ไม่แน่ใจว่าต้องแจ้งไหม"></textarea><div class="cnt" data-cnt="q11">0/155</div></div>
   </div>
 </div>
 
@@ -308,13 +309,13 @@ fillCause();
 function detailHTML(key,name){const L=LISTS[key];const id='d'+(++uid);
   let h=`<div class="detail" data-item="${esc(name)}"><h4>${esc(name)}</h4>`;
   if(key==='q5'&&name==='กำลังตั้งครรภ์'){
-    h+=`<div class="field" data-req><span>อายุครรภ์ <b class="req">*</b></span><div class="unit"><input type="number" data-k="ga" min="1" max="10" inputmode="numeric"><em>เดือน</em></div><div class="err">กรุณาระบุอายุครรภ์</div></div>`;
+    h+=`<div class="field" data-req><span>อายุครรภ์ <b class="req">*</b></span><div class="unit"><input type="text" data-k="ga" inputmode="numeric" data-dec="2.0" autocomplete="off"><em>เดือน</em></div><div class="err">กรุณาระบุอายุครรภ์</div></div>`;
   }
   h+=`<div class="field" data-req><span>${L.dateLabel} <b class="req">*</b></span><input type="date" data-k="date"><div class="err">กรุณาระบุวันที่ (จำวันไม่ได้ ให้ใส่วันที่ 1 ของเดือนนั้น)</div></div>
   <div class="field" data-req><span>${L.statusLabel} <b class="req">*</b></span><select data-k="status">${opts(STATUS)}</select><div class="err">กรุณาเลือก</div></div>`;
-  if(L.hospital){h+=`<div class="field" data-req><span>สถานพยาบาลที่วินิจฉัย/รักษา <b class="req">*</b></span><input type="text" data-k="hospital" placeholder="เช่น โรงพยาบาลศิริราช"><div class="err">กรุณาระบุสถานพยาบาล</div></div>
-  <div class="field"><span>ชื่อแพทย์ (ถ้าทราบ)</span><input type="text" data-k="doctor"></div>`;}
-  h+=`<div class="field"><span>การรักษา / ยาที่ใช้ / รายละเอียดเพิ่มเติม</span><textarea rows="2" data-k="note" placeholder="เช่น กินยาวันละ 1 เม็ด, ผ่าตัดปี 2565, ค่าน้ำตาลล่าสุด"></textarea></div></div>`;
+  if(L.hospital){h+=`<div class="field" data-req><span>สถานพยาบาลที่วินิจฉัย/รักษา <b class="req">*</b></span><input type="text" data-k="hospital" placeholder="เช่น โรงพยาบาลศิริราช" maxlength="100"><div class="err">กรุณาระบุสถานพยาบาล</div></div>
+  <div class="field"><span>ชื่อแพทย์ (ถ้าทราบ)</span><input type="text" data-k="doctor" maxlength="100"></div>`;}
+  h+=`<div class="field"><span>การรักษา / ยาที่ใช้ / รายละเอียดเพิ่มเติม</span><textarea rows="2" data-k="note" maxlength="100" placeholder="เช่น กินยาวันละ 1 เม็ด, ผ่าตัดปี 2565, ค่าน้ำตาลล่าสุด"></textarea></div></div>`;
   return h;}
 function buildList(key){const L=LISTS[key];const box=$(`[data-list="${key}"]`);let h='';
   L.groups.forEach(([g,items,sex],gi)=>{h+=`<div data-sex="${sex||''}" class="${sex?'hidden':''}">${g?`<div class="grp">${esc(g)}</div>`:''}<div class="checks">`+items.map(n=>`<label><input type="checkbox" data-lk="${key}" value="${esc(n)}"><span>${esc(n)}</span></label>`).join('')+`</div><div class="gdet" data-details="${key}"></div></div>`;});
@@ -335,28 +336,36 @@ document.addEventListener('change',e=>{const t=e.target;
     const df=$('[data-k="detail"]',it).closest('.field');const need=Q7_NEED_DETAIL.includes(t.value);df.toggleAttribute('data-req',need);$('span b',df).classList.toggle('hidden',!need);}
   refresh();validateLive(t);
 });
-document.addEventListener('input',e=>{if(['weight','height'].includes(e.target.name))bmi();validateLive(e.target);});
+/* จำกัดรูปแบบตัวเลขตาม NST: น้ำหนัก ส่วนสูง ปริมาณ ระยะเวลา ความถี่ = 3 หลัก ทศนิยม 2 / จำนวนเงินข้อ 8 = 10 หลัก ทศนิยม 2 */
+function cleanDec(el){const [ip,dp]=el.dataset.dec.split('.').map(Number);let v=el.value.replace(/[^\d.]/g,'');const i=v.indexOf('.');let a=i<0?v:v.slice(0,i),b=i<0?'':v.slice(i+1).replace(/\./g,'');a=a.slice(0,ip);b=b.slice(0,dp);if(el.hasAttribute('data-comma'))a=a.replace(/^0+(?=\d)/,'').replace(/\B(?=(\d{3})+(?!\d))/g,',');const nv=a+(dp&&i>=0?'.'+b:'');if(nv!==el.value)el.value=nv;}
+document.addEventListener('input',e=>{const t=e.target;
+  if(t.dataset.dec)cleanDec(t);
+  if(t.hasAttribute('data-digits'))t.value=t.value.replace(/\D/g,'').slice(0,10);
+  if(t.name==='q11')$('[data-cnt="q11"]').textContent=t.value.length+'/155';
+  if(['weight','height'].includes(t.name))bmi();validateLive(t);});
+/* เหมือน NST: น้ำหนัก (กก.) มากกว่าหรือเท่ากับส่วนสูง (ซม.) ให้ยืนยันอีกครั้ง */
+F.weight.addEventListener('change',()=>{const w=parseFloat(F.weight.value),h=parseFloat(F.height.value);if(w&&h&&w>=h&&!confirm(`โปรดยืนยันความถูกต้องของข้อมูลน้ำหนัก ${w.toFixed(2)} กิโลกรัม\n\nกด OK = ยืนยัน, Cancel = แก้ไข`)){F.weight.value='';bmi();F.weight.focus();}});
 
 /* repeaters */
 const REP={
   q7:()=>`<div class="field" data-req><span>ประเภท <b class="req">*</b></span><select name="q7type" data-k="type">${opts(Q7_TYPES)}</select><div class="err">กรุณาเลือกประเภท</div></div>
-    <div class="field"><span>รายละเอียด <b class="req hidden">*</b></span><input type="text" data-k="detail" placeholder="เช่น ข้อเท้าแพลง, ผ่าตัดไส้ติ่ง, ไข้เลือดออก"><div class="err">กรุณาระบุรายละเอียด</div></div>
+    <div class="field"><span>รายละเอียด <b class="req hidden">*</b></span><input type="text" data-k="detail" maxlength="100" placeholder="เช่น ข้อเท้าแพลง, ผ่าตัดไส้ติ่ง, ไข้เลือดออก"><div class="err">กรุณาระบุรายละเอียด</div></div>
     <div class="field" data-req><span>วัน/เดือน/ปี ที่ได้รับการตรวจ/รักษา <b class="req">*</b></span><input type="date" data-k="date"><div class="err">กรุณาระบุวันที่ (จำวันไม่ได้ ให้ใส่วันที่ 1 ของเดือนนั้น)</div></div>
     <div class="field" data-req><span>ผลการตรวจ/รักษา <b class="req">*</b></span><select data-k="result"><option value="">- เลือกประเภทก่อน -</option></select><div class="err">กรุณาเลือกผล</div></div>
-    <div class="field" data-req><span>สถานพยาบาลที่ตรวจ/รักษา <b class="req">*</b></span><input type="text" data-k="hospital"><div class="err">กรุณาระบุสถานพยาบาล</div></div>
-    <div class="field"><span>ชื่อแพทย์ (ถ้าทราบ)</span><input type="text" data-k="doctor"></div>
-    <div class="field"><span>ผลที่ผิดปกติ / หมายเหตุ</span><input type="text" data-k="note" placeholder="เช่น ไขมันสูงเล็กน้อย หมอให้คุมอาหาร"></div>`,
-  q8:()=>`<div class="field" data-req><span>บริษัท <b class="req">*</b></span><input type="text" list="cos" data-k="company" placeholder="พิมพ์หรือเลือกชื่อบริษัท"><div class="err">กรุณาระบุบริษัท</div></div>
-    <div class="row2"><div class="field"><span>ทุนประกันชีวิต (บาท)</span><input type="number" inputmode="numeric" data-k="life"></div>
-    <div class="field"><span>ทุนโรคร้ายแรง (บาท)</span><input type="number" inputmode="numeric" data-k="ci"></div></div>
-    <div class="row2"><div class="field"><span>ทุนอุบัติเหตุ (บาท)</span><input type="number" inputmode="numeric" data-k="pa"></div>
-    <div class="field"><span>ค่าชดเชยรายวัน (บาท)</span><input type="number" inputmode="numeric" data-k="hb"></div></div>
+    <div class="field" data-req><span>สถานพยาบาลที่ตรวจ/รักษา <b class="req">*</b></span><input type="text" data-k="hospital" maxlength="100"><div class="err">กรุณาระบุสถานพยาบาล</div></div>
+    <div class="field"><span>ชื่อแพทย์ (ถ้าทราบ)</span><input type="text" data-k="doctor" maxlength="100"></div>
+    <div class="field"><span>ผลที่ผิดปกติ / หมายเหตุ</span><input type="text" data-k="note" maxlength="100" placeholder="เช่น ไขมันสูงเล็กน้อย หมอให้คุมอาหาร"></div>`,
+  q8:()=>`<div class="field" data-req><span>บริษัท <b class="req">*</b></span><input type="text" list="cos" data-k="company" maxlength="100" placeholder="พิมพ์หรือเลือกชื่อบริษัท"><div class="err">กรุณาระบุบริษัท</div></div>
+    <div class="row2"><div class="field"><span>ทุนประกันชีวิต (บาท)</span><input type="text" inputmode="decimal" data-k="life" data-dec="10.2" data-comma></div>
+    <div class="field"><span>ทุนโรคร้ายแรง (บาท)</span><input type="text" inputmode="decimal" data-k="ci" data-dec="10.2" data-comma></div></div>
+    <div class="row2"><div class="field"><span>ทุนอุบัติเหตุ (บาท)</span><input type="text" inputmode="decimal" data-k="pa" data-dec="10.2" data-comma></div>
+    <div class="field"><span>ค่าชดเชยรายวัน (บาท)</span><input type="text" inputmode="decimal" data-k="hb" data-dec="10.2" data-comma></div></div>
     <div class="field" data-req><span>ขณะนี้สัญญามีผลบังคับหรือไม่ <b class="req">*</b></span><select data-k="status">${opts(['มีผลบังคับใช้','ไม่มีผลบังคับใช้'])}</select><div class="err">กรุณาเลือก</div></div>
-    <div class="field"><span>มีประกันสุขภาพ (ค่ารักษา) ด้วยไหม / หมายเหตุ</span><input type="text" data-k="note" placeholder="เช่น เหมาจ่าย 1 ล้าน, ประกันกลุ่มบริษัท"></div>`,
-  q9:()=>`<div class="field" data-req><span>บริษัท <b class="req">*</b></span><input type="text" list="cos" data-k="company"><div class="err">กรุณาระบุบริษัท</div></div>
+    <div class="field"><span>มีประกันสุขภาพ (ค่ารักษา) ด้วยไหม / หมายเหตุ</span><input type="text" data-k="note" maxlength="100" placeholder="เช่น เหมาจ่าย 1 ล้าน, ประกันกลุ่มบริษัท"></div>`,
+  q9:()=>`<div class="field" data-req><span>บริษัท <b class="req">*</b></span><input type="text" list="cos" data-k="company" maxlength="100"><div class="err">กรุณาระบุบริษัท</div></div>
     <div class="field" data-req><span>สาเหตุ <b class="req">*</b></span><select data-k="reason">${opts(REJECT_REASON)}</select><div class="err">กรุณาเลือกสาเหตุ</div></div>
     <div class="field" data-req><span>เมื่อใด <b class="req">*</b></span><input type="date" data-k="date"><div class="err">กรุณาระบุวันที่ (จำวันไม่ได้ ให้ใส่วันที่ 1 ของเดือนนั้น)</div></div>
-    <div class="field"><span>ผลที่ได้ / รายละเอียด</span><input type="text" data-k="note" placeholder="เช่น เพิ่มเบี้ย, ยกเว้นโรคกรดไหลย้อน"></div>`};
+    <div class="field"><span>ผลที่ได้ / รายละเอียด</span><input type="text" data-k="note" maxlength="100" placeholder="เช่น เพิ่มเบี้ย, ยกเว้นโรคกรดไหลย้อน"></div>`};
 function addRep(k){const box=$(`[data-rep="${k}"]`);const n=box.children.length+1;box.insertAdjacentHTML('beforeend',`<div class="detail rep-item"><h4>รายการที่ ${n}</h4>${n>1?'<button type="button" class="rm">ลบ</button>':''}${REP[k]()}</div>`);}
 document.addEventListener('click',e=>{if(e.target.dataset.add)addRep(e.target.dataset.add);if(e.target.classList.contains('rm')){const box=e.target.closest('[data-rep]');e.target.closest('.rep-item').remove();$$('.rep-item h4',box).forEach((h,i)=>h.textContent='รายการที่ '+(i+1));}});
 
