@@ -1392,6 +1392,63 @@
   .pa-fork span{display:block;font-size:.82rem;color:var(--muted);line-height:1.55;}
   .pa-fork-table td:first-child{white-space:nowrap;font-weight:600;}
 
+  .pa-discovery { grid-column: 1 / -1; min-width: 0; margin-bottom: 4px; }
+  .pa-hero-panel {
+    margin: 0 0 16px;
+    padding: clamp(20px, 3.4vw, 38px);
+    border-radius: 18px;
+    background: linear-gradient(118deg, #75113e, #a62656);
+    color: #fff;
+  }
+  .pa-hero-panel h2, .pa-hero-panel h3, .pa-hero-panel p { color: inherit; margin: 0; }
+  .pa-hero-panel h2, .pa-hero-panel h3 { font-size: clamp(1.45rem, 3vw, 2.2rem); margin: 4px 0 10px; }
+  .pa-hero-panel .pa-kicker { color: #ffe6ef; font-weight: 700; }
+  .pa-hero-panel .pa-hero-actions { display:flex; flex-wrap:wrap; gap:8px; margin-top: 14px; }
+  .pa-hero-actions a, .pa-detail-jump a {
+    display: inline-flex; min-height: 44px; align-items: center; padding: 7px 12px;
+    background:#fff; color:#75113e; font-weight:700; border-radius:9px; text-underline-offset:3px;
+  }
+  .pa-catalog {
+    display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%, 235px),1fr));
+    gap: 11px; list-style: none; padding: 0; margin: 0;
+  }
+  .pa-catalog li { min-width: 0; margin: 0; }
+  .pa-catalog a {
+    display: grid; align-content: start; gap: 5px; height:100%; min-height: 84px;
+    padding: 14px 16px; border: 1px solid #ead5e0; border-inline-start:4px solid #a62656;
+    border-radius:10px; text-decoration:none; background:#fff; color:var(--ink);
+  }
+  .pa-catalog a:hover, .pa-catalog a:focus-visible { outline: 2px solid #8f0d40; outline-offset: 2px; }
+  .pa-catalog strong { color: #831641; font-size:1.07rem; }
+  .pa-catalog span { font-size:.94rem; }
+  .pa-focus-label { color:#8f0d40; font-weight:700; margin:.15em 0 .5em; }
+  .pa-point-note { padding: 12px 14px; background:#fbf0f5; border-inline-start:4px solid #a62656; border-radius:8px; }
+  .pa-point-note p { margin:0; }
+  .pa-point-note p + p { margin-top:6px; }
+  .pa-compare-wrap { border:1px solid #efdce5; border-radius:12px; }
+  .pa-compare-wrap table { min-width: 1050px; }
+  .pa-compare-wrap :is(td,th) { vertical-align:top; line-height:1.5; }
+  .pa-compare-wrap thead th { background:#75113e; color:#fff; }
+  .pa-compare-wrap tbody th { min-width:150px; background:#fff7fa; text-align:left; }
+  .pa-compare-wrap tbody td:last-child { min-width: 255px; }
+  .pa-compare-wrap a { color:#831641; text-underline-offset:3px; }
+  .pa-compare-highlight { display:grid; gap:5px; }
+  .pa-compare-highlight b { color:#831641; }
+  .pa-compare-wrap small { display:block; margin-top:5px; }
+  .pa-catalog + .content-card, #paCompare, #paBenefits, #paConditions, #paDetailRates { margin-top:16px; scroll-margin-top:90px; }
+  .pa-detail-jump { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:16px; }
+  .pa-detail-jump a { border:1px solid #ead5e0; }
+  .pa-info-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr)); gap:12px; }
+  .pa-info-grid article { padding:14px 16px; border:1px solid #ead5e0; border-top:4px solid #a62656; border-radius:10px; }
+  .pa-info-grid h3 { margin:0 0 3px; color:#831641; }
+  .pa-info-grid p { margin:0; }
+  .pa-benefits-card .cmp th { background:#75113e; color:#fff; }
+  @media (max-width:600px) {
+    .pa-hero-panel { border-radius:14px; }
+    .pa-compare-wrap tbody th { min-width:124px; }
+  }
+
+
   /* ---- Plan compare feature ---- */
   .adv-tabs{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap;}
   .adv-tab{flex:1;min-width:120px;padding:11px 14px;border-radius:11px;border:1.5px solid var(--line);background:#fff;color:var(--muted);font-weight:600;font-size:.88rem;cursor:pointer;transition:all .15s;}
@@ -5074,8 +5131,8 @@ html.lang-en .ai-plan-card.recommended::before{content:"Top pick";}
       <button class="btn" style="margin-top:12px;padding:8px;font-size:.82rem;" onclick="showPlanDetail('tpd')">ดูรายละเอียดเต็ม + ตารางเบี้ย &rarr;</button>
     </div>
 
-    <div id="grp-pa" class="group-break"><h2>สัญญาเพิ่มเติมอุบัติเหตุ</h2><p>คุ้มครองเหตุฉุกเฉินจากอุบัติเหตุและค่ารักษาจากอุบัติเหตุ ใช้เสริมพอร์ตสุขภาพ · แบบในกลุ่มนี้ต้องแนบกับกรมธรรม์หลัก ถ้าอยากซื้ออุบัติเหตุอย่างเดียวโดยไม่มีประกันชีวิต ดูกลุ่มกรมธรรม์เดี่ยวได้ที่ปุ่มด้านล่าง</p></div>
-
+    <div id="grp-pa" class="group-break"><h2>ประกันอุบัติเหตุ</h2></div>
+    <div class="pa-discovery" id="paPlansDirectory"></div>
     <div class="plan-card">
       <div class="cat">สัญญาเพิ่มเติม · อุบัติเหตุ</div>
       <h3>PA Easy Plan Rider</h3>
@@ -5087,19 +5144,7 @@ html.lang-en .ai-plan-card.recommended::before{content:"Top pick";}
       <button class="btn" style="margin-top:12px;padding:8px;font-size:.82rem;" onclick="showPlanDetail('pa')">ดูรายละเอียดเต็ม + ตารางเบี้ย &rarr;</button>
     </div>
 
-    <!-- สะพานไปกลุ่มซื้อเดี่ยว
-         ถ้าไม่มีการ์ดใบนี้ ลูกค้าที่กดชิปอุบัติเหตุจะเห็นแค่แบบที่ต้องมีกรมธรรม์หลัก
-         แล้วสรุปว่าเว็บมีอุบัติเหตุแบบเดียว ทั้งที่อีกแปดแบบซื้อได้เลยโดยไม่ต้องมีประกันชีวิต -->
-    <div class="plan-card">
-      <div class="cat">กรมธรรม์เดี่ยว · อุบัติเหตุ</div>
-      <h3>อุบัติเหตุแบบไม่ต้องมีประกันชีวิต 8 แบบ</h3>
-      <p class="meta">ซื้อเป็นกรมธรรม์อุบัติเหตุส่วนบุคคลได้เลย ไม่ต้องมีสัญญาหลัก · คุ้มครอง 1 ปี ต่ออายุได้ตามเงื่อนไขบริษัท</p>
-      <ul>
-        <li>บางแบบมีเงินคืนเมื่อไม่เคลม เงินก้อนกรณีกระดูกหัก หรือคุ้มครองการแข่งขันกีฬา ซึ่งสัญญาเพิ่มเติมไม่มี</li>
-        <li>บางแบบรับกลุ่มอาชีพ 3 ที่สัญญาเพิ่มเติมไม่รับ</li>
-      </ul>
-      <button class="btn" style="margin-top:12px;padding:8px;font-size:.82rem;" onclick="showPage('accident')">ดูทั้ง 8 แบบ + ตารางเทียบและเบี้ย &rarr;</button>
-    </div>
+    <a class="btn-compare-toggle" href="/accident" onclick="showPage('accident'); return false;">ดูทั้ง 8 แบบ + ตารางเทียบและเบี้ย &rarr;</a>
 
     <div id="grp-pension" class="group-break group-break-with-action"><div class="group-break-text"><h2>ประกันชีวิตแบบบำนาญ</h2><p>เปลี่ยนเงินออมวันนี้ให้เป็นรายรับประจำหลังเกษียณ เลือกอายุเริ่มรับบำนาญและระยะจ่ายเบี้ยได้ ทุกแบบยกเว้นแฮปปี้ รีไทร์ 60 ใช้สิทธิลดหย่อนภาษีกลุ่มบำนาญได้สูงสุด 300,000 บาท — ทุกหน้ามีเครื่องคำนวณเบี้ย ตารางบำนาญรายปี ผลตอบแทน IRR และภาษีที่ประหยัดได้</p><p class="adv-readfirst">ยังไม่รู้ว่าต้องมีบำนาญเดือนละเท่าไร <button type="button" class="adv-info-link" onclick="showPage('retire')">วางแผนเกษียณก่อน ดูว่ายังขาดอีกเท่าไร &rarr;</button></p></div><button class="btn-compare-toggle" onclick="showPage('pension-compare')">เปรียบเทียบแบบบำนาญ</button></div>
 
@@ -5397,27 +5442,12 @@ html.lang-en .ai-plan-card.recommended::before{content:"Top pick";}
 
   <div id="pa-standalone" class="group-break"><h2>ทางที่ 1 · ซื้อเป็นกรมธรรม์เดี่ยว</h2><p>กรมธรรม์อุบัติเหตุส่วนบุคคลที่ซื้อได้เลยโดยไม่ต้องมีประกันชีวิต คุ้มครองตลอด 24 ชั่วโมงทั่วโลก ระยะเวลาเอาประกัน 1 ปี ต่ออายุได้ตามเงื่อนไขบริษัท</p></div>
 
-  <div class="content-card">
-    <h2>เลือกแบบไหนดี</h2>
-    <div class="pa-guide">
-      <div><b>งบน้อยที่สุด</b><span>Classic PA เริ่ม 440 บาทต่อปี แต่เป็น อบ.1 คือไม่มีค่ารักษาพยาบาล</span></div>
-      <div><b>อยากได้ค่ารักษาด้วย</b><span>PA Take Care หรือ PA Pay Max จ่ายค่ารักษาตามจริงตามวงเงินที่เลือก</span></div>
-      <div><b>ขี่มอเตอร์ไซค์ประจำ</b><span>PA Pay Max ให้ทั้งเสียชีวิตและค่ารักษาจากมอเตอร์ไซค์ในวงเงินสูงสุดของกลุ่ม</span></div>
-      <div><b>เล่นกีฬาเอ็กซ์ตรีมหรือแข่งรถ</b><span>PA Extreme เป็นแบบเดียวที่คุ้มครองการแข่งขัน ซึ่งแบบอื่นยกเว้น</span></div>
-      <div><b>ทำงานช่างหรือภาคสนาม</b><span>PA Take Care รับกลุ่มอาชีพ 3 ได้ทุกแผน</span></div>
-      <div><b>อยากได้เบี้ยคืนถ้าไม่เคลม</b><span>PA Return Bonus คืน 30% ทุก 3 ปี · PA Return Cash คืนเบี้ยปีสุดท้ายเต็มจำนวน</span></div>
-      <div><b>ลูกเล็กซนบ่อย</b><span>PA Broken Bone จ่ายเงินก้อนเมื่อกระดูกหักหรือน้ำร้อนลวก รับตั้งแต่อายุ 1 เดือน</span></div>
-      <div><b>ต้องการแบบตามหลักศาสนาอิสลาม</b><span>PA Takaful Safety เป็นแบบตะกาฟุล เรียกเบี้ยว่าเงินสมทบ</span></div>
-    </div>
-  </div>
-
-  <div id="paCards"></div>
-
-  <div class="content-card">
+  <div id="paGuideOverview"></div>
+  <div id="paCompare" class="content-card">
     <h2>ตารางเทียบทุกแบบ</h2>
-    <p style="color:var(--muted);margin-bottom:10px;">เทียบหัวข้อที่ใช้ตัดสินใจจริง ทั้งอายุที่รับ กลุ่มอาชีพ ค่ารักษา มอเตอร์ไซค์ และเงินคืน · ช่องที่ขึ้นว่าไม่มี คือแบบนั้นไม่ได้ให้ความคุ้มครองข้อนั้นจริง ไม่ใช่ข้อมูลขาด</p>
     <div id="paCompareTable"></div>
   </div>
+  <div id="paCards"></div>
 
   <div id="pa-rider" class="group-break"><h2>ทางที่ 2 · แนบกับกรมธรรม์ที่มีอยู่แล้ว</h2><p>ถ้ามีกรมธรรม์ของเมืองไทยอยู่แล้ว แนบสัญญาเพิ่มเติมอุบัติเหตุเข้าไปได้เลย ไม่ต้องเปิดกรมธรรม์ใหม่ ความคุ้มครองและการต่ออายุจะเดินไปพร้อมกรมธรรม์หลัก</p></div>
 
@@ -5631,7 +5661,7 @@ html.lang-en .ai-plan-card.recommended::before{content:"Top pick";}
 
 
 <script>
-const DATA_VERSION = '2026-12-15b';   // bump เมื่อแก้ไฟล์ใน data/ เพื่อบังคับให้โหลดใหม่
+const DATA_VERSION = '2026-12-15c';   // bump เมื่อแก้ไฟล์ใน data/ เพื่อบังคับให้โหลดใหม่
 const ratesRequest = new XMLHttpRequest();
 ratesRequest.open("GET", "/data/premium-rates.json?v=" + DATA_VERSION, false);
 ratesRequest.send(null);
@@ -10664,18 +10694,17 @@ function paPremiumText(plan){
 }
 
 function paEntryAgeText(plan){
-  const e = plan.entryAge || {};
-  if(e.all) return e.all;
-  /* แบบที่อายุรับต่างกันรายแผน ต้องแสดงให้ครบทุกช่วง ไม่ใช่หยิบช่วงเดียวมาโชว์
-     เพราะลูกค้าอายุ 70 ที่เห็นแค่ "16-60 ปี" จะเข้าใจว่าซื้อไม่ได้ทั้งที่แผน 1-3 ยังซื้อได้ */
-  const LABEL = {plan_1_3:'แผน 1-3', plan_4:'แผน 4', plan_4_5:'แผน 4-5', plan_5_6:'แผน 5-6', plan_6:'แผน 6'};
-  const parts = [];
-  for(const [k, v] of Object.entries(e)){
-    if(k === 'note' || typeof v !== 'string') continue;
-    parts.push(`${LABEL[k] || k} ${v}`);
+  const age = plan.entryAge || {};
+  if(age.all) return age.all;
+  const labels = {plan_1_2:'แผน 1–2', plan_1_3:'แผน 1–3', plan_4:'แผน 4', plan_4_5:'แผน 4–5', plan_5_6:'แผน 5–6', plan_6:'แผน 6'};
+  const groupAge = group => Object.entries(group)
+    .filter(([key, value]) => labels[key] && typeof value === 'string')
+    .map(([key, value]) => `${labels[key]} ${value}`).join(' · ');
+  if(age.occ_1_2){
+    const regular = `อาชีพ 1–2: ${groupAge(age.occ_1_2)}`;
+    return age.occ_3 ? `${regular} / อาชีพ 3: ${groupAge(age.occ_3)}` : regular;
   }
-  if(!parts.length && e.occ_1_2 && e.occ_1_2.plan_1_3) parts.push(e.occ_1_2.plan_1_3);
-  return parts.join(' · ');
+  return groupAge(age);
 }
 
 function paOccText(plan){
@@ -10683,17 +10712,53 @@ function paOccText(plan){
   return list ? `กลุ่มอาชีพ ${list}` : '';
 }
 
+const PA_PAGE_EN = {
+  'กรมธรรม์อุบัติเหตุส่วนบุคคล': 'Personal accident policies',
+  'ซื้อเดี่ยวได้ ไม่ต้องพ่วงสัญญาประกันชีวิตหลัก': 'Buy separately without a base life policy',
+  'เลือกจากสิทธิ์ที่อยากได้ อายุ และลักษณะงาน แล้วเปิดดูตารางผลประโยชน์กับเงื่อนไขของแต่ละแบบได้เลย': 'Compare benefits, issue ages, and occupation rules, then open any plan for full details.',
+  'ประกันอุบัติเหตุ': 'Personal accident insurance',
+  'เงินก้อนความสูญเสีย': 'Lump-sum loss benefits',
+  'วงเงินค่ารักษาต่อครั้ง': 'Medical limit per accident',
+  'เงินชดเชยต่อวัน': 'Daily hospital benefit',
+  'เงื่อนไขและข้อจำกัด': 'Conditions and limitations',
+  'อ่านเงื่อนไขและตัวอย่าง': 'Read conditions and examples',
+  'ดาวน์โหลดโบรชัวร์บริษัท': 'Insurer brochure',
+  'จำนวนแผน': 'Number of plans',
+  'กลุ่มอาชีพและอายุสมัคร': 'Occupation and issue age',
+  'ซื้อเดี่ยวได้': 'Available as a stand-alone policy',
+  'ไม่มี': 'None',
+  'สูงสุด': 'Maximum'
+};
+
+function paPlanPath(key){
+  return '/accident/' + key.replace(/_/g, '-');
+}
+
+function paDirectoryHtml(plans){
+  if(!plans.length) return '';
+  return `<section aria-labelledby="pa-directory-title">
+    <div class="pa-hero-panel">
+      <p class="pa-kicker">กรมธรรม์อุบัติเหตุส่วนบุคคล</p>
+      <h3 id="pa-directory-title">ซื้อเดี่ยวได้ ไม่ต้องพ่วงสัญญาประกันชีวิตหลัก</h3>
+      <p>เลือกจากสิทธิ์ที่อยากได้ อายุ และลักษณะงาน แล้วเปิดดูตารางผลประโยชน์กับเงื่อนไขของแต่ละแบบได้เลย</p>
+    </div>
+    <ul class="pa-catalog">${plans.map(p =>
+      `<li><a href="${paPlanPath(p.key)}" onclick="showPaDetail('${p.key}'); return false;"><strong>${p.name}</strong><span>${p.guide?.focus || p.tagline}</span></a></li>`
+    ).join('')}</ul>
+  </section>`;
+}
+
 function paCardsHtml(){
   const plans = paPlanList();
   if(!plans.length) return '<p class="meta">โหลดข้อมูลแผนอุบัติเหตุไม่สำเร็จ ลองรีเฟรชหน้าอีกครั้งครับ</p>';
   return `<div class="plan-grid">${plans.map(p => `
     <div class="plan-card pa-card">
-      <div class="cat">${p.form === 'อบ.1' ? 'อุบัติเหตุ แบบ อบ.1' : 'อุบัติเหตุ แบบ อบ.2'}</div>
+      <div class="cat">ซื้อเดี่ยวได้ · ${p.form}</div>
       <h3>${p.name}</h3>
-      <p class="meta">${p.tagline}</p>
-      <p class="plan-start"><b>${paPremiumText(p)}</b> <span>${paEntryAgeText(p)} · ${paOccText(p)}</span></p>
-      <ul>${(p.highlights || []).slice(0, 3).map(h => `<li>${h}</li>`).join('')}</ul>
-      <button class="btn" style="margin-top:12px;padding:8px;font-size:.82rem;" onclick="showPaDetail('${p.key}')">ดูความคุ้มครองและตารางเบี้ย &rarr;</button>
+      <p class="pa-focus-label">${p.guide?.focus || p.tagline}</p>
+      <p>${p.guide?.summary || p.tagline}</p>
+      <p class="plan-start"><b>${paPremiumText(p)}</b><span>${paOccText(p)}</span></p>
+      <a class="btn" href="${paPlanPath(p.key)}" onclick="showPaDetail('${p.key}'); return false;">ดูความคุ้มครองและตารางเบี้ย</a>
     </div>`).join('')}</div>`;
 }
 
@@ -10750,96 +10815,104 @@ function showPaDetail(key){
   const p = PA_PLANS && PA_PLANS[key];
   const el = document.getElementById('paDetailContent');
   if(!p || !el) return;
-  const meta = (PA_PLANS._meta || {});
+  const guide = p.guide || {};
+  const meta = PA_PLANS._meta || {};
+  const conditions = [...(p.conditions || []), ...(p.notWorkFor || [])];
+  const options = [
+    ['paBenefits', 'ตารางความคุ้มครอง'],
+    ['paConditions', 'เงื่อนไขและข้อจำกัด'],
+    ['paDetailRates', 'ตารางอัตราเบี้ยประกันภัย']
+  ];
   el.innerHTML = `
+    <div class="pa-hero-panel">
+      <p class="pa-kicker">ซื้อเดี่ยวได้ ไม่ต้องพ่วงสัญญาประกันชีวิตหลัก · ${p.form}</p>
+      <h2>${p.name} <small>${p.nameTh || ''}</small></h2>
+      <p>${guide.summary || p.tagline}</p>
+      <div class="pa-hero-actions">${options.map(([id, label]) =>
+        `<a href="#${id}" onclick="return jumpToPlanGroup('${id}')">${label}</a>`).join('')}</div>
+    </div>
     <div class="content-card">
-      <div class="cat">${p.form === 'อบ.1' ? 'อุบัติเหตุ แบบ อบ.1' : 'อุบัติเหตุ แบบ อบ.2'} · ซื้อเดี่ยวได้ ไม่ต้องมีสัญญาหลัก</div>
-      <h2 style="margin-top:4px;">${p.name}</h2>
-      <p>${p.tagline}</p>
+      <h2>เงื่อนไขการสมัคร</h2>
       <div class="table-wrap"><table><tbody>
-        <tr><td>อายุที่รับประกัน</td><td>${paEntryAgeText(p)}</td></tr>
-        <tr><td>กลุ่มอาชีพที่รับ</td><td>${paOccText(p)}${p.occupationNote ? ' · ' + p.occupationNote : ''}</td></tr>
-        <tr><td>งวดชำระ</td><td>${(p.paymentFrequency || []).map(f => f === 'monthly' ? 'รายเดือน' : 'รายปี').join(' / ')}</td></tr>
-        ${p.healthCheck ? `<tr><td>การตรวจสุขภาพ</td><td>${p.healthCheck}</td></tr>` : ''}
-        ${p.creditCard === false ? '<tr><td>บัตรเครดิต</td><td>ไม่รับชำระด้วยบัตรเครดิตและบัญชีเครดิต (CCP)</td></tr>' : ''}
-        ${p.maxPolicies ? `<tr><td>จำนวนกรมธรรม์</td><td>${typeof p.maxPolicies === 'number' ? 'ซื้อได้ ' + p.maxPolicies + ' ฉบับต่อคน' : p.maxPolicies}</td></tr>` : ''}
+        <tr><th scope="row">อายุที่รับประกัน</th><td>${paEntryAgeText(p)}</td></tr>
+        <tr><th scope="row">กลุ่มอาชีพที่รับ</th><td>${paOccText(p)}${p.occupationNote ? ' · ' + p.occupationNote : ''}</td></tr>
+        <tr><th scope="row">จำนวนแผน</th><td>${p.plans.length} แผน</td></tr>
+        <tr><th scope="row">งวดชำระ</th><td>${(p.paymentFrequency || []).map(f => f === 'monthly' ? 'รายเดือน' : 'รายปี').join(' / ')}</td></tr>
+        ${p.healthCheck ? `<tr><th scope="row">การตรวจสุขภาพ</th><td>${p.healthCheck}</td></tr>` : ''}
+        ${p.creditCard === false ? '<tr><th scope="row">บัตรเครดิต</th><td>ไม่รับชำระด้วยบัตรเครดิตและบัญชีเครดิต (CCP)</td></tr>' : ''}
+        ${p.maxPolicies ? `<tr><th scope="row">จำนวนกรมธรรม์</th><td>${typeof p.maxPolicies === 'number' ? 'ซื้อได้ ' + p.maxPolicies + ' ฉบับต่อคน' : p.maxPolicies}</td></tr>` : ''}
       </tbody></table></div>
+      ${guide.caution ? `<div class="pa-point-note"><p><strong>ข้อจำกัดสำคัญ</strong></p><p>${guide.caution}</p></div>` : ''}
     </div>
-    <div class="content-card">
-      <h2>จุดเด่นของแบบนี้</h2>
-      <ul>${(p.highlights || []).map(h => `<li>${h}</li>`).join('')}</ul>
-    </div>
-    <div class="content-card">
+    <div class="content-card pa-benefits-card" id="paBenefits">
       <h2>ตารางความคุ้มครอง</h2>
       ${paBenefitTableHtml(p)}
+      <p class="meta" style="margin-top:8px;">วงเงินความสูญเสียเป็นเพดานตามเหตุและแผน การสูญเสียอวัยวะจ่ายตามอัตราส่วนที่กรมธรรม์กำหนด</p>
     </div>
-    <div class="content-card">
+    <div class="content-card" id="paConditions">
+      <h2>เงื่อนไขและข้อจำกัด</h2>
+      ${conditions.length ? `<ul>${conditions.map(c => `<li>${c}</li>`).join('')}</ul>` : ''}
+      <div class="pa-info-grid">${(guide.steps || []).map(([title, body]) =>
+        `<article><h3>${title}</h3><p>${body}</p></article>`).join('')}</div>
+    </div>
+    <div class="content-card" id="paDetailRates">
       <h2>ตารางอัตราเบี้ยประกันภัย</h2>
       ${paRateTablesHtml(p)}
     </div>
-    ${(p.conditions || []).length || (p.notWorkFor || []).length ? `
     <div class="content-card">
-      <h2>เงื่อนไขที่ต้องรู้ก่อนตัดสินใจ</h2>
-      <ul>${(p.conditions || []).map(c => `<li>${c}</li>`).join('')}
-          ${(p.notWorkFor || []).map(c => `<li>${c}</li>`).join('')}</ul>
-    </div>` : ''}
-    <div class="content-card">
-      <p class="meta">${meta.standalone_note || ''}</p>
-      <p class="meta">ตัวเลขทั้งหมดคัดจากตารางที่บริษัทเผยแพร่ ตรวจล่าสุด ${meta.verified_at || ''} เพื่อการนำเสนอเบื้องต้น ไม่ใช่เอกสารเสนอขายอย่างเป็นทางการ เงื่อนไขจริงยึดตามกรมธรรม์</p>
+      ${p.publicSource ? `<p><a href="${p.publicSource}" target="_blank" rel="noopener">ดาวน์โหลดโบรชัวร์บริษัท</a></p>` : ''}
+      <p class="meta">รายละเอียดผลประโยชน์อ้างอิงเอกสารผลิตภัณฑ์เมืองไทยประกันชีวิต ตรวจเมื่อ ${meta.detail_verified_at || meta.verified_at || ''} การรับประกันและการจ่ายผลประโยชน์เป็นไปตามกรมธรรม์ที่ออกให้</p>
     </div>`;
   showPage('accident-detail', {updateUrl:false});
-  replaceOrPushPath('/accident/' + key.replace(/_/g, '-'));
+  replaceOrPushPath(paPlanPath(key));
 }
 
-/* ตารางเทียบข้ามแบบ · เลือกหัวข้อที่ทุกแบบมีเหมือนกันเป็นแกน
-   แบบไหนไม่มีหัวข้อนั้นต้องขึ้นว่าไม่มี ไม่ใช่เว้นว่างให้เข้าใจว่าลืมใส่ */
-const PA_COMPARE_ROWS = [
-  {label: 'แบบความคุ้มครอง', get: p => p.form},
-  {label: 'จำนวนแผนให้เลือก', get: p => p.plans.length + ' แผน'},
-  {label: 'อายุที่รับประกัน', get: p => paEntryAgeText(p)},
-  {label: 'กลุ่มอาชีพที่รับ', get: p => paOccText(p) + (p.occupationNote ? '<br><span class="meta">' + p.occupationNote + '</span>' : '')},
-  {label: 'งวดชำระ', get: p => (p.paymentFrequency || []).map(f => f === 'monthly' ? 'รายเดือน' : 'รายปี').join(' / ')},
-  {label: 'เบี้ยเริ่มต้น', get: p => paPremiumText(p)},
-  {label: 'ทุนสูงสุดของแบบ (เสียชีวิตจากอุบัติเหตุ)', get: p => {
-    const row = (p.benefits || []).find(b => /เสียชีวิต/.test(b.label));
-    const nums = row ? row.values.filter(v => typeof v === 'number') : [];
-    return nums.length ? fmt(Math.max(...nums)) + ' บาท' : '–';
-  }},
-  {label: 'ค่ารักษาพยาบาลจากอุบัติเหตุ', get: p => {
-    const row = (p.benefits || []).find(b => /ค่ารักษาพยาบาล/.test(b.label));
-    if(!row) return '<span class="compare-na">ไม่มี (เป็นแบบ อบ.1)</span>';
-    const nums = row.values.filter(v => typeof v === 'number');
-    return nums.length ? 'สูงสุด ' + fmt(Math.max(...nums)) + ' บาทต่อครั้ง' : '–';
-  }},
-  {label: 'คุ้มครองมอเตอร์ไซค์', get: p =>
-    (p.benefits || []).some(b => /มอเตอร์ไซค์/.test(b.label)) ? 'คุ้มครอง' : '<span class="compare-na">ไม่ระบุ</span>'},
-  {label: 'ชดเชยรายได้ระหว่างนอนโรงพยาบาล', get: p => {
-    const row = (p.benefits || []).find(b => /ชดเชยรายได้/.test(b.label));
-    if(!row) return '<span class="compare-na">ไม่มี</span>';
-    const nums = row.values.filter(v => typeof v === 'number');
-    return nums.length ? 'วันละ ' + fmt(Math.max(...nums)) + ' บาท' : '–';
-  }},
-  {label: 'เงินคืนเมื่อไม่เคลม', get: p => {
-    const row = (p.benefits || []).find(b => /เงินคืน/.test(b.label));
-    return row ? String(row.values[0]) : '<span class="compare-na">ไม่มี</span>';
-  }},
-];
+function paBenefitRange(plan, key){
+  const row = plan.benefits.find(b => b.key === key);
+  if(!row) return '–';
+  const nums = row.values.filter(v => typeof v === 'number');
+  if(!nums.length) return String(row.values.find(v => v != null) || '–');
+  const min = Math.min(...nums), max = Math.max(...nums);
+  return min === max ? fmt(max) : `${fmt(min)}–${fmt(max)}`;
+}
 
 function paCompareTableHtml(){
   const plans = paPlanList();
   if(!plans.length) return '';
-  return `<div class="table-wrap"><table class="cmp">
-    <thead><tr><th>หัวข้อ</th>${plans.map(p => `<th>${p.name}</th>`).join('')}</tr></thead>
-    <tbody>${PA_COMPARE_ROWS.map(r =>
-      `<tr><td>${r.label}</td>${plans.map(p => `<td>${r.get(p)}</td>`).join('')}</tr>`).join('')}</tbody>
-  </table></div>`;
+  const headings = [
+    'แบบประกัน', 'กลุ่มอาชีพและอายุสมัคร', 'ทุนอุบัติเหตุทั่วไป', 'ค่ารักษาต่อครั้ง',
+    'ทุนมอเตอร์ไซค์', 'ชดเชยรายวัน', 'เงินคืนตามเงื่อนไข', 'จุดเด่นและข้อจำกัด'
+  ];
+  return `<p class="meta">วงเงินเป็นบาท แยกค่ารักษาที่เบิกตามจริงจากเงินชดเชยเป็นรายวัน ขีดกลางหมายถึงไม่มีผลประโยชน์หมวดนั้นในตาราง</p>
+  <div class="table-wrap pa-compare-wrap" tabindex="0" aria-label="ตารางเทียบประกันอุบัติเหตุ">
+    <table class="cmp">
+      <thead><tr>${headings.map(h => `<th scope="col">${h}</th>`).join('')}</tr></thead>
+      <tbody>${plans.map(p => `<tr>
+        <th scope="row"><a href="${paPlanPath(p.key)}" onclick="showPaDetail('${p.key}'); return false;">${p.name}</a><small>${p.form} · ${paPremiumText(p)}</small></th>
+        <td>${paOccText(p)}<small>${paEntryAgeText(p)}</small></td>
+        <td>${paBenefitRange(p,'base')}${p.benefits.some(b => b.key === 'public') ? `<small>สาธารณะ ${paBenefitRange(p,'public')}</small>` : ''}</td>
+        <td>${paBenefitRange(p,'medical')}${p.benefits.some(b => b.key === 'sportMedical') ? `<small>กีฬา ${paBenefitRange(p,'sportMedical')}</small>` : ''}</td>
+        <td>${paBenefitRange(p,'motor')}${p.benefits.some(b => b.key === 'motorMedical') ? `<small>ค่ารักษา ${paBenefitRange(p,'motorMedical')}</small>` : ''}</td>
+        <td>${paBenefitRange(p,'daily')}</td>
+        <td>${paBenefitRange(p,'refund')}</td>
+        <td><div class="pa-compare-highlight"><b>${p.guide?.focus || p.tagline}</b><span>${p.guide?.caution || ''}</span>${p.benefits.some(b => b.key === 'special') ? `<small>ทุนเงินก้อนพิเศษ ${paBenefitRange(p,'special')}</small>` : ''}${p.benefits.some(b => b.key === 'sport') ? `<small>ทุนความสูญเสียจากกีฬา ${paBenefitRange(p,'sport')}</small>` : ''}</div></td>
+      </tr>`).join('')}</tbody>
+    </table>
+  </div>`;
 }
 
 function renderAccidentPage(){
-  const c = document.getElementById('paCards');
-  if(c) c.innerHTML = paCardsHtml();
-  const t = document.getElementById('paCompareTable');
-  if(t) t.innerHTML = paCompareTableHtml();
+  const cards = document.getElementById('paCards');
+  if(cards) cards.innerHTML = paCardsHtml();
+  const compare = document.getElementById('paCompareTable');
+  if(compare) compare.innerHTML = paCompareTableHtml();
+  const overview = document.getElementById('paGuideOverview');
+  if(overview) overview.innerHTML = paDirectoryHtml(paPlanList());
+}
+
+function renderPaPlansDirectory(){
+  const directory = document.getElementById('paPlansDirectory');
+  if(directory) directory.innerHTML = paDirectoryHtml(paPlanList());
 }
 
 function renderCiComparePage(){
@@ -21197,6 +21270,7 @@ function showPage(name, options = {}){
   if(name === 'pension-compare' && typeof renderPensionCompare === 'function') renderPensionCompare();
   if(name === 'ci-compare' && typeof renderCiComparePage === 'function') renderCiComparePage();
   if(name === 'accident' && typeof renderAccidentPage === 'function') renderAccidentPage();
+  if(name === 'plans') renderPaPlansDirectory();
   if(name === 'ai' && typeof setAdvisorTab === 'function') setAdvisorTab(advisorTab);
   if(name === 'knowledge' && typeof setKnowTab === 'function') setKnowTab(knowTab);
   if(name === 'faq' && typeof renderFaq === 'function') renderFaq();
@@ -28371,7 +28445,7 @@ window.I18N = (function(){
   function observe(){ observer.observe(document.body, {subtree:true, childList:true, characterData:true, attributes:true, attributeFilter:ATTRS}); }
   function load(){
     return fetch('/data/i18n-en.json?v=' + (typeof DATA_VERSION !== 'undefined' ? DATA_VERSION : '1')).then(r => { if(!r.ok) throw Error(); return r.json(); }).then(j => {
-      dict = Object.assign(j.dict, ENDORSEMENT_DETAIL_EN);
+      dict = Object.assign(j.dict, ENDORSEMENT_DETAIL_EN, PA_PAGE_EN);
       rules = j.rules.map(([src, rep]) => [new RegExp(src, 'g'), rep]);
     });
   }
