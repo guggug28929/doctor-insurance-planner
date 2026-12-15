@@ -3469,6 +3469,43 @@ html.lang-en .ai-plan-card.recommended::before{content:"Top pick";}
   .endorsement-sources { margin-top: 12px; }
   .endorsement-sources a { color: var(--endorsement-ink); text-underline-offset: 3px; }
   .endorsement-cta { justify-content: space-between; }
+  .health-endorsement > .endorsement-exclusions {
+    border-color: #e6d5b7;
+    border-top-color: #956012;
+    background: #fffaf0;
+  }
+  .health-endorsement > .endorsement-exclusions > h2 { color: #693e06; }
+  .health-endorsement > .endorsement-exclusions > h2:first-child::after { background: #956012; }
+  .endorsement-exclusions li strong { color: #693e06; }
+  .endorsement-faq-group + .endorsement-faq-group { margin-top: 22px; }
+  .endorsement-faq-group h3 {
+    padding: 8px 12px;
+    border-inline-start: 4px solid var(--endorsement-accent);
+    border-radius: 7px;
+    margin: 14px 0 10px;
+    background: var(--endorsement-tint);
+    color: var(--endorsement-ink);
+  }
+  .endorsement-faq-group details.faq { margin: 8px 0; border-color: var(--endorsement-line); }
+  .endorsement-faq-group details.faq summary {
+    min-height: 44px;
+    padding: 10px 0;
+    color: var(--endorsement-ink);
+  }
+  .endorsement-faq-group details.faq summary::before { color: var(--endorsement-accent); }
+  .endorsement-faq-group details.faq[open] summary::before { content: "▾ "; }
+  .endorsement-faq-group details.faq summary:focus-visible {
+    outline: 2px solid var(--endorsement-accent);
+    outline-offset: 3px;
+    border-radius: 5px;
+  }
+  .endorsement-faq-answer {
+    padding: 0 0 10px;
+    overflow-wrap: break-word;
+  }
+  .endorsement-faq-answer p,
+  .endorsement-faq-answer ul { margin: 0 0 8px; }
+  .endorsement-faq-answer > :last-child { margin-bottom: 0; }
   @media (max-width: 600px) {
     .endorsement-hero { grid-template-columns: minmax(0, 1fr); gap: 16px; border-radius: 16px; }
     .endorsement-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -11618,14 +11655,6 @@ const ENDORSEMENT_DETAIL_EN = {
   "จ่ายตามจริง": "As charged",
   "ค่ารักษาภาวะแทรกซ้อนขณะตั้งครรภ์และหลังคลอด": "Treatment of pregnancy and postpartum complications",
   "รับสมัครผู้หญิงอายุ 15–49 ปี ต่ออายุได้ถึง 49 ปี และคุ้มครองถึงอายุ 50 ปี หรือสิ้นสุดก่อนเมื่อกรมธรรม์หลักหรือสัญญาที่แนบสิ้นผลบังคับ": "Women aged 15–49 may apply. Renewal is available through age 49, with coverage to age 50 or earlier if the main policy or attached rider ends.",
-  "ตั้งครรภ์แล้ว สมัครเพื่อใช้กับครรภ์นี้ได้ไหม": "Can I buy this for an existing pregnancy?",
-  "แผนนี้ออกแบบสำหรับการวางแผนล่วงหน้าก่อนตั้งครรภ์ ค่าคลอดและภาวะแทรกซ้อนต้องพ้นระยะรอคอย 280 วัน และการรับประกันขึ้นอยู่กับการพิจารณาของบริษัท": "This benefit is designed to be arranged before pregnancy. Delivery and complication benefits have a 280-day waiting period, and acceptance is subject to underwriting.",
-  "แพ็กเกจฝากครรภ์และค่าดูแลทารกแรกเกิดใช้วงเงินนี้ได้ไหม": "Can I use this benefit for antenatal packages or newborn care?",
-  "ตารางผลประโยชน์ระบุค่าคลอด หัตถการกรณีแท้ง และการรักษาภาวะแทรกซ้อนของคุณแม่ หากแพ็กเกจรวมค่าฝากครรภ์ตามนัดหรือค่าดูแลทารก ให้ขอใบเสนอราคาแยกรายการและตรวจสิทธิ์กับบริษัทก่อนจอง": "The schedule lists delivery, procedures after miscarriage, and treatment of maternal complications. If a package includes routine antenatal visits or newborn care, ask for an itemized quote and confirm those charges with the insurer before booking.",
-  "ผ่าคลอดตามนัด ใช้วงเงิน 80,000 หรือ 200,000 บาทได้ไหม": "Does a scheduled cesarean qualify for the THB 80,000 or 200,000 limit?",
-  "สองวงเงินนี้ใช้เมื่อมีข้อบ่งชี้ทางการแพทย์ ผ่าคลอดตามนัดโดยไม่มีข้อบ่งชี้จะใช้วงเงิน 60,000 บาทในแผน 1 หรือ 150,000 บาทในแผน 2": "Those limits apply to medically indicated cesareans. A planned cesarean without a medical indication has a cap of THB 60,000 in Plan 1 or THB 150,000 in Plan 2.",
-  "ควรใช้ตัวเลขไหนเทียบกับแพ็กเกจคลอดของโรงพยาบาล": "Which limit should I compare with the hospital’s delivery package?",
-  "เทียบราคากับเพดานค่าคลอดต่อครั้งตามวิธีคลอดที่คาดไว้ แล้วถามโรงพยาบาลว่าแพ็กเกจรวมค่าแพทย์ ค่าห้อง และค่าใช้จ่ายของทารกไว้เท่าไร จะได้เห็นส่วนต่างที่ควรเตรียม": "Compare the quote with the per-delivery cap for the expected type of delivery. Ask the hospital to itemize physician, room, and newborn fees so you can estimate what you may pay out of pocket.",
   "สุขภาพดี พลัส": "Well-being endorsement",
   "เพิ่มวงเงินสำหรับตรวจสุขภาพ ฉีดวัคซีน ทันตกรรม และดูแลสายตา เลือกได้ 2 แผน โดยแต่ละหมวดมีวงเงินของตัวเองต่อปีกรมธรรม์": "Adds cover for health checkups, vaccinations, dental care, and vision care. Choose from two plans with a separate policy-year limit for each category.",
   "11–90 ปี": "11–90 years",
@@ -11650,14 +11679,6 @@ const ENDORSEMENT_DETAIL_EN = {
   "เช่น ค่าตรวจตา กรอบแว่น และเลนส์สายตาตามที่จักษุแพทย์ระบุ ควรยืนยันรายการและเอกสารก่อนซื้อแว่น": "Examples include eye exams, frames, and prescription lenses as specified by an ophthalmologist. Confirm eligible items and required documents before buying glasses.",
   "ตรวจสุขภาพประจำปี (1 ครั้งต่อปีกรมธรรม์)": "Annual health checkup (once per policy year)",
   "รับสมัครอายุ 11–90 ปี ต่ออายุได้ถึง 98 ปี และคุ้มครองถึงอายุ 99 ปี หรือสิ้นสุดก่อนเมื่อกรมธรรม์หลักหรือสัญญาที่แนบสิ้นผลบังคับ": "Applicants may enroll at ages 11–90. Renewal is available through age 98, with coverage to age 99 or earlier if the main policy or attached rider ends.",
-  "เพิ่งเริ่มสัญญา ตรวจสุขภาพปีแรกเบิกได้ไหม": "Can I claim a health checkup in the first year?",
-  "ค่าตรวจสุขภาพเริ่มใช้ได้หลังพ้นระยะรอคอยหนึ่งปี จากนั้นใช้ได้หนึ่งครั้งต่อปีกรมธรรม์ ส่วนวัคซีน ทันตกรรม และสายตาเริ่มใช้ได้หลังพ้น 30 วัน": "The checkup benefit becomes available after one year, then once per policy year. Vaccination, dental, and vision benefits become available after 30 days.",
-  "วงเงินทันตกรรมที่เหลือเอาไปใช้กับวัคซีนได้ไหม": "Can I use my remaining dental limit for vaccinations?",
-  "แต่ละหมวดมีวงเงินของตัวเอง ค่าใช้จ่ายวัคซีนจึงเบิกจากวงเงินวัคซีนของแผนที่เลือก": "Each category has its own limit. Vaccination expenses are reimbursed from the vaccination benefit under your plan.",
-  "เลือกแผน 1 หรือแผน 2 อย่างไร": "How do I choose between Plans 1 and 2?",
-  "ลองดูค่าใช้จ่ายที่ใช้จริงในแต่ละหมวดช่วง 12 เดือนที่ผ่านมา แล้วเทียบกับวงเงินแต่ละแผนและส่วนต่างเบี้ย โดยเผื่องบสำหรับหมวดที่ใช้เป็นประจำ": "Compare what you spent in each category over the last 12 months with each plan’s limits and the difference in premiums, focusing on the services you use regularly.",
-  "ซื้อแว่นหรือทำฟันแล้วต้องเตรียมเอกสารอะไร": "What documents should I prepare for glasses or dental work?",
-  "ก่อนใช้บริการ ขอให้สถานพยาบาลแยกรายการค่าใช้จ่าย และเช็กกับบริษัทว่าต้องใช้ใบเสร็จ ใบรับรองแพทย์ หรือใบสั่งเลนส์อะไรบ้างสำหรับรายการนั้น": "Ask the provider for an itemized invoice and check with the insurer whether the specific claim requires a receipt, medical certificate, or lens prescription.",
   "สารบัญความคุ้มครอง": "On this page",
   "เทียบวงเงิน": "Compare benefits",
   "ระยะรอคอย": "Waiting periods",
@@ -11672,13 +11693,111 @@ const ENDORSEMENT_DETAIL_EN = {
   "ตารางผลประโยชน์ Maternity Plus": "Maternity Plus benefit schedule",
   "ตารางผลประโยชน์ Well-Being Plus": "Well-Being Plus benefit schedule",
   "ตารางนี้เป็นเบี้ยเฉพาะบันทึกสลักหลัง คิดเพิ่มจากเบี้ยกรมธรรม์หลักและสัญญาสุขภาพที่แนบ แสดงเบี้ยสำหรับผู้หญิงตามช่วงอายุและแผน โดยอิงขั้นอาชีพที่ใช้ในตารางอ้างอิง": "These premiums are for the endorsement and are added to the main policy and attached health rider premiums. Shows premiums for women by age group and plan, using the occupation category applied in the reference table.",
-  "ตารางนี้เป็นเบี้ยเฉพาะบันทึกสลักหลัง คิดเพิ่มจากเบี้ยกรมธรรม์หลักและสัญญาสุขภาพที่แนบ อัตราเบี้ยชายและหญิงใช้ตารางเดียวกัน": "These premiums are for the endorsement and are added to the main policy and attached health rider premiums. The same premium table applies to men and women."
+  "ตารางนี้เป็นเบี้ยเฉพาะบันทึกสลักหลัง คิดเพิ่มจากเบี้ยกรมธรรม์หลักและสัญญาสุขภาพที่แนบ อัตราเบี้ยชายและหญิงใช้ตารางเดียวกัน": "These premiums are for the endorsement and are added to the main policy and attached health rider premiums. The same premium table applies to men and women.",
+  "คำถามที่พบบ่อย": "Frequently asked questions",
+  "ข้อยกเว้นและรายการที่เบิกไม่ได้": "Exclusions and ineligible expenses",
+  "ข้อยกเว้นฉบับเต็มและเงื่อนไขการจ่ายระบุอยู่ในบันทึกสลักหลังที่ออกให้กับผู้เอาประกันภัย": "The issued endorsement contains the full exclusions and claims terms.",
+  "ขอเพิ่มกับ D Health Lite หรือ Elite Health Plus ที่ยังมีผลคุ้มครองได้ตามหลักเกณฑ์ของบริษัท หรือขอซื้อพร้อมสัญญาสุขภาพที่แนบตั้งแต่แรก หากมีหลายสัญญาให้ตรวจว่าบันทึกสลักหลังจะผูกกับฉบับใด": "You can apply to add it to an active D Health Lite or Elite Health Plus rider, or apply for both at the same time, subject to the insurer’s rules. If you have several riders, confirm which one the endorsement will attach to.",
+  "บริษัทอาจขอใบแถลงสุขภาพ เอกสารการรักษา หรือผลตรวจเพิ่มเติม ระยะรอคอยเริ่มตามวันมีผลของบันทึกสลักหลังฉบับที่ซื้อเพิ่ม": "The insurer may request a health declaration, medical records, or examination results. The waiting period begins on the effective date of the new endorsement.",
+  "มีประกันสุขภาพอยู่แล้ว ขอซื้อเพิ่มทีหลังได้ไหม?": "Can I add this to an existing health policy?",
+  "สิทธิ์ตามบันทึกสลักหลังนี้ใช้ได้เฉพาะในประเทศไทย พื้นที่ของสัญญาสุขภาพที่แนบให้ดูแยกตามแผนที่เลือก": "This endorsement applies only in Thailand. The geographic coverage of the attached health rider depends on the plan selected.",
+  "ถ้าแผน Elite Health Plus คุ้มครองต่างประเทศ สลักหลังนี้ใช้ด้วยได้ไหม?": "Does international Elite Health Plus cover extend to this endorsement?",
+  "ขอรายละเอียดค่าใช้จ่ายแยกรายการ ใบเสร็จ และเอกสารทางการแพทย์ที่อธิบายบริการที่ได้รับ โดยเฉพาะกรณีซื้อแพ็กเกจหลายรายการในบิลเดียว ควรตรวจแบบฟอร์มและหลักฐานที่บริษัทกำหนดสำหรับการเคลมครั้งนั้น": "Ask for an itemized bill, the receipt, and medical documentation describing the service. For packages with multiple items, confirm the claim forms and evidence the insurer requires for that claim.",
+  "ก่อนใช้สิทธิ์ควรขอเอกสารอะไรจากโรงพยาบาลหรือคลินิก?": "What paperwork should I ask the hospital or clinic for?",
+  "เบิกได้สำหรับค่าฝากครรภ์ที่เข้าเงื่อนไขหลังพ้น 280 วัน โดยรวมอยู่ในผลประโยชน์ค่าคลอดต่อครั้งของแผนที่เลือก": "Eligible antenatal charges incurred after the 280-day waiting period may be reimbursed under the per-delivery benefit for your plan.",
+  "ตัวอย่าง นัดฝากครรภ์ที่อยู่ในระยะรอคอยยังเบิกไม่ได้ หากโรงพยาบาลรวมค่าฝากครรภ์ในแพ็กเกจ ให้ขอรายละเอียดวันรับบริการและค่าใช้จ่ายเพื่อให้บริษัทพิจารณาแต่ละรายการ": "For example, visits during the waiting period are not eligible. If antenatal visits are bundled into a package, ask for dates of service and itemized charges so each item can be assessed.",
+  "ฝากครรภ์เบิกได้ไหม และใช้วงเงินไหน?": "Is antenatal care covered, and which limit applies?",
+  "รายการของคุณแม่ที่เกี่ยวข้องกับการคลอดอาจรวมค่าใช้จ่ายต่อไปนี้ เมื่อเข้าเงื่อนไขของบันทึกสลักหลัง": "Eligible maternal delivery expenses may include:",
+  "ค่าห้อง ค่าอาหาร ค่าพยาบาล และค่าบริการของโรงพยาบาล": "Room, meals, nursing, and hospital services.",
+  "ค่าทำคลอด ค่าดูแลโดยแพทย์ ค่าห้องผ่าตัด ค่าแพทย์ผ่าตัด และค่าวิสัญญี": "Delivery and physician fees, operating room, surgeon, and anesthesia charges.",
+  "ค่าแล็บ ค่ายา ค่าให้เลือด ค่ารถพยาบาล และบริการก่อนหรือหลังคลอดที่เกี่ยวข้องและเข้าเงื่อนไข": "Lab tests, medication, blood administration, ambulance service, and eligible care related to delivery before or after birth.",
+  "บริษัทพิจารณาค่าใช้จ่ายจริงภายในเพดานต่อการคลอด 1 ครั้งตามประเภทการคลอด": "Reimbursement is subject to the applicable cap per delivery.",
+  "วันคลอดเบิกค่าห้อง ค่าหมอ และค่าผ่าตัดได้แค่ไหน?": "Which delivery charges can be reimbursed?",
+  "เบิกได้เฉพาะรายการของคุณแม่ที่เข้าเงื่อนไขและพ้นระยะรอคอย 280 วัน ค่าดูแลทารกหลังคลอดในแพ็กเกจต้องแยกออก ให้ขอใบเสนอราคาและใบเสร็จแบบแยกรายการของแม่กับลูก": "Eligible maternal charges can be claimed after 280 days. Newborn care included in the package must be separated. Ask for a quote and invoice that itemize maternal and newborn charges.",
+  "ซื้อแพ็กเกจคลอดแล้วนำมาเบิกได้ไหม?": "Can I claim a hospital delivery package?",
+  "ถ้าเลือกผ่าคลอดโดยไม่มีข้อบ่งชี้ทางการแพทย์ ใช้เพดานเดียวกับคลอดธรรมชาติ แผน 1 สูงสุด 60,000 บาทต่อครั้ง และแผน 2 สูงสุด 150,000 บาทต่อครั้ง": "An elective cesarean without a medical indication uses the vaginal-delivery cap: THB 60,000 per delivery under Plan 1 and THB 150,000 under Plan 2.",
+  "ผ่าคลอดตามฤกษ์หรือเลือกวันเอง ได้วงเงินเท่าไร?": "What is the limit for an elective cesarean without a medical indication?",
+  "ตัวอย่างเหตุที่อาจต้องผ่าคลอด ได้แก่ รกเกาะต่ำขวางปากมดลูก รกลอกตัวก่อนกำหนด สายสะดือย้อย ภาวะทารกคับขัน ครรภ์เป็นพิษรุนแรง ภาวะศีรษะทารกกับเชิงกรานไม่ได้สัดส่วน หรือการชักนำคลอดไม่สำเร็จ": "Examples can include placenta previa covering the cervix, placental abruption, cord prolapse, fetal distress, severe preeclampsia, cephalopelvic disproportion, or failed induction.",
+  "แพทย์ต้องระบุเหตุผลในเวชระเบียน บริษัทพิจารณาจากหลักฐานและเงื่อนไขการเคลม หากเข้าข่ายจะใช้เพดาน 80,000 บาทสำหรับแผน 1 หรือ 200,000 บาทสำหรับแผน 2 ต่อครั้ง": "The physician documents the reason and the insurer assesses the record against the endorsement. The applicable per-delivery cap is THB 80,000 for Plan 1 or THB 200,000 for Plan 2.",
+  "ข้อบ่งชี้ทางการแพทย์สำหรับผ่าคลอดมีตัวอย่างอะไรบ้าง?": "What are examples of medical indications for cesarean delivery?",
+  "ค่าฝากครรภ์และค่าคลอด": "Antenatal and delivery expenses",
+  "ค่าใช้จ่ายการคลอดสามารถพิจารณาเบิกได้เมื่อคลอดหลังพ้น 280 วัน หากบริษัทรับประกันแล้วและการเคลมเข้าเงื่อนไข ให้แถลงเรื่องการตั้งครรภ์ตามจริงตั้งแต่ยื่นขอทำประกัน": "Delivery expenses may be eligible after the 280-day waiting period if the insurer accepted the application and the claim meets the terms. Disclose the pregnancy when applying.",
+  "กรณีแท้งบุตรและภาวะแทรกซ้อนต้องพิจารณาเงื่อนไขสภาพที่มีมาก่อนแยกจากค่าคลอด": "Miscarriage and complication benefits have separate rules on pre-existing conditions.",
+  "ตั้งครรภ์ก่อนวันเริ่มมีผล แต่คลอดหลังพ้น 280 วัน เบิกได้ไหม?": "If pregnancy began before the endorsement, can delivery after day 280 be covered?",
+  "ค่าหัตถการกรณีแท้ง และค่ารักษาภาวะแทรกซ้อนช่วงตั้งครรภ์หรือหลังคลอด ไม่คุ้มครองเมื่อมีเหตุมาจากการตั้งครรภ์ โรคเรื้อรัง การบาดเจ็บ หรือการเจ็บป่วยที่มีอยู่ก่อนวันคุ้มครองและเกี่ยวข้องกับเหตุที่เคลมโดยตรงหรือโดยอ้อม": "The endorsement excludes miscarriage procedures and pregnancy or postpartum complications directly or indirectly related to pregnancy, chronic illness, injury, or sickness present before the effective date.",
+  "ข้อยกเว้นนี้ยังใช้แม้วันที่รักษาจะพ้นระยะรอคอยแล้ว": "This exclusion can still apply after the waiting period has passed.",
+  "ตั้งครรภ์มาก่อน แล้วเกิดแท้งหรือภาวะแทรกซ้อนภายหลัง เบิกได้ไหม?": "Can miscarriage or complications related to a pre-existing pregnancy be claimed?",
+  "90 วัน สำหรับค่าถ่างขยายปากมดลูกและขูดมดลูกกรณีแท้งบุตรตามที่ระบุในตาราง": "90 days for eligible cervical dilation and curettage after miscarriage.",
+  "280 วัน สำหรับค่าคลอดและค่ารักษาภาวะแทรกซ้อนขณะตั้งครรภ์หรือหลังคลอด": "280 days for delivery and treatment of pregnancy or postpartum complications.",
+  "ให้นับจากวันเริ่มมีผลของบันทึกสลักหลัง หากขอเพิ่มวงเงินให้ตรวจวันเริ่มมีผลและเงื่อนไขระยะรอคอยของส่วนที่เพิ่มในฉบับที่บริษัทอนุมัติ": "Count from the endorsement’s effective date. If you increase benefits, check the effective date and waiting period for the increase in the approved endorsement.",
+  "90 วัน กับ 280 วัน ใช้กับอะไร และนับจากวันไหน?": "Which benefits have a 90-day or 280-day wait, and when does it start?",
+  "เป็นวงเงินรวมสูงสุดต่อปีกรมธรรม์ของบันทึกสลักหลัง ค่ารักษาภาวะแทรกซ้อนและค่าหัตถการกรณีแท้งที่เข้าเงื่อนไขจ่ายตามจริงภายในวงเงินรวม ส่วนค่าคลอดมีเพดานต่อครั้งตามวิธีคลอด": "These are the combined maximums per policy year. Eligible complication treatment and miscarriage procedures are reimbursed within the combined limit. Delivery also has its own per-delivery cap.",
+  "วงเงิน 2 หรือ 4 ล้านบาทใช้กับอะไร?": "What do the THB 2 million and THB 4 million limits cover?",
+  "ตั้งครรภ์ก่อนทำ ระยะรอคอย และภาวะแทรกซ้อน": "Existing pregnancy, waiting periods, and complications",
+  "การรักษาของทารกขณะยังอยู่ในครรภ์อาจอยู่ในผลประโยชน์ภาวะแทรกซ้อนตามเงื่อนไขจนถึงเวลาคลอด หลังคลอดผลประโยชน์ส่วนนี้จ่ายสำหรับคุณแม่ที่เป็นผู้เอาประกันภัย": "Eligible treatment of the unborn baby may fall under the complications benefit until delivery. After birth, this benefit applies to the insured mother.",
+  "ภาวะแทรกซ้อนครอบคลุมการรักษาทารกในครรภ์ไหม?": "Does the complications benefit include treatment of the unborn baby?",
+  "ไม่คุ้มครองค่า NICU หรือค่าใช้จ่ายดูแลทารกหลังคลอด แม้รายการนั้นอยู่ในแพ็กเกจคลอดหรือออกบิลพร้อมแม่": "NICU and other post-birth newborn care are excluded, even when billed with the mother’s delivery package.",
+  "ถ้าลูกต้องเข้า NICU หรือมีค่าดูแลทารกหลังคลอด เบิกได้ไหม?": "Are newborn care and NICU charges covered?",
+  "ทารกในครรภ์และค่าใช้จ่ายของลูกหลังคลอด": "Treatment before birth and newborn expenses",
+  "การซื้อเพิ่มและพื้นที่คุ้มครอง": "Adding the endorsement and where it applies",
+  "Well-Being Plus เลือกแผน 1 หรือ 2 เป็นชุดเดียว ครบทั้งตรวจสุขภาพ วัคซีน ทันตกรรม และสายตา โดยแต่ละหมวดมีวงเงินต่อปีกรมธรรม์ของตัวเอง": "Both plans include checkups, vaccination, dental, and vision benefits. Each category has its own policy-year limit.",
+  "อยากได้เฉพาะสิทธิ์ทำฟัน ซื้อแยกได้ไหม?": "Can I buy just the dental benefit?",
+  "ค่าตรวจสุขภาพเบิกได้ 1 ครั้งต่อปีกรมธรรม์หลังพ้นระยะรอคอย 1 ปี ถ้าใช้สิทธิ์ครั้งแรกแล้วต้องรอรอบปีถัดไป แม้จะยังใช้วงเงินไม่เต็ม": "After the one-year waiting period, checkups are covered once per policy year. Any unused amount does not allow a second checkup during the same policy year.",
+  "ตัวอย่าง แผน 1 มีวงเงิน 5,000 บาท หากครั้งแรกเบิก 3,500 บาท จะนำส่วนที่เหลือ 1,500 บาทมาเบิกการตรวจครั้งที่สองในปีกรมธรรม์เดิมไม่ได้": "For example, claiming THB 3,500 of the Plan 1 limit of THB 5,000 does not allow another claim for the remaining THB 1,500 that policy year.",
+  "ตรวจสุขภาพไปครั้งหนึ่งแล้ว แต่เงินเหลือ ใช้ตรวจซ้ำได้ไหม?": "Can I claim a second checkup if there is money left?",
+  "พิจารณาวัคซีนตามแนวทางที่องค์การอนามัยโลก (WHO) รับรองและตามเกณฑ์ของบริษัท เริ่มใช้ได้หลังพ้น 30 วัน วงเงินต่อปีกรมธรรม์คือ 4,000 บาทในแผน 1 และ 6,000 บาทในแผน 2": "Eligibility follows WHO-recognized vaccination guidance and insurer terms. The benefit is available after 30 days, with a policy-year cap of THB 4,000 in Plan 1 or THB 6,000 in Plan 2.",
+  "วัคซีนชนิดไหนใช้สิทธิ์ได้?": "Which vaccinations may be claimed?",
+  "ต้องได้รับวัคซีนจริงก่อนจึงยื่นเบิกได้ กรณีแพ็กเกจหลายเข็มให้ขอเอกสารยืนยันวันที่ฉีดและยอดแยกรายการ เพื่อให้บริษัทพิจารณาตามวงเงินในปีกรมธรรม์ที่ใช้บริการ": "Submit the claim after vaccination takes place. For multi-dose packages, ask for service dates and itemized charges so the insurer can assess the applicable policy-year limit.",
+  "จองวัคซีนหรือซื้อแพ็กเกจหลายเข็มล่วงหน้า ใช้ใบเสร็จเบิกได้เลยไหม?": "Can I claim a prepaid vaccination or multi-dose package immediately?",
+  "วัคซีน ทันตกรรม และสายตา เริ่มใช้ได้หลังพ้น 30 วัน ส่วนตรวจสุขภาพเริ่มหลังพ้น 1 ปี ทั้งสองระยะนับจากวันเริ่มมีผลตามบันทึกสลักหลัง หากเพิ่มวงเงินภายหลัง ให้ยึดเงื่อนไขส่วนที่เพิ่มในฉบับที่บริษัทอนุมัติ": "Vaccination, dental, and vision care start after 30 days. Checkups start after one year. Both periods run from the endorsement’s effective date. If you later increase coverage, check the terms for the increase.",
+  "ครบ 30 วันแล้ว ใช้สิทธิ์ได้ครบทั้งสี่หมวดไหม?": "Do all four benefits start after 30 days?",
+  "ตรวจสุขภาพและวัคซีน": "Health checkups and vaccination",
+  "ตรวจรักษาฟัน ทำความสะอาดฟัน ขูดหินปูน และเอกซเรย์ฟัน": "Dental exams, cleaning, scaling, and X-rays.",
+  "อุดฟัน บูรณะฟัน ถอนฟัน และรักษารากฟัน": "Fillings, restorations, extractions, and root canal treatment.",
+  "ทำสะพานฟัน ครอบฟัน และรักษาโรคเหงือก": "Bridges, crowns, and treatment of gum disease.",
+  "จ่ายตามรายการที่เข้าเงื่อนไขและภายในวงเงินทันตกรรม 10,000 หรือ 15,000 บาทต่อปีกรมธรรม์": "The annual dental limits are THB 10,000 and THB 15,000. Expenses must meet the endorsement terms.",
+  "นอกจากขูดหินปูนและอุดฟัน เบิกค่าทำฟันอะไรได้อีก?": "What dental care is covered besides scaling and fillings?",
+  "ค่ารักษาฟันผุเดิมที่ยังรักษาไม่หายก่อนสลักหลังเริ่มคุ้มครองเข้าเงื่อนไขสภาพที่มีมาก่อน แม้จะมารักษาหลังพ้น 30 วัน บริษัทจะพิจารณาจากประวัติและบันทึกการรักษา": "An untreated pre-existing cavity can fall under the pre-existing condition exclusion even if treated after 30 days. The insurer assesses the dental history and treatment record.",
+  "มีฟันผุก่อนทำประกันและยังไม่ได้รักษา พอครบ 30 วันแล้วอุดได้ไหม?": "Can I claim a filling for a cavity that was untreated before coverage began?",
+  "ถ้ารักษาซ้ำที่จุดเดิมเพราะปัญหาก่อนเริ่มคุ้มครอง เช่น วัสดุอุดเดิมหลุดแล้วอุดใหม่ หรือครอบฟันจากการผุเดิม บริษัทพิจารณาตามข้อยกเว้นสภาพที่มีมาก่อน": "Retreatment of the same site for an issue present before coverage, such as replacing a lost filling or crowning a tooth because of the previous cavity, is subject to the pre-existing condition exclusion.",
+  "วัสดุอุดเดิมหลุด หรือจะครอบฟันเพราะผุจุดเดิม เบิกได้ไหม?": "Can I claim if an old filling comes out or I need a crown for the same old cavity?",
+  "สามารถพิจารณาเบิกได้ หากเป็นรอยผุใหม่คนละด้านและไม่เกี่ยวกับปัญหาเดิม ให้ทันตแพทย์บันทึกซี่ฟัน ด้านที่รักษา และการวินิจฉัยให้ชัดเจน เพื่อใช้ประกอบการพิจารณา": "A new cavity on a different surface can be eligible if unrelated to the previous condition. Ask the dentist to record the tooth, surface, and diagnosis for the claim.",
+  "ฟันซี่เดิม แต่ผุใหม่คนละด้านกับที่เคยอุด ใช้สิทธิ์ได้ไหม?": "Can I claim for new decay on a different surface of a previously filled tooth?",
+  "การขูดหินปูนและทำความสะอาดฟันตามรอบยังใช้สิทธิ์ได้เมื่อพ้น 30 วันและมีวงเงินคงเหลือ เกณฑ์สภาพเดิมสำหรับการรักษาฟันไม่นำมาใช้ตัดสิทธิ์สองรายการนี้": "Routine scaling and cleaning can be claimed after 30 days if benefit remains. The dental-treatment pre-existing condition exclusion does not bar these two routine services.",
+  "มีประวัติฟันผุเดิม ยังใช้สิทธิ์ขูดหินปูนและทำความสะอาดฟันได้ไหม?": "Can I still claim routine scaling and cleaning with a history of cavities?",
+  "ทันตกรรมและประวัติฟันเดิม": "Dental services and existing dental conditions",
+  "ค่าตรวจตา กรอบแว่น และเลนส์สายตาตามที่จักษุแพทย์ระบุ ใช้วงเงินหมวดสายตาร่วมกัน 5,000 หรือ 7,500 บาทต่อปีกรมธรรม์ หลังพ้นระยะรอคอย 30 วัน": "Eye exams, frames, and corrective lenses specified by an ophthalmologist share the same annual vision cap of THB 5,000 or THB 7,500, after the 30-day waiting period.",
+  "ให้แยกราคากรอบ เลนส์สายตา และออปชันเพิ่มเติมในใบเสร็จ และเก็บใบสั่งหรือผลตรวจสายตาตามที่บริษัทกำหนด": "Request an itemized receipt for frames, corrective lenses, and extras. Keep the prescription or exam results required by the insurer.",
+  "ค่าตรวจตา กรอบแว่น และเลนส์สายตาเบิกอย่างไร?": "How can I claim an eye exam, frames, or prescription lenses?",
+  "ไม่คุ้มครองเลนส์สี เลนส์ปรับแสงเปลี่ยนสี แว่นกันแดด และคอนแทคเลนส์ที่ไม่มีค่าสายตา หากเป็นคอนแทคเลนส์แก้ไขสายตา ให้ตรวจสิทธิ์ตามฉบับกรมธรรม์ก่อนซื้อ": "Tinted and photochromic lenses, sunglasses, and nonprescription contacts are excluded. Check the terms of your specific policy before buying prescription contacts.",
+  "เลนส์สี เลนส์เปลี่ยนสี แว่นกันแดด และคอนแทคเลนส์แฟชั่นเบิกได้ไหม?": "Are tinted lenses, photochromic lenses, sunglasses, or cosmetic contacts covered?",
+  "ไม่คุ้มครองค่าเลสิกภายใต้บันทึกสลักหลัง Well-Being Plus": "LASIK is excluded under the Well-Being Plus endorsement.",
+  "ทำเลสิกใช้วงเงินหมวดสายตาได้ไหม?": "Can LASIK be reimbursed from the vision benefit?",
+  "ค่าแว่น เลนส์ และข้อยกเว้นทางสายตา": "Glasses, lenses, and vision exclusions",
+  "ค่าใช้จ่ายของลูกหลังคลอด": "Newborn expenses after delivery",
+  "ค่าใช้จ่ายดูแลทารกแรกเกิดและค่า NICU อยู่นอกความคุ้มครอง แม้บิลรวมอยู่กับแพ็กเกจคลอดของแม่": "Newborn care and NICU charges are excluded even if included in the mother’s delivery package.",
+  "ภาวะแท้งหรือภาวะแทรกซ้อนจากสภาพที่มีมาก่อน": "Miscarriage or complications related to existing conditions",
+  "ค่ารักษาที่สัมพันธ์โดยตรงหรือโดยอ้อมกับการตั้งครรภ์ โรคเรื้อรัง การบาดเจ็บ หรือการเจ็บป่วยก่อนวันเริ่มคุ้มครอง เข้าเงื่อนไขข้อยกเว้นเฉพาะสองผลประโยชน์นี้": "This exclusion applies to miscarriage and complication benefits where the claim relates directly or indirectly to pregnancy, chronic illness, injury, or sickness present before coverage began.",
+  "แว่นและเลนส์บางประเภท": "Excluded eyewear",
+  "เลนส์สี เลนส์ปรับแสงเปลี่ยนสี แว่นกันแดด และคอนแทคเลนส์ที่ไม่มีค่าสายตาไม่อยู่ในสิทธิ์หมวดสายตา": "Tinted and photochromic lenses, sunglasses, and nonprescription contacts are excluded.",
+  "เลสิก": "LASIK",
+  "ค่าใช้จ่ายในการทำเลสิกไม่อยู่ในความคุ้มครองของ Well-Being Plus": "LASIK is excluded under Well-Being Plus.",
+  "ปัญหาฟันที่มีมาก่อน": "Pre-existing dental problems",
+  "ค่ารักษาที่เกี่ยวข้องกับโรคเรื้อรัง การบาดเจ็บ หรือการเจ็บป่วยก่อนเริ่มคุ้มครองและยังรักษาไม่หาย เช่น อุดซ้ำหรือครอบฟันจากรอยผุเดิม เข้าเงื่อนไขข้อยกเว้น การขูดหินปูนและทำความสะอาดฟันตามรอบยังใช้สิทธิ์ได้ตามแผน": "Treatment related to an unresolved pre-existing chronic illness, injury, or sickness may be excluded, such as replacing a filling or crowning a tooth due to the same existing decay. Routine scaling and cleaning remain eligible under the plan terms.",
+  "ข้อยกเว้น": "Exclusions",
+  "ใช้วงเงินที่เหลือข้ามหมวดได้ไหม?": "Can unused benefits be transferred between categories?",
+  "แต่ละหมวดมีเพดานของตัวเอง เช่น วงเงินทันตกรรมที่เหลือใช้เพิ่มยอดเบิกวัคซีนหรือค่าตรวจสุขภาพไม่ได้": "Each category has its own limit. For example, unused dental benefits cannot increase the vaccination or checkup limit.",
+  "ควรเลือกแผน 1 หรือแผน 2?": "How should I choose between Plan 1 and Plan 2?",
+  "ลองแยกค่าใช้จ่ายที่ใช้ประจำตาม 4 หมวด แล้วเทียบกับวงเงินของทั้งสองแผนแยกทีละหมวด เช่น ถ้าทำฟันและตัดแว่นในปีเดียว ให้เทียบเพดานทันตกรรมและสายตากับค่าใช้จ่ายจริง ก่อนดูส่วนต่างเบี้ย": "Estimate your expenses in all four categories and compare each with the two plans’ limits. For example, if you expect dental work and new glasses in the same year, compare those two limits before comparing premiums."
 };
 const ENDORSEMENT_LABELS = {
   "nav": "สารบัญความคุ้มครอง",
   "benefits": "เทียบวงเงิน",
   "waiting": "ระยะรอคอย",
   "conditions": "เงื่อนไขและอายุรับประกัน",
+  "exclusions": "ข้อยกเว้น",
+  "exclusionTitle": "ข้อยกเว้นและรายการที่เบิกไม่ได้",
+  "faq": "คำถามที่พบบ่อย",
   "premium": "ดูตารางเบี้ย",
   "sources": "เอกสารผลิตภัณฑ์จากเมืองไทยประกันชีวิต",
   "unit": "หน่วยเป็นบาท",
@@ -11704,6 +11823,8 @@ function renderEndorsementIntro(p){
     ['endorsement-benefits', labels.benefits],
     ['endorsement-waiting', labels.waiting],
     ['endorsement-conditions', labels.conditions],
+    ['endorsement-exclusions', labels.exclusions],
+    ['endorsement-faq', labels.faq],
     ['endorsement-rates', labels.premium]
   ];
   return `<section class="endorsement-hero" aria-labelledby="endorsement-title">
@@ -11742,6 +11863,21 @@ function renderEndorsementBenefits(p){
     <ul class="endorsement-grid">${p.coverage.map(item => `<li class="endorsement-item">${item}</li>`).join('')}</ul>
     <aside class="endorsement-callout"><p><strong>${detail.exampleTitle}</strong></p><p>${detail.example}</p></aside>
     ${renderPlanFit(p)}
+  </section>`;
+}
+
+function renderEndorsementFaq(groups){
+  return `<section class="content-card endorsement-faq" id="endorsement-faq">
+    <h2>${ENDORSEMENT_LABELS.faq}</h2>
+    ${groups.map(({title, questions}) => `<div class="endorsement-faq-group">
+      <h3>${title}</h3>
+      ${questions.map(({q, a, open}) => `<details class="faq"${open ? ' open' : ''}>
+        <summary>${q}</summary>
+        <div class="endorsement-faq-answer">${a.map(part => Array.isArray(part)
+          ? `<ul>${part.map(item => `<li>${item}</li>`).join('')}</ul>`
+          : `<p>${part}</p>`).join('')}</div>
+      </details>`).join('')}
+    </div>`).join('')}
   </section>`;
 }
 
@@ -12668,11 +12804,133 @@ const PLAN_DETAILS = {
       "exampleTitle": "ตัวอย่างค่าคลอดธรรมชาติ",
       "example": "ถ้าค่าคลอด 100,000 บาท และทุกรายการเข้าเงื่อนไข แผน 1 จ่ายสูงสุด 60,000 บาท ส่วนต่าง 40,000 บาทชำระเอง ส่วนแผน 2 จ่ายตามจริง 100,000 บาท เพราะยังอยู่ในเพดาน 150,000 บาทต่อครั้ง"
     },
-    faq: [
-      {q: "ตั้งครรภ์แล้ว สมัครเพื่อใช้กับครรภ์นี้ได้ไหม", a: "แผนนี้ออกแบบสำหรับการวางแผนล่วงหน้าก่อนตั้งครรภ์ ค่าคลอดและภาวะแทรกซ้อนต้องพ้นระยะรอคอย 280 วัน และการรับประกันขึ้นอยู่กับการพิจารณาของบริษัท"},
-      {q: "แพ็กเกจฝากครรภ์และค่าดูแลทารกแรกเกิดใช้วงเงินนี้ได้ไหม", a: "ตารางผลประโยชน์ระบุค่าคลอด หัตถการกรณีแท้ง และการรักษาภาวะแทรกซ้อนของคุณแม่ หากแพ็กเกจรวมค่าฝากครรภ์ตามนัดหรือค่าดูแลทารก ให้ขอใบเสนอราคาแยกรายการและตรวจสิทธิ์กับบริษัทก่อนจอง"},
-      {q: "ผ่าคลอดตามนัด ใช้วงเงิน 80,000 หรือ 200,000 บาทได้ไหม", a: "สองวงเงินนี้ใช้เมื่อมีข้อบ่งชี้ทางการแพทย์ ผ่าคลอดตามนัดโดยไม่มีข้อบ่งชี้จะใช้วงเงิน 60,000 บาทในแผน 1 หรือ 150,000 บาทในแผน 2"},
-      {q: "ควรใช้ตัวเลขไหนเทียบกับแพ็กเกจคลอดของโรงพยาบาล", a: "เทียบราคากับเพดานค่าคลอดต่อครั้งตามวิธีคลอดที่คาดไว้ แล้วถามโรงพยาบาลว่าแพ็กเกจรวมค่าแพทย์ ค่าห้อง และค่าใช้จ่ายของทารกไว้เท่าไร จะได้เห็นส่วนต่างที่ควรเตรียม"}
+    exclusions: [
+      "<strong>ค่าใช้จ่ายของลูกหลังคลอด</strong> ค่าใช้จ่ายดูแลทารกแรกเกิดและค่า NICU อยู่นอกความคุ้มครอง แม้บิลรวมอยู่กับแพ็กเกจคลอดของแม่",
+      "<strong>ภาวะแท้งหรือภาวะแทรกซ้อนจากสภาพที่มีมาก่อน</strong> ค่ารักษาที่สัมพันธ์โดยตรงหรือโดยอ้อมกับการตั้งครรภ์ โรคเรื้อรัง การบาดเจ็บ หรือการเจ็บป่วยก่อนวันเริ่มคุ้มครอง เข้าเงื่อนไขข้อยกเว้นเฉพาะสองผลประโยชน์นี้"
+    ],
+    exclusionNote: "ข้อยกเว้นฉบับเต็มและเงื่อนไขการจ่ายระบุอยู่ในบันทึกสลักหลังที่ออกให้กับผู้เอาประกันภัย",
+    faqGroups: [
+      {
+        "title": "ค่าฝากครรภ์และค่าคลอด",
+        "questions": [
+          {
+            "q": "ฝากครรภ์เบิกได้ไหม และใช้วงเงินไหน?",
+            "a": [
+              "เบิกได้สำหรับค่าฝากครรภ์ที่เข้าเงื่อนไขหลังพ้น 280 วัน โดยรวมอยู่ในผลประโยชน์ค่าคลอดต่อครั้งของแผนที่เลือก",
+              "ตัวอย่าง นัดฝากครรภ์ที่อยู่ในระยะรอคอยยังเบิกไม่ได้ หากโรงพยาบาลรวมค่าฝากครรภ์ในแพ็กเกจ ให้ขอรายละเอียดวันรับบริการและค่าใช้จ่ายเพื่อให้บริษัทพิจารณาแต่ละรายการ"
+            ],
+            "open": true
+          },
+          {
+            "q": "วันคลอดเบิกค่าห้อง ค่าหมอ และค่าผ่าตัดได้แค่ไหน?",
+            "a": [
+              "รายการของคุณแม่ที่เกี่ยวข้องกับการคลอดอาจรวมค่าใช้จ่ายต่อไปนี้ เมื่อเข้าเงื่อนไขของบันทึกสลักหลัง",
+              [
+                "ค่าห้อง ค่าอาหาร ค่าพยาบาล และค่าบริการของโรงพยาบาล",
+                "ค่าทำคลอด ค่าดูแลโดยแพทย์ ค่าห้องผ่าตัด ค่าแพทย์ผ่าตัด และค่าวิสัญญี",
+                "ค่าแล็บ ค่ายา ค่าให้เลือด ค่ารถพยาบาล และบริการก่อนหรือหลังคลอดที่เกี่ยวข้องและเข้าเงื่อนไข"
+              ],
+              "บริษัทพิจารณาค่าใช้จ่ายจริงภายในเพดานต่อการคลอด 1 ครั้งตามประเภทการคลอด"
+            ]
+          },
+          {
+            "q": "ซื้อแพ็กเกจคลอดแล้วนำมาเบิกได้ไหม?",
+            "a": [
+              "เบิกได้เฉพาะรายการของคุณแม่ที่เข้าเงื่อนไขและพ้นระยะรอคอย 280 วัน ค่าดูแลทารกหลังคลอดในแพ็กเกจต้องแยกออก ให้ขอใบเสนอราคาและใบเสร็จแบบแยกรายการของแม่กับลูก"
+            ]
+          },
+          {
+            "q": "ผ่าคลอดตามฤกษ์หรือเลือกวันเอง ได้วงเงินเท่าไร?",
+            "a": [
+              "ถ้าเลือกผ่าคลอดโดยไม่มีข้อบ่งชี้ทางการแพทย์ ใช้เพดานเดียวกับคลอดธรรมชาติ แผน 1 สูงสุด 60,000 บาทต่อครั้ง และแผน 2 สูงสุด 150,000 บาทต่อครั้ง"
+            ]
+          },
+          {
+            "q": "ข้อบ่งชี้ทางการแพทย์สำหรับผ่าคลอดมีตัวอย่างอะไรบ้าง?",
+            "a": [
+              "ตัวอย่างเหตุที่อาจต้องผ่าคลอด ได้แก่ รกเกาะต่ำขวางปากมดลูก รกลอกตัวก่อนกำหนด สายสะดือย้อย ภาวะทารกคับขัน ครรภ์เป็นพิษรุนแรง ภาวะศีรษะทารกกับเชิงกรานไม่ได้สัดส่วน หรือการชักนำคลอดไม่สำเร็จ",
+              "แพทย์ต้องระบุเหตุผลในเวชระเบียน บริษัทพิจารณาจากหลักฐานและเงื่อนไขการเคลม หากเข้าข่ายจะใช้เพดาน 80,000 บาทสำหรับแผน 1 หรือ 200,000 บาทสำหรับแผน 2 ต่อครั้ง"
+            ]
+          }
+        ]
+      },
+      {
+        "title": "ตั้งครรภ์ก่อนทำ ระยะรอคอย และภาวะแทรกซ้อน",
+        "questions": [
+          {
+            "q": "ตั้งครรภ์ก่อนวันเริ่มมีผล แต่คลอดหลังพ้น 280 วัน เบิกได้ไหม?",
+            "a": [
+              "ค่าใช้จ่ายการคลอดสามารถพิจารณาเบิกได้เมื่อคลอดหลังพ้น 280 วัน หากบริษัทรับประกันแล้วและการเคลมเข้าเงื่อนไข ให้แถลงเรื่องการตั้งครรภ์ตามจริงตั้งแต่ยื่นขอทำประกัน",
+              "กรณีแท้งบุตรและภาวะแทรกซ้อนต้องพิจารณาเงื่อนไขสภาพที่มีมาก่อนแยกจากค่าคลอด"
+            ],
+            "open": true
+          },
+          {
+            "q": "ตั้งครรภ์มาก่อน แล้วเกิดแท้งหรือภาวะแทรกซ้อนภายหลัง เบิกได้ไหม?",
+            "a": [
+              "ค่าหัตถการกรณีแท้ง และค่ารักษาภาวะแทรกซ้อนช่วงตั้งครรภ์หรือหลังคลอด ไม่คุ้มครองเมื่อมีเหตุมาจากการตั้งครรภ์ โรคเรื้อรัง การบาดเจ็บ หรือการเจ็บป่วยที่มีอยู่ก่อนวันคุ้มครองและเกี่ยวข้องกับเหตุที่เคลมโดยตรงหรือโดยอ้อม",
+              "ข้อยกเว้นนี้ยังใช้แม้วันที่รักษาจะพ้นระยะรอคอยแล้ว"
+            ]
+          },
+          {
+            "q": "90 วัน กับ 280 วัน ใช้กับอะไร และนับจากวันไหน?",
+            "a": [
+              [
+                "90 วัน สำหรับค่าถ่างขยายปากมดลูกและขูดมดลูกกรณีแท้งบุตรตามที่ระบุในตาราง",
+                "280 วัน สำหรับค่าคลอดและค่ารักษาภาวะแทรกซ้อนขณะตั้งครรภ์หรือหลังคลอด"
+              ],
+              "ให้นับจากวันเริ่มมีผลของบันทึกสลักหลัง หากขอเพิ่มวงเงินให้ตรวจวันเริ่มมีผลและเงื่อนไขระยะรอคอยของส่วนที่เพิ่มในฉบับที่บริษัทอนุมัติ"
+            ]
+          },
+          {
+            "q": "วงเงิน 2 หรือ 4 ล้านบาทใช้กับอะไร?",
+            "a": [
+              "เป็นวงเงินรวมสูงสุดต่อปีกรมธรรม์ของบันทึกสลักหลัง ค่ารักษาภาวะแทรกซ้อนและค่าหัตถการกรณีแท้งที่เข้าเงื่อนไขจ่ายตามจริงภายในวงเงินรวม ส่วนค่าคลอดมีเพดานต่อครั้งตามวิธีคลอด"
+            ]
+          }
+        ]
+      },
+      {
+        "title": "ทารกในครรภ์และค่าใช้จ่ายของลูกหลังคลอด",
+        "questions": [
+          {
+            "q": "ภาวะแทรกซ้อนครอบคลุมการรักษาทารกในครรภ์ไหม?",
+            "a": [
+              "การรักษาของทารกขณะยังอยู่ในครรภ์อาจอยู่ในผลประโยชน์ภาวะแทรกซ้อนตามเงื่อนไขจนถึงเวลาคลอด หลังคลอดผลประโยชน์ส่วนนี้จ่ายสำหรับคุณแม่ที่เป็นผู้เอาประกันภัย"
+            ]
+          },
+          {
+            "q": "ถ้าลูกต้องเข้า NICU หรือมีค่าดูแลทารกหลังคลอด เบิกได้ไหม?",
+            "a": [
+              "ไม่คุ้มครองค่า NICU หรือค่าใช้จ่ายดูแลทารกหลังคลอด แม้รายการนั้นอยู่ในแพ็กเกจคลอดหรือออกบิลพร้อมแม่"
+            ]
+          }
+        ]
+      },
+      {
+        "title": "การซื้อเพิ่มและพื้นที่คุ้มครอง",
+        "questions": [
+          {
+            "q": "มีประกันสุขภาพอยู่แล้ว ขอซื้อเพิ่มทีหลังได้ไหม?",
+            "a": [
+              "ขอเพิ่มกับ D Health Lite หรือ Elite Health Plus ที่ยังมีผลคุ้มครองได้ตามหลักเกณฑ์ของบริษัท หรือขอซื้อพร้อมสัญญาสุขภาพที่แนบตั้งแต่แรก หากมีหลายสัญญาให้ตรวจว่าบันทึกสลักหลังจะผูกกับฉบับใด",
+              "บริษัทอาจขอใบแถลงสุขภาพ เอกสารการรักษา หรือผลตรวจเพิ่มเติม ระยะรอคอยเริ่มตามวันมีผลของบันทึกสลักหลังฉบับที่ซื้อเพิ่ม"
+            ]
+          },
+          {
+            "q": "ถ้าแผน Elite Health Plus คุ้มครองต่างประเทศ สลักหลังนี้ใช้ด้วยได้ไหม?",
+            "a": [
+              "สิทธิ์ตามบันทึกสลักหลังนี้ใช้ได้เฉพาะในประเทศไทย พื้นที่ของสัญญาสุขภาพที่แนบให้ดูแยกตามแผนที่เลือก"
+            ]
+          },
+          {
+            "q": "ก่อนใช้สิทธิ์ควรขอเอกสารอะไรจากโรงพยาบาลหรือคลินิก?",
+            "a": [
+              "ขอรายละเอียดค่าใช้จ่ายแยกรายการ ใบเสร็จ และเอกสารทางการแพทย์ที่อธิบายบริการที่ได้รับ โดยเฉพาะกรณีซื้อแพ็กเกจหลายรายการในบิลเดียว ควรตรวจแบบฟอร์มและหลักฐานที่บริษัทกำหนดสำหรับการเคลมครั้งนั้น"
+            ]
+          }
+        ]
+      }
     ],
     freqSupported: true,
     rateTable: (freq='annual') => renderAgeTable(15, 49, [
@@ -12747,11 +13005,152 @@ const PLAN_DETAILS = {
       "exampleTitle": "ตัวอย่างค่าใช้จ่ายทางทันตกรรม",
       "example": "ถ้าค่าทันตกรรมที่เข้าเงื่อนไขรวม 12,000 บาทในปีกรมธรรม์เดียวกัน แผน 1 จ่ายสูงสุด 10,000 บาท ส่วนต่าง 2,000 บาทชำระเอง ส่วนแผน 2 จ่ายตามจริง 12,000 บาท ภายในวงเงิน 15,000 บาทของหมวดทันตกรรม"
     },
-    faq: [
-      {q: "เพิ่งเริ่มสัญญา ตรวจสุขภาพปีแรกเบิกได้ไหม", a: "ค่าตรวจสุขภาพเริ่มใช้ได้หลังพ้นระยะรอคอยหนึ่งปี จากนั้นใช้ได้หนึ่งครั้งต่อปีกรมธรรม์ ส่วนวัคซีน ทันตกรรม และสายตาเริ่มใช้ได้หลังพ้น 30 วัน"},
-      {q: "วงเงินทันตกรรมที่เหลือเอาไปใช้กับวัคซีนได้ไหม", a: "แต่ละหมวดมีวงเงินของตัวเอง ค่าใช้จ่ายวัคซีนจึงเบิกจากวงเงินวัคซีนของแผนที่เลือก"},
-      {q: "เลือกแผน 1 หรือแผน 2 อย่างไร", a: "ลองดูค่าใช้จ่ายที่ใช้จริงในแต่ละหมวดช่วง 12 เดือนที่ผ่านมา แล้วเทียบกับวงเงินแต่ละแผนและส่วนต่างเบี้ย โดยเผื่องบสำหรับหมวดที่ใช้เป็นประจำ"},
-      {q: "ซื้อแว่นหรือทำฟันแล้วต้องเตรียมเอกสารอะไร", a: "ก่อนใช้บริการ ขอให้สถานพยาบาลแยกรายการค่าใช้จ่าย และเช็กกับบริษัทว่าต้องใช้ใบเสร็จ ใบรับรองแพทย์ หรือใบสั่งเลนส์อะไรบ้างสำหรับรายการนั้น"}
+    exclusions: [
+      "<strong>แว่นและเลนส์บางประเภท</strong> เลนส์สี เลนส์ปรับแสงเปลี่ยนสี แว่นกันแดด และคอนแทคเลนส์ที่ไม่มีค่าสายตาไม่อยู่ในสิทธิ์หมวดสายตา",
+      "<strong>เลสิก</strong> ค่าใช้จ่ายในการทำเลสิกไม่อยู่ในความคุ้มครองของ Well-Being Plus",
+      "<strong>ปัญหาฟันที่มีมาก่อน</strong> ค่ารักษาที่เกี่ยวข้องกับโรคเรื้อรัง การบาดเจ็บ หรือการเจ็บป่วยก่อนเริ่มคุ้มครองและยังรักษาไม่หาย เช่น อุดซ้ำหรือครอบฟันจากรอยผุเดิม เข้าเงื่อนไขข้อยกเว้น การขูดหินปูนและทำความสะอาดฟันตามรอบยังใช้สิทธิ์ได้ตามแผน"
+    ],
+    exclusionNote: "ข้อยกเว้นฉบับเต็มและเงื่อนไขการจ่ายระบุอยู่ในบันทึกสลักหลังที่ออกให้กับผู้เอาประกันภัย",
+    faqGroups: [
+      {
+        "title": "ตรวจสุขภาพและวัคซีน",
+        "questions": [
+          {
+            "q": "อยากได้เฉพาะสิทธิ์ทำฟัน ซื้อแยกได้ไหม?",
+            "a": [
+              "Well-Being Plus เลือกแผน 1 หรือ 2 เป็นชุดเดียว ครบทั้งตรวจสุขภาพ วัคซีน ทันตกรรม และสายตา โดยแต่ละหมวดมีวงเงินต่อปีกรมธรรม์ของตัวเอง"
+            ]
+          },
+          {
+            "q": "ตรวจสุขภาพไปครั้งหนึ่งแล้ว แต่เงินเหลือ ใช้ตรวจซ้ำได้ไหม?",
+            "a": [
+              "ค่าตรวจสุขภาพเบิกได้ 1 ครั้งต่อปีกรมธรรม์หลังพ้นระยะรอคอย 1 ปี ถ้าใช้สิทธิ์ครั้งแรกแล้วต้องรอรอบปีถัดไป แม้จะยังใช้วงเงินไม่เต็ม",
+              "ตัวอย่าง แผน 1 มีวงเงิน 5,000 บาท หากครั้งแรกเบิก 3,500 บาท จะนำส่วนที่เหลือ 1,500 บาทมาเบิกการตรวจครั้งที่สองในปีกรมธรรม์เดิมไม่ได้"
+            ],
+            "open": true
+          },
+          {
+            "q": "วัคซีนชนิดไหนใช้สิทธิ์ได้?",
+            "a": [
+              "พิจารณาวัคซีนตามแนวทางที่องค์การอนามัยโลก (WHO) รับรองและตามเกณฑ์ของบริษัท เริ่มใช้ได้หลังพ้น 30 วัน วงเงินต่อปีกรมธรรม์คือ 4,000 บาทในแผน 1 และ 6,000 บาทในแผน 2"
+            ]
+          },
+          {
+            "q": "จองวัคซีนหรือซื้อแพ็กเกจหลายเข็มล่วงหน้า ใช้ใบเสร็จเบิกได้เลยไหม?",
+            "a": [
+              "ต้องได้รับวัคซีนจริงก่อนจึงยื่นเบิกได้ กรณีแพ็กเกจหลายเข็มให้ขอเอกสารยืนยันวันที่ฉีดและยอดแยกรายการ เพื่อให้บริษัทพิจารณาตามวงเงินในปีกรมธรรม์ที่ใช้บริการ"
+            ]
+          },
+          {
+            "q": "ครบ 30 วันแล้ว ใช้สิทธิ์ได้ครบทั้งสี่หมวดไหม?",
+            "a": [
+              "วัคซีน ทันตกรรม และสายตา เริ่มใช้ได้หลังพ้น 30 วัน ส่วนตรวจสุขภาพเริ่มหลังพ้น 1 ปี ทั้งสองระยะนับจากวันเริ่มมีผลตามบันทึกสลักหลัง หากเพิ่มวงเงินภายหลัง ให้ยึดเงื่อนไขส่วนที่เพิ่มในฉบับที่บริษัทอนุมัติ"
+            ]
+          },
+          {
+            "q": "ใช้วงเงินที่เหลือข้ามหมวดได้ไหม?",
+            "a": [
+              "แต่ละหมวดมีเพดานของตัวเอง เช่น วงเงินทันตกรรมที่เหลือใช้เพิ่มยอดเบิกวัคซีนหรือค่าตรวจสุขภาพไม่ได้"
+            ]
+          },
+          {
+            "q": "ควรเลือกแผน 1 หรือแผน 2?",
+            "a": [
+              "ลองแยกค่าใช้จ่ายที่ใช้ประจำตาม 4 หมวด แล้วเทียบกับวงเงินของทั้งสองแผนแยกทีละหมวด เช่น ถ้าทำฟันและตัดแว่นในปีเดียว ให้เทียบเพดานทันตกรรมและสายตากับค่าใช้จ่ายจริง ก่อนดูส่วนต่างเบี้ย"
+            ]
+          }
+        ]
+      },
+      {
+        "title": "ทันตกรรมและประวัติฟันเดิม",
+        "questions": [
+          {
+            "q": "นอกจากขูดหินปูนและอุดฟัน เบิกค่าทำฟันอะไรได้อีก?",
+            "a": [
+              [
+                "ตรวจรักษาฟัน ทำความสะอาดฟัน ขูดหินปูน และเอกซเรย์ฟัน",
+                "อุดฟัน บูรณะฟัน ถอนฟัน และรักษารากฟัน",
+                "ทำสะพานฟัน ครอบฟัน และรักษาโรคเหงือก"
+              ],
+              "จ่ายตามรายการที่เข้าเงื่อนไขและภายในวงเงินทันตกรรม 10,000 หรือ 15,000 บาทต่อปีกรมธรรม์"
+            ],
+            "open": true
+          },
+          {
+            "q": "มีฟันผุก่อนทำประกันและยังไม่ได้รักษา พอครบ 30 วันแล้วอุดได้ไหม?",
+            "a": [
+              "ค่ารักษาฟันผุเดิมที่ยังรักษาไม่หายก่อนสลักหลังเริ่มคุ้มครองเข้าเงื่อนไขสภาพที่มีมาก่อน แม้จะมารักษาหลังพ้น 30 วัน บริษัทจะพิจารณาจากประวัติและบันทึกการรักษา"
+            ]
+          },
+          {
+            "q": "วัสดุอุดเดิมหลุด หรือจะครอบฟันเพราะผุจุดเดิม เบิกได้ไหม?",
+            "a": [
+              "ถ้ารักษาซ้ำที่จุดเดิมเพราะปัญหาก่อนเริ่มคุ้มครอง เช่น วัสดุอุดเดิมหลุดแล้วอุดใหม่ หรือครอบฟันจากการผุเดิม บริษัทพิจารณาตามข้อยกเว้นสภาพที่มีมาก่อน"
+            ]
+          },
+          {
+            "q": "ฟันซี่เดิม แต่ผุใหม่คนละด้านกับที่เคยอุด ใช้สิทธิ์ได้ไหม?",
+            "a": [
+              "สามารถพิจารณาเบิกได้ หากเป็นรอยผุใหม่คนละด้านและไม่เกี่ยวกับปัญหาเดิม ให้ทันตแพทย์บันทึกซี่ฟัน ด้านที่รักษา และการวินิจฉัยให้ชัดเจน เพื่อใช้ประกอบการพิจารณา"
+            ]
+          },
+          {
+            "q": "มีประวัติฟันผุเดิม ยังใช้สิทธิ์ขูดหินปูนและทำความสะอาดฟันได้ไหม?",
+            "a": [
+              "การขูดหินปูนและทำความสะอาดฟันตามรอบยังใช้สิทธิ์ได้เมื่อพ้น 30 วันและมีวงเงินคงเหลือ เกณฑ์สภาพเดิมสำหรับการรักษาฟันไม่นำมาใช้ตัดสิทธิ์สองรายการนี้"
+            ]
+          }
+        ]
+      },
+      {
+        "title": "ค่าแว่น เลนส์ และข้อยกเว้นทางสายตา",
+        "questions": [
+          {
+            "q": "ค่าตรวจตา กรอบแว่น และเลนส์สายตาเบิกอย่างไร?",
+            "a": [
+              "ค่าตรวจตา กรอบแว่น และเลนส์สายตาตามที่จักษุแพทย์ระบุ ใช้วงเงินหมวดสายตาร่วมกัน 5,000 หรือ 7,500 บาทต่อปีกรมธรรม์ หลังพ้นระยะรอคอย 30 วัน",
+              "ให้แยกราคากรอบ เลนส์สายตา และออปชันเพิ่มเติมในใบเสร็จ และเก็บใบสั่งหรือผลตรวจสายตาตามที่บริษัทกำหนด"
+            ],
+            "open": true
+          },
+          {
+            "q": "เลนส์สี เลนส์เปลี่ยนสี แว่นกันแดด และคอนแทคเลนส์แฟชั่นเบิกได้ไหม?",
+            "a": [
+              "ไม่คุ้มครองเลนส์สี เลนส์ปรับแสงเปลี่ยนสี แว่นกันแดด และคอนแทคเลนส์ที่ไม่มีค่าสายตา หากเป็นคอนแทคเลนส์แก้ไขสายตา ให้ตรวจสิทธิ์ตามฉบับกรมธรรม์ก่อนซื้อ"
+            ]
+          },
+          {
+            "q": "ทำเลสิกใช้วงเงินหมวดสายตาได้ไหม?",
+            "a": [
+              "ไม่คุ้มครองค่าเลสิกภายใต้บันทึกสลักหลัง Well-Being Plus"
+            ]
+          }
+        ]
+      },
+      {
+        "title": "การซื้อเพิ่มและพื้นที่คุ้มครอง",
+        "questions": [
+          {
+            "q": "มีประกันสุขภาพอยู่แล้ว ขอซื้อเพิ่มทีหลังได้ไหม?",
+            "a": [
+              "ขอเพิ่มกับ D Health Lite หรือ Elite Health Plus ที่ยังมีผลคุ้มครองได้ตามหลักเกณฑ์ของบริษัท หรือขอซื้อพร้อมสัญญาสุขภาพที่แนบตั้งแต่แรก หากมีหลายสัญญาให้ตรวจว่าบันทึกสลักหลังจะผูกกับฉบับใด",
+              "บริษัทอาจขอใบแถลงสุขภาพ เอกสารการรักษา หรือผลตรวจเพิ่มเติม ระยะรอคอยเริ่มตามวันมีผลของบันทึกสลักหลังฉบับที่ซื้อเพิ่ม"
+            ]
+          },
+          {
+            "q": "ถ้าแผน Elite Health Plus คุ้มครองต่างประเทศ สลักหลังนี้ใช้ด้วยได้ไหม?",
+            "a": [
+              "สิทธิ์ตามบันทึกสลักหลังนี้ใช้ได้เฉพาะในประเทศไทย พื้นที่ของสัญญาสุขภาพที่แนบให้ดูแยกตามแผนที่เลือก"
+            ]
+          },
+          {
+            "q": "ก่อนใช้สิทธิ์ควรขอเอกสารอะไรจากโรงพยาบาลหรือคลินิก?",
+            "a": [
+              "ขอรายละเอียดค่าใช้จ่ายแยกรายการ ใบเสร็จ และเอกสารทางการแพทย์ที่อธิบายบริการที่ได้รับ โดยเฉพาะกรณีซื้อแพ็กเกจหลายรายการในบิลเดียว ควรตรวจแบบฟอร์มและหลักฐานที่บริษัทกำหนดสำหรับการเคลมครั้งนั้น"
+            ]
+          }
+        ]
+      }
     ],
     freqSupported: true,
     rateTable: (freq='annual') => renderAgeTable(11, 90, [
@@ -13929,12 +14328,13 @@ function showPlanDetail(id, options = {}){
       ${p.endorsement ? renderEndorsementSources() : ''}
     </div>
     ${p.exclusions && p.exclusions.length ? `
-    <div class="content-card">
-      <h2>ข้อยกเว้นความคุ้มครอง</h2>
+    <div class="content-card${p.endorsement ? ' endorsement-exclusions' : ''}"${p.endorsement ? ' id="endorsement-exclusions"' : ''}>
+      <h2>${p.endorsement ? ENDORSEMENT_LABELS.exclusionTitle : 'ข้อยกเว้นความคุ้มครอง'}</h2>
       <ul>${p.exclusions.map(c=>`<li>${c}</li>`).join('')}</ul>
       ${p.exclusionExtra ? p.exclusionExtra() : ''}
       ${p.exclusionNote ? `<p class="meta" style="margin-top:8px;">${p.exclusionNote}</p>` : ''}
     </div>` : ''}
+    ${p.faqGroups ? renderEndorsementFaq(p.faqGroups) : ''}
     ${p.rateTable || !p.pension ? `
     <div class="content-card"${p.endorsement ? ' id="endorsement-rates"' : ''}>
       <h2>ตารางอัตราเบี้ยอ้างอิง</h2>
