@@ -61,3 +61,9 @@ test('ข้อความใหม่มีคำแปลอังกฤษ',
     'กำลังสร้างไฟล์ PDF รอสักครู่', 'กำลังสร้างรูป รอสักครู่'])
     assert.ok(i18n.dict[k], `ขาดคำแปล: ${k}`);
 });
+
+test('รูปหน้าเปรียบเทียบ: เบี้ยอายุปัจจุบันและทุก 5 ปี ถึงอายุ 80 เท่านั้น', () => {
+  assert.match(html, /const PKG_SHOT_MAX_AGE = 80;/);
+  assert.match(cut('function pkgExportImage(){', '\n}\n'), /pkgSummaryTable\(results, \{maxAge: PKG_SHOT_MAX_AGE\}\)/);
+  assert.match(cut('function pkgSummaryTable(', '\n}\n'), /Math\.min\(Math\.max\(\.\.\.ok\.map\(r => r\.T\.endAge\)\), opts\.maxAge \|\| Infinity\)/);
+});
