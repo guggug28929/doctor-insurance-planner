@@ -3304,6 +3304,181 @@ html.lang-en .ai-plan-card.recommended::before{content:"Top pick";}
 .dhl-conv-round:first-of-type{border-top:0}
 .dhl-conv-fields{margin-top:4px}
 </style>
+<style>
+
+  .health-endorsement {
+    --endorsement-ink: #123d37;
+    --endorsement-accent: #166354;
+    --endorsement-deep: #12463f;
+    --endorsement-tint: #edf7f3;
+    --endorsement-line: #cedfd9;
+    --endorsement-highlight: #c0ead8;
+  }
+  .health-endorsement[data-endorsement="maternity"] {
+    --endorsement-ink: #50223c;
+    --endorsement-accent: #8b3b60;
+    --endorsement-deep: #632c4a;
+    --endorsement-tint: #fbf1f6;
+    --endorsement-line: #ead6e2;
+    --endorsement-highlight: #ffd5e7;
+  }
+  .endorsement-hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+    gap: 24px;
+    padding: clamp(20px, 4vw, 44px);
+    border-radius: 22px;
+    color: white;
+    background: linear-gradient(128deg, var(--endorsement-deep), var(--endorsement-accent));
+  }
+  .endorsement-hero h2 {
+    color: inherit;
+    font-size: clamp(2rem, 5.8vw, 4.2rem);
+    line-height: 1.12;
+    letter-spacing: -.045em;
+    margin: .22em 0 .34em;
+  }
+  .endorsement-hero p { margin: 0; color: inherit; }
+  .endorsement-hero .endorsement-kicker {
+    color: var(--endorsement-highlight);
+    font-weight: 700;
+  }
+  .endorsement-hero-copy > p:last-child {
+    max-width: 53ch;
+    font-size: clamp(1rem, 2vw, 1.15rem);
+    line-height: 1.75;
+  }
+  .endorsement-hero-stat {
+    align-self: stretch;
+    display: grid;
+    align-content: center;
+    gap: 6px;
+    padding: clamp(16px, 3vw, 28px);
+    border: 1px solid rgb(255 255 255 / .28);
+    border-radius: 16px;
+    background: rgb(255 255 255 / .10);
+  }
+  .endorsement-hero-stat strong {
+    font-size: clamp(1.65rem, 4vw, 2.65rem);
+    line-height: 1.2;
+    letter-spacing: -.02em;
+  }
+  .endorsement-hero-stat p:last-child { font-size: .95rem; }
+  .endorsement-facts {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1.55fr;
+    grid-column: 1 / -1;
+    gap: 14px;
+    margin: 0;
+  }
+  .endorsement-facts > div { border-top: 1px solid rgb(255 255 255 / .3); padding-top: 12px; }
+  .endorsement-facts dt { font-size: .88rem; color: var(--endorsement-highlight); }
+  .endorsement-facts dd { margin: 2px 0 0; font-weight: 700; }
+  .endorsement-nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 14px 0 22px;
+  }
+  .endorsement-nav a,
+  .endorsement-cta a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 8px 14px;
+    border: 1px solid var(--endorsement-line);
+    border-radius: 10px;
+    background: white;
+    color: var(--endorsement-ink);
+    font-size: .94rem;
+    font-weight: 700;
+    text-decoration: none;
+  }
+  .endorsement-nav a:hover,
+  .endorsement-nav a:focus-visible,
+  .endorsement-cta a:hover,
+  .endorsement-cta a:focus-visible { outline: 2px solid var(--endorsement-accent); outline-offset: 2px; }
+  .endorsement-nav a:last-child,
+  .endorsement-cta a { background: var(--endorsement-deep); color: white; }
+  .health-endorsement > .content-card {
+    border-color: var(--endorsement-line);
+    border-top: 4px solid var(--endorsement-accent);
+    border-radius: 18px;
+    scroll-margin-top: 90px;
+  }
+  .health-endorsement > .content-card > h2 { color: var(--endorsement-ink); }
+  .health-endorsement > .content-card > h2:first-child::after { background: var(--endorsement-accent); }
+  .health-endorsement .endorsement-table {
+    width: 100%;
+    table-layout: fixed;
+    border-collapse: separate;
+    border-spacing: 0;
+    border: 1px solid var(--endorsement-line);
+    border-radius: 12px;
+    overflow: hidden;
+    font-size: .98rem;
+  }
+  .endorsement-table th,
+  .endorsement-table td { padding: 12px 14px; line-height: 1.45; }
+  .endorsement-table thead th { background: var(--endorsement-deep); color: white; }
+  .endorsement-table th:first-child { width: 56%; text-align: left; }
+  .endorsement-table th:not(:first-child),
+  .endorsement-table td { text-align: center; font-variant-numeric: tabular-nums; }
+  .endorsement-table tbody th { font-weight: 600; }
+  .endorsement-table tbody td { font-weight: 700; }
+  .endorsement-table tbody tr + tr > * { border-top: 1px solid var(--endorsement-line); }
+  .endorsement-table tbody tr:nth-child(even) { background: var(--endorsement-tint); }
+  .endorsement-table tbody .endorsement-limit { color: var(--endorsement-ink); background: var(--endorsement-tint); }
+  .endorsement-table tbody .endorsement-limit > * { border-top: 2px solid var(--endorsement-accent); font-weight: 700; }
+  .endorsement-caption { margin: 4px 0 10px; font-size: .9rem; }
+  .endorsement-callout {
+    margin-top: 16px;
+    padding: 12px 16px;
+    border-inline-start: 4px solid var(--endorsement-accent);
+    border-radius: 8px;
+    background: var(--endorsement-tint);
+  }
+  .endorsement-callout p, .endorsement-item p, .endorsement-item h3 { margin: 0; }
+  .endorsement-callout p + p { margin-top: 4px; }
+  .endorsement-grid {
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin: 12px 0;
+    padding: 0;
+  }
+  .endorsement-grid > .endorsement-item {
+    margin: 0;
+    padding: 14px 16px;
+    border: 1px solid var(--endorsement-line);
+    border-radius: 12px;
+  }
+  .endorsement-item strong, .endorsement-item h3, .endorsement-callout strong { color: var(--endorsement-ink); }
+  .endorsement-item strong { display: block; margin-bottom: 4px; }
+  .endorsement-wait {
+    display: inline-block;
+    border-radius: 6px;
+    background: var(--endorsement-deep);
+    color: white;
+    padding: 4px 10px;
+    margin-bottom: 9px;
+    font-weight: 700;
+  }
+  .endorsement-sources, .endorsement-cta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
+  .endorsement-sources { margin-top: 12px; }
+  .endorsement-sources a { color: var(--endorsement-ink); text-underline-offset: 3px; }
+  .endorsement-cta { justify-content: space-between; }
+  @media (max-width: 600px) {
+    .endorsement-hero { grid-template-columns: minmax(0, 1fr); gap: 16px; border-radius: 16px; }
+    .endorsement-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .endorsement-facts > div:last-child { grid-column: 1 / -1; }
+    .endorsement-grid { grid-template-columns: minmax(0, 1fr); }
+    .endorsement-table th, .endorsement-table td { padding: 9px 5px; }
+    .endorsement-table th:first-child { width: 46%; }
+    .endorsement-table td { font-size: .9rem; white-space: nowrap; }
+  }
+</style>
 </head>
 <body>
 
@@ -8341,6 +8516,7 @@ function pdfPlanDetailHtml(id){
     ${list('ความคุ้มครองโดยละเอียด', p.coverage)}
     ${p.benefitTable ? `<h3>${p.benefitTitle || (p.pension ? 'อัตราเงินบำนาญที่ได้รับ' : 'ตารางความคุ้มครอง 13 หมวด')}</h3>${safe(p.benefitTable)}` : ''}
     ${p.detailSections ? safe(p.detailSections) : ''}
+    ${p.endorsement ? list(ENDORSEMENT_LABELS.waiting, p.endorsement.waiting.map(([time, title]) => `${time} · ${title}`)) : ''}
     ${list('เงื่อนไขและข้อควรทราบ', p.conditions)}
     ${p.exclusions && p.exclusions.length ? `${list('ข้อยกเว้นความคุ้มครอง', p.exclusions)}${p.exclusionExtra ? safe(p.exclusionExtra) : ''}${p.exclusionNote ? `<p class="meta">${p.exclusionNote}</p>` : ''}` : ''}
   </section>`;
@@ -11399,6 +11575,184 @@ function ciPerfectCareBenefitTable(){
    ชุดสรุปเคยมีระยะรุนแรงของโรคมะเร็งอยู่ แต่ตอนย้ายมาทำ data/cipc-definitions.json กลับตกไป
    ลูกค้าที่เปิดหน้าแผนจึงเห็นว่ามะเร็งมีแค่ระยะเริ่มต้นกับระยะกลาง ทั้งที่กรมธรรม์จ่ายระยะลุกลาม 100%
    ต่อจากนี้ นิยามโรคของแบบนี้ต้องมีที่เดียวคือไฟล์ JSON เท่านั้น ห้ามเขียนสรุปคู่ขนานไว้ในโค้ดอีก */
+const ENDORSEMENT_DETAIL_EN = {
+  "วางแผนมีบุตรและอยากกันงบค่าคลอดกับค่ารักษาภาวะแทรกซ้อนล่วงหน้า": "People planning a pregnancy who want to budget for delivery and pregnancy complications.",
+  "ต้องการใช้สิทธิ์ในเร็ว ๆ นี้ ระยะรอคอยสำหรับค่าคลอดและภาวะแทรกซ้อนคือ 280 วัน": "You need delivery or complication cover soon. Those benefits have a 280-day waiting period.",
+  "มีค่าใช้จ่ายตรวจสุขภาพ วัคซีน ทำฟัน หรือดูแลสายตาเป็นประจำ และอยากตั้งงบแยกจากค่ารักษาพยาบาล": "People with recurring checkup, vaccination, dental, or vision expenses who want a separate budget for these services.",
+  "งบประกันสุขภาพยังจำกัด ควรจัดวงเงินรักษาพยาบาลหลักให้พอก่อน": "Your health insurance budget is limited. Prioritize enough cover for major medical expenses first.",
+  "ขอใบเสนอราคาที่รวมแผนสุขภาพและบันทึกสลักหลัง": "Ask for a quote that includes your health rider and the endorsement.",
+  "วงเงินรวมสูงสุดต่อปีกรมธรรม์": "Combined maximum per policy year",
+  "เริ่มใช้สิทธิ์ได้เมื่อไร": "When can I use the benefits?",
+  "ซื้อเป็นบันทึกสลักหลังแนบกับสัญญาสุขภาพ D Health Lite หรือ Elite Health Plus ที่มีผลคุ้มครอง ตามหลักเกณฑ์ของบริษัท": "This endorsement must be attached to an active D Health Lite or Elite Health Plus rider, subject to the insurer’s rules.",
+  "ใช้ความคุ้มครองได้เฉพาะในประเทศไทย แม้สัญญาสุขภาพที่แนบจะมีพื้นที่คุ้มครองต่างประเทศ": "These benefits apply only in Thailand, even if the attached health rider provides international coverage.",
+  "การรับประกัน การจ่ายผลประโยชน์ และข้อยกเว้นเป็นไปตามกรมธรรม์และบันทึกสลักหลังที่ออกให้": "Acceptance, benefit payments, and exclusions follow the terms of the issued policy and endorsement.",
+  "ความคุ้มครองการคลอดบุตร พลัส": "Maternity coverage endorsement",
+  "สำหรับคนที่กำลังวางแผนมีบุตรและอยากเตรียมงบค่าคลอดล่วงหน้า มีวงเงินสำหรับการคลอดและค่ารักษาภาวะแทรกซ้อนระหว่างตั้งครรภ์หรือหลังคลอด ตามเงื่อนไขของแผน": "For people planning a pregnancy who want to budget for delivery and eligible pregnancy or postpartum complications.",
+  "อายุสมัคร": "Issue age",
+  "ผู้หญิง 15–49 ปี": "Women aged 15–49",
+  "พื้นที่คุ้มครอง": "Coverage area",
+  "ประเทศไทย": "Thailand",
+  "สัญญาสุขภาพที่แนบ": "Eligible health rider",
+  "2 หรือ 4 ล้านบาท": "THB 2 or 4 million",
+  "ค่าคลอดมีเพดานต่อครั้งตามวิธีคลอดและแผนที่เลือก": "Delivery has a separate per-delivery cap based on the type of delivery and plan.",
+  "วงเงิน 2 หรือ 4 ล้านบาทเป็นเพดานรวมของบันทึกสลักหลังในหนึ่งปีกรมธรรม์ ส่วนค่าคลอดยังมีเพดานต่อครั้งตามตาราง": "THB 2 or 4 million is the overall policy-year limit for this endorsement. The delivery expense is also subject to the per-delivery cap shown above.",
+  "90 วัน": "90 days",
+  "หัตถการกรณีแท้งบุตร": "Procedures after miscarriage",
+  "ค่าถ่างขยายปากมดลูกและขูดมดลูก ตามเงื่อนไขของบันทึกสลักหลัง": "Cervical dilation and curettage, subject to the endorsement terms.",
+  "280 วัน": "280 days",
+  "ค่าคลอดและภาวะแทรกซ้อน": "Delivery and complications",
+  "ค่าคลอดในโรงพยาบาลหรือสถานพยาบาล และค่ารักษาภาวะแทรกซ้อนขณะตั้งครรภ์หรือหลังคลอด": "Delivery in a hospital or medical facility, and treatment of pregnancy or postpartum complications.",
+  "นับจากวันที่บันทึกสลักหลังเริ่มคุ้มครอง ควรดูวันเริ่มคุ้มครองในกรมธรรม์ก่อนวางแผนใช้สิทธิ์": "Count from the effective date of the endorsement. Check that date in your policy when planning to use the benefit.",
+  "ตัวอย่างค่าคลอดธรรมชาติ": "Example: vaginal delivery",
+  "ถ้าค่าคลอด 100,000 บาท และทุกรายการเข้าเงื่อนไข แผน 1 จ่ายสูงสุด 60,000 บาท ส่วนต่าง 40,000 บาทชำระเอง ส่วนแผน 2 จ่ายตามจริง 100,000 บาท เพราะยังอยู่ในเพดาน 150,000 บาทต่อครั้ง": "If a vaginal delivery costs THB 100,000 and the full amount is eligible, Plan 1 pays up to THB 60,000 and you pay THB 40,000. Plan 2 reimburses the full THB 100,000, within its THB 150,000 per-delivery cap.",
+  "คลอดธรรมชาติและผ่าคลอดตามนัด": "Vaginal and planned cesarean delivery",
+  "กรณีผ่าคลอดที่นัดไว้โดยไม่มีข้อบ่งชี้ทางการแพทย์ ใช้เพดานเดียวกับคลอดธรรมชาติ": "A planned cesarean without a medical indication uses the same cap as vaginal delivery.",
+  "ผ่าคลอดที่มีข้อบ่งชี้ทางการแพทย์": "Medically indicated cesarean delivery",
+  "ใช้เพดานค่าผ่าคลอดตามข้อบ่งชี้ โดยพิจารณาจากบันทึกการรักษาและเงื่อนไขกรมธรรม์": "The higher cesarean cap applies according to the medical record and policy terms.",
+  "ภาวะแทรกซ้อนของคุณแม่": "Maternal complications",
+  "ค่ารักษาภาวะแทรกซ้อนขณะตั้งครรภ์หรือหลังคลอด จ่ายตามจริงตามเงื่อนไข ภายในวงเงินรวมต่อปีกรมธรรม์": "Eligible pregnancy and postpartum complication expenses are reimbursed as incurred, within the combined annual limit.",
+  "ค่าถ่างขยายปากมดลูกและขูดมดลูก จ่ายตามจริงตามเงื่อนไข ภายในวงเงินรวมต่อปีกรมธรรม์": "Eligible cervical dilation and curettage expenses are reimbursed as incurred, within the combined annual limit.",
+  "คลอดธรรมชาติหรือผ่าคลอดตามนัดโดยไม่มีข้อบ่งชี้ (ต่อครั้ง)": "Vaginal delivery or planned cesarean without medical indication (per delivery)",
+  "ผ่าคลอดที่มีข้อบ่งชี้ทางการแพทย์ (ต่อครั้ง)": "Medically indicated cesarean (per delivery)",
+  "ถ่างขยายปากมดลูกและขูดมดลูกกรณีแท้งบุตร": "Cervical dilation and curettage after miscarriage",
+  "จ่ายตามจริง": "As charged",
+  "ค่ารักษาภาวะแทรกซ้อนขณะตั้งครรภ์และหลังคลอด": "Treatment of pregnancy and postpartum complications",
+  "รับสมัครผู้หญิงอายุ 15–49 ปี ต่ออายุได้ถึง 49 ปี และคุ้มครองถึงอายุ 50 ปี หรือสิ้นสุดก่อนเมื่อกรมธรรม์หลักหรือสัญญาที่แนบสิ้นผลบังคับ": "Women aged 15–49 may apply. Renewal is available through age 49, with coverage to age 50 or earlier if the main policy or attached rider ends.",
+  "ตั้งครรภ์แล้ว สมัครเพื่อใช้กับครรภ์นี้ได้ไหม": "Can I buy this for an existing pregnancy?",
+  "แผนนี้ออกแบบสำหรับการวางแผนล่วงหน้าก่อนตั้งครรภ์ ค่าคลอดและภาวะแทรกซ้อนต้องพ้นระยะรอคอย 280 วัน และการรับประกันขึ้นอยู่กับการพิจารณาของบริษัท": "This benefit is designed to be arranged before pregnancy. Delivery and complication benefits have a 280-day waiting period, and acceptance is subject to underwriting.",
+  "แพ็กเกจฝากครรภ์และค่าดูแลทารกแรกเกิดใช้วงเงินนี้ได้ไหม": "Can I use this benefit for antenatal packages or newborn care?",
+  "ตารางผลประโยชน์ระบุค่าคลอด หัตถการกรณีแท้ง และการรักษาภาวะแทรกซ้อนของคุณแม่ หากแพ็กเกจรวมค่าฝากครรภ์ตามนัดหรือค่าดูแลทารก ให้ขอใบเสนอราคาแยกรายการและตรวจสิทธิ์กับบริษัทก่อนจอง": "The schedule lists delivery, procedures after miscarriage, and treatment of maternal complications. If a package includes routine antenatal visits or newborn care, ask for an itemized quote and confirm those charges with the insurer before booking.",
+  "ผ่าคลอดตามนัด ใช้วงเงิน 80,000 หรือ 200,000 บาทได้ไหม": "Does a scheduled cesarean qualify for the THB 80,000 or 200,000 limit?",
+  "สองวงเงินนี้ใช้เมื่อมีข้อบ่งชี้ทางการแพทย์ ผ่าคลอดตามนัดโดยไม่มีข้อบ่งชี้จะใช้วงเงิน 60,000 บาทในแผน 1 หรือ 150,000 บาทในแผน 2": "Those limits apply to medically indicated cesareans. A planned cesarean without a medical indication has a cap of THB 60,000 in Plan 1 or THB 150,000 in Plan 2.",
+  "ควรใช้ตัวเลขไหนเทียบกับแพ็กเกจคลอดของโรงพยาบาล": "Which limit should I compare with the hospital’s delivery package?",
+  "เทียบราคากับเพดานค่าคลอดต่อครั้งตามวิธีคลอดที่คาดไว้ แล้วถามโรงพยาบาลว่าแพ็กเกจรวมค่าแพทย์ ค่าห้อง และค่าใช้จ่ายของทารกไว้เท่าไร จะได้เห็นส่วนต่างที่ควรเตรียม": "Compare the quote with the per-delivery cap for the expected type of delivery. Ask the hospital to itemize physician, room, and newborn fees so you can estimate what you may pay out of pocket.",
+  "สุขภาพดี พลัส": "Well-being endorsement",
+  "เพิ่มวงเงินสำหรับตรวจสุขภาพ ฉีดวัคซีน ทันตกรรม และดูแลสายตา เลือกได้ 2 แผน โดยแต่ละหมวดมีวงเงินของตัวเองต่อปีกรมธรรม์": "Adds cover for health checkups, vaccinations, dental care, and vision care. Choose from two plans with a separate policy-year limit for each category.",
+  "11–90 ปี": "11–90 years",
+  "ตรวจสุขภาพ · วัคซีน · ทันตกรรม · สายตา": "Checkups · Vaccines · Dental · Vision",
+  "4 หมวด": "4 categories",
+  "แยกวงเงินรายหมวดตามแผนที่เลือก": "Separate limits for each category under your chosen plan.",
+  "วงเงินในตารางคิดแยกทีละหมวดต่อรอบปีกรมธรรม์ บริษัทจ่ายตามจริงสำหรับรายการที่เข้าเงื่อนไขภายในวงเงินของหมวดนั้น": "Each category has its own policy-year limit. Eligible expenses are reimbursed up to the limit for that category.",
+  "30 วัน": "30 days",
+  "วัคซีน ทันตกรรม และสายตา": "Vaccinations, dental, and vision",
+  "เริ่มใช้สิทธิ์ของ 3 หมวดนี้เมื่อพ้นระยะรอคอย": "These three benefits become available after the waiting period.",
+  "1 ปี": "1 year",
+  "ตรวจสุขภาพประจำปี": "Annual health checkup",
+  "เริ่มใช้สิทธิ์ได้หลังครบหนึ่งปี และใช้ได้หนึ่งครั้งต่อปีกรมธรรม์": "Available after one year, once per policy year.",
+  "ตัวอย่างค่าใช้จ่ายทางทันตกรรม": "Example: dental expenses",
+  "ถ้าค่าทันตกรรมที่เข้าเงื่อนไขรวม 12,000 บาทในปีกรมธรรม์เดียวกัน แผน 1 จ่ายสูงสุด 10,000 บาท ส่วนต่าง 2,000 บาทชำระเอง ส่วนแผน 2 จ่ายตามจริง 12,000 บาท ภายในวงเงิน 15,000 บาทของหมวดทันตกรรม": "If eligible dental expenses total THB 12,000 in one policy year, Plan 1 pays up to THB 10,000 and you pay THB 2,000. Plan 2 reimburses the full THB 12,000 within its THB 15,000 dental limit.",
+  "เหมาะสำหรับกันงบตรวจสุขภาพตามรอบ ใช้ได้หนึ่งครั้งต่อปีกรมธรรม์หลังพ้นระยะรอคอยหนึ่งปี": "Budget for a routine health checkup once per policy year after the one-year waiting period.",
+  "ฉีดวัคซีน": "Vaccinations",
+  "จ่ายตามค่าใช้จ่ายวัคซีนที่เข้าเงื่อนไขภายในวงเงินรายปี หากต้องฉีดหลายเข็มให้คิดจากวงเงินคงเหลือของปีกรมธรรม์นั้น": "Eligible vaccination charges share the category’s annual limit. For multi-dose courses, check the remaining balance for that policy year.",
+  "ทันตกรรม": "Dental care",
+  "เช่น ตรวจฟัน ขูดหินปูน อุดฟัน หรือถอนฟัน ตามรายการและเงื่อนไขที่กำหนด": "Examples include dental examinations, scaling, fillings, and extractions, subject to the specified terms.",
+  "ดูแลสายตา": "Vision care",
+  "เช่น ค่าตรวจตา กรอบแว่น และเลนส์สายตาตามที่จักษุแพทย์ระบุ ควรยืนยันรายการและเอกสารก่อนซื้อแว่น": "Examples include eye exams, frames, and prescription lenses as specified by an ophthalmologist. Confirm eligible items and required documents before buying glasses.",
+  "ตรวจสุขภาพประจำปี (1 ครั้งต่อปีกรมธรรม์)": "Annual health checkup (once per policy year)",
+  "รับสมัครอายุ 11–90 ปี ต่ออายุได้ถึง 98 ปี และคุ้มครองถึงอายุ 99 ปี หรือสิ้นสุดก่อนเมื่อกรมธรรม์หลักหรือสัญญาที่แนบสิ้นผลบังคับ": "Applicants may enroll at ages 11–90. Renewal is available through age 98, with coverage to age 99 or earlier if the main policy or attached rider ends.",
+  "เพิ่งเริ่มสัญญา ตรวจสุขภาพปีแรกเบิกได้ไหม": "Can I claim a health checkup in the first year?",
+  "ค่าตรวจสุขภาพเริ่มใช้ได้หลังพ้นระยะรอคอยหนึ่งปี จากนั้นใช้ได้หนึ่งครั้งต่อปีกรมธรรม์ ส่วนวัคซีน ทันตกรรม และสายตาเริ่มใช้ได้หลังพ้น 30 วัน": "The checkup benefit becomes available after one year, then once per policy year. Vaccination, dental, and vision benefits become available after 30 days.",
+  "วงเงินทันตกรรมที่เหลือเอาไปใช้กับวัคซีนได้ไหม": "Can I use my remaining dental limit for vaccinations?",
+  "แต่ละหมวดมีวงเงินของตัวเอง ค่าใช้จ่ายวัคซีนจึงเบิกจากวงเงินวัคซีนของแผนที่เลือก": "Each category has its own limit. Vaccination expenses are reimbursed from the vaccination benefit under your plan.",
+  "เลือกแผน 1 หรือแผน 2 อย่างไร": "How do I choose between Plans 1 and 2?",
+  "ลองดูค่าใช้จ่ายที่ใช้จริงในแต่ละหมวดช่วง 12 เดือนที่ผ่านมา แล้วเทียบกับวงเงินแต่ละแผนและส่วนต่างเบี้ย โดยเผื่องบสำหรับหมวดที่ใช้เป็นประจำ": "Compare what you spent in each category over the last 12 months with each plan’s limits and the difference in premiums, focusing on the services you use regularly.",
+  "ซื้อแว่นหรือทำฟันแล้วต้องเตรียมเอกสารอะไร": "What documents should I prepare for glasses or dental work?",
+  "ก่อนใช้บริการ ขอให้สถานพยาบาลแยกรายการค่าใช้จ่าย และเช็กกับบริษัทว่าต้องใช้ใบเสร็จ ใบรับรองแพทย์ หรือใบสั่งเลนส์อะไรบ้างสำหรับรายการนั้น": "Ask the provider for an itemized invoice and check with the insurer whether the specific claim requires a receipt, medical certificate, or lens prescription.",
+  "สารบัญความคุ้มครอง": "On this page",
+  "เทียบวงเงิน": "Compare benefits",
+  "ระยะรอคอย": "Waiting periods",
+  "เงื่อนไขและอายุรับประกัน": "Eligibility and terms",
+  "ดูตารางเบี้ย": "See premiums",
+  "เอกสารผลิตภัณฑ์จากเมืองไทยประกันชีวิต": "Muang Thai Life product brochures",
+  "หน่วยเป็นบาท": "Amounts in Thai baht",
+  "คุยกับหมอกึ๊ก": "Talk to Dr. Gug",
+  "หมวดความคุ้มครอง": "Benefit category",
+  "แผน 1": "Plan 1",
+  "แผน 2": "Plan 2",
+  "ตารางผลประโยชน์ Maternity Plus": "Maternity Plus benefit schedule",
+  "ตารางผลประโยชน์ Well-Being Plus": "Well-Being Plus benefit schedule",
+  "ตารางนี้เป็นเบี้ยเฉพาะบันทึกสลักหลัง คิดเพิ่มจากเบี้ยกรมธรรม์หลักและสัญญาสุขภาพที่แนบ แสดงเบี้ยสำหรับผู้หญิงตามช่วงอายุและแผน โดยอิงขั้นอาชีพที่ใช้ในตารางอ้างอิง": "These premiums are for the endorsement and are added to the main policy and attached health rider premiums. Shows premiums for women by age group and plan, using the occupation category applied in the reference table.",
+  "ตารางนี้เป็นเบี้ยเฉพาะบันทึกสลักหลัง คิดเพิ่มจากเบี้ยกรมธรรม์หลักและสัญญาสุขภาพที่แนบ อัตราเบี้ยชายและหญิงใช้ตารางเดียวกัน": "These premiums are for the endorsement and are added to the main policy and attached health rider premiums. The same premium table applies to men and women."
+};
+const ENDORSEMENT_LABELS = {
+  "nav": "สารบัญความคุ้มครอง",
+  "benefits": "เทียบวงเงิน",
+  "waiting": "ระยะรอคอย",
+  "conditions": "เงื่อนไขและอายุรับประกัน",
+  "premium": "ดูตารางเบี้ย",
+  "sources": "เอกสารผลิตภัณฑ์จากเมืองไทยประกันชีวิต",
+  "unit": "หน่วยเป็นบาท",
+  "consult": "คุยกับหมอกึ๊ก",
+  "waitingTitle": "เริ่มใช้สิทธิ์ได้เมื่อไร"
+};
+const ENDORSEMENT_BROCHURES = {
+  "dhl": "https://www.muangthai.co.th/assets/7797432b-edde-4bdd-838f-17998ae09e68/20260407-04-0847_DHealthLitePPO_TH-Smallfile.pdf#page=20",
+  "ehp": "https://www.muangthai.co.th/assets/481ed84b-30b7-4a85-a172-5d090e2d0ca5/04-0480_%20EliteHealthPlus_TH_20250221.pdf#page=14"
+};
+
+function renderEndorsementTable(rows, hasAnnualLimit = false){
+  const body = rows.map(([label, plan1, plan2], index) =>
+    `<tr${hasAnnualLimit && index === rows.length - 1 ? ' class="endorsement-limit"' : ''}><th scope="row">${label}</th><td>${plan1}</td><td>${plan2}</td></tr>`
+  ).join('');
+  return `<table class="endorsement-table"><thead><tr><th scope="col">หมวดความคุ้มครอง</th><th scope="col">แผน 1</th><th scope="col">แผน 2</th></tr></thead><tbody>${body}</tbody></table>`;
+}
+
+function renderEndorsementIntro(p){
+  const labels = ENDORSEMENT_LABELS;
+  const {summary, highlights, name, intro} = p.endorsement;
+  const links = [
+    ['endorsement-benefits', labels.benefits],
+    ['endorsement-waiting', labels.waiting],
+    ['endorsement-conditions', labels.conditions],
+    ['endorsement-rates', labels.premium]
+  ];
+  return `<section class="endorsement-hero" aria-labelledby="endorsement-title">
+    <div class="endorsement-hero-copy">
+      <p class="endorsement-kicker">${name}</p>
+      <h2 id="endorsement-title">${p.title}</h2>
+      <p>${intro}</p>
+    </div>
+    <div class="endorsement-hero-stat">
+      <p>${summary[0]}</p><strong>${summary[1]}</strong><p>${summary[2]}</p>
+    </div>
+    <dl class="endorsement-facts">${highlights.map(([term, value]) => `<div><dt>${term}</dt><dd>${value}</dd></div>`).join('')}</dl>
+  </section>
+  <nav class="endorsement-nav" aria-label="${labels.nav}">
+    ${links.map(([id, label]) => `<a href="#${id}" onclick="return jumpToPlanGroup('${id}')">${label}</a>`).join('')}
+  </nav>`;
+}
+
+function renderEndorsementBenefits(p){
+  const detail = p.endorsement;
+  return `<section class="content-card" id="endorsement-benefits">
+    <h2>${p.benefitTitle}</h2>
+    <p class="endorsement-caption">${ENDORSEMENT_LABELS.unit}</p>
+    ${p.benefitTable()}
+    <aside class="endorsement-callout"><p>${detail.tableNote}</p></aside>
+  </section>
+  <section class="content-card" id="endorsement-waiting">
+    <h2>${ENDORSEMENT_LABELS.waitingTitle}</h2>
+    <ul class="endorsement-grid">
+      ${detail.waiting.map(([time, title, description]) => `<li class="endorsement-item"><span class="endorsement-wait">${time}</span><h3>${title}</h3><p>${description}</p></li>`).join('')}
+    </ul>
+    <p>${detail.waitingNote}</p>
+  </section>
+  <section class="content-card">
+    <h2>ความคุ้มครองโดยละเอียด</h2>
+    <ul class="endorsement-grid">${p.coverage.map(item => `<li class="endorsement-item">${item}</li>`).join('')}</ul>
+    <aside class="endorsement-callout"><p><strong>${detail.exampleTitle}</strong></p><p>${detail.example}</p></aside>
+    ${renderPlanFit(p)}
+  </section>`;
+}
+
+function renderEndorsementSources(){
+  return `<div class="endorsement-sources">
+    <span>${ENDORSEMENT_LABELS.sources}</span>
+    <a href="${ENDORSEMENT_BROCHURES.dhl}" target="_blank" rel="noopener">D Health Lite (PDF)</a>
+    <a href="${ENDORSEMENT_BROCHURES.ehp}" target="_blank" rel="noopener">Elite Health Plus (PDF)</a>
+  </div>`;
+}
+
 const PLAN_DETAILS = {
   main9920: {
     title: 'สมาร์ท โพรเทคชั่น 99/20', category: 'สัญญาหลัก (ประกันชีวิตตลอดชีพ)',
@@ -12249,69 +12603,162 @@ const PLAN_DETAILS = {
   },
 
   maternity: {
-    title: 'Maternity Plus', category: 'ประกันสุขภาพ – ความคุ้มครองการตั้งครรภ์และคลอดบุตร',
-    fit: ['วางแผนมีบุตรในอนาคตและอยากให้ค่าคลอดอยู่ในความคุ้มครอง เพราะการตั้งครรภ์เป็นข้อยกเว้นมาตรฐานของสัญญาสุขภาพทั่วไป', 'รับได้กับระยะเวลารอคอยที่ยาวกว่าปกติ จึงต้องทำล่วงหน้าก่อนตั้งครรภ์'],
-    notFit: 'ตั้งครรภ์แล้ว เพราะจะเข้าข่ายภาวะที่เป็นมาก่อนทำประกัน',
-    benefitTitle: 'ตารางผลประโยชน์ Maternity Plus',
+    title: 'Maternity Plus',
+    fit: ["วางแผนมีบุตรและอยากกันงบค่าคลอดกับค่ารักษาภาวะแทรกซ้อนล่วงหน้า"],
+    notFit: 'ต้องการใช้สิทธิ์ในเร็ว ๆ นี้ ระยะรอคอยสำหรับค่าคลอดและภาวะแทรกซ้อนคือ 280 วัน',
+    category: 'ประกันสุขภาพ – ความคุ้มครองการตั้งครรภ์และคลอดบุตร',
     overview: 'สลักหลังเสริมสำหรับผู้หญิงที่วางแผนตั้งครรภ์ คุ้มครองค่าคลอดธรรมชาติ ผ่าตัดคลอด และภาวะแทรกซ้อนระหว่างตั้งครรภ์หรือหลังคลอดตามเงื่อนไข',
     images: [PLAN_COVER_IMAGES.maternity],
+    benefitTitle: "ตารางผลประโยชน์ Maternity Plus",
     coverage: [
-      'แผน 1: ค่าคลอดปกติ/ผ่าตัดที่วางแผนล่วงหน้าสูงสุด 60,000 บาท และผ่าตัดคลอดที่จำเป็นทางการแพทย์สูงสุด 80,000 บาท',
-      'แผน 2: ค่าคลอดปกติ/ผ่าตัดที่วางแผนล่วงหน้าสูงสุด 150,000 บาท และผ่าตัดคลอดที่จำเป็นทางการแพทย์สูงสุด 200,000 บาท',
-      'ค่าถ่างขยายปากมดลูกหรือขูดมดลูกกรณีแท้ง จ่ายตามจริงตามเงื่อนไข',
-      'วงเงินภาวะแทรกซ้อนระหว่างตั้งครรภ์หรือหลังคลอด: แผน 1 สูงสุด 2 ล้านบาท และแผน 2 สูงสุด 4 ล้านบาท',
+      "<strong>คลอดธรรมชาติและผ่าคลอดตามนัด</strong> <span>กรณีผ่าคลอดที่นัดไว้โดยไม่มีข้อบ่งชี้ทางการแพทย์ ใช้เพดานเดียวกับคลอดธรรมชาติ</span>",
+      "<strong>ผ่าคลอดที่มีข้อบ่งชี้ทางการแพทย์</strong> <span>ใช้เพดานค่าผ่าคลอดตามข้อบ่งชี้ โดยพิจารณาจากบันทึกการรักษาและเงื่อนไขกรมธรรม์</span>",
+      "<strong>ภาวะแทรกซ้อนของคุณแม่</strong> <span>ค่ารักษาภาวะแทรกซ้อนขณะตั้งครรภ์หรือหลังคลอด จ่ายตามจริงตามเงื่อนไข ภายในวงเงินรวมต่อปีกรมธรรม์</span>",
+      "<strong>หัตถการกรณีแท้งบุตร</strong> <span>ค่าถ่างขยายปากมดลูกและขูดมดลูก จ่ายตามจริงตามเงื่อนไข ภายในวงเงินรวมต่อปีกรมธรรม์</span>"
     ],
-    benefitTable: () => renderBenefitTable(['แผน 1','แผน 2'], [
-      ['ค่าคลอดปกติ/ผ่าตัดที่วางแผนล่วงหน้า','60,000','150,000'],
-      ['ผ่าตัดคลอดที่จำเป็นทางการแพทย์','80,000','200,000'],
-      ['ภาวะแทรกซ้อนระหว่างตั้งครรภ์/หลังคลอด','2,000,000','4,000,000'],
-    ]),
     conditions: [
-      'รับเฉพาะเพศหญิง อายุ 15–49 ปี',
-      'ซื้อเดี่ยวไม่ได้ ต้องซื้อพร้อม D Health Lite หรือ Elite Health Plus ตามหลักเกณฑ์บริษัท',
-      'ระยะรอคอยการคลอดบุตรและภาวะแทรกซ้อน 280 วัน นับจากวันที่สัญญามีผลบังคับ',
-      'ระยะรอคอยการถ่างขยายปากมดลูกหรือขูดมดลูกกรณีแท้ง 90 วัน',
-      'เบี้ยในตารางยังไม่รวมเบี้ยสัญญาหลักและแผนสุขภาพที่ต้องทำพร้อมกัน',
+      "รับสมัครผู้หญิงอายุ 15–49 ปี ต่ออายุได้ถึง 49 ปี และคุ้มครองถึงอายุ 50 ปี หรือสิ้นสุดก่อนเมื่อกรมธรรม์หลักหรือสัญญาที่แนบสิ้นผลบังคับ",
+      "ซื้อเป็นบันทึกสลักหลังแนบกับสัญญาสุขภาพ D Health Lite หรือ Elite Health Plus ที่มีผลคุ้มครอง ตามหลักเกณฑ์ของบริษัท",
+      "ใช้ความคุ้มครองได้เฉพาะในประเทศไทย แม้สัญญาสุขภาพที่แนบจะมีพื้นที่คุ้มครองต่างประเทศ",
+      "การรับประกัน การจ่ายผลประโยชน์ และข้อยกเว้นเป็นไปตามกรมธรรม์และบันทึกสลักหลังที่ออกให้"
+    ],
+    benefitTable: () => renderEndorsementTable([
+      ["คลอดธรรมชาติหรือผ่าคลอดตามนัดโดยไม่มีข้อบ่งชี้ (ต่อครั้ง)","60,000","150,000"],
+      ["ผ่าคลอดที่มีข้อบ่งชี้ทางการแพทย์ (ต่อครั้ง)","80,000","200,000"],
+      ["ถ่างขยายปากมดลูกและขูดมดลูกกรณีแท้งบุตร","จ่ายตามจริง","จ่ายตามจริง"],
+      ["ค่ารักษาภาวะแทรกซ้อนขณะตั้งครรภ์และหลังคลอด","จ่ายตามจริง","จ่ายตามจริง"],
+      ["วงเงินรวมสูงสุดต่อปีกรมธรรม์","2,000,000","4,000,000"]
+    ], true),
+    endorsement: {
+      "name": "ความคุ้มครองการคลอดบุตร พลัส",
+      "intro": "สำหรับคนที่กำลังวางแผนมีบุตรและอยากเตรียมงบค่าคลอดล่วงหน้า มีวงเงินสำหรับการคลอดและค่ารักษาภาวะแทรกซ้อนระหว่างตั้งครรภ์หรือหลังคลอด ตามเงื่อนไขของแผน",
+      "highlights": [
+        [
+          "อายุสมัคร",
+          "ผู้หญิง 15–49 ปี"
+        ],
+        [
+          "พื้นที่คุ้มครอง",
+          "ประเทศไทย"
+        ],
+        [
+          "สัญญาสุขภาพที่แนบ",
+          "D Health Lite / Elite Health Plus"
+        ]
+      ],
+      "summary": [
+        "วงเงินรวมสูงสุดต่อปีกรมธรรม์",
+        "2 หรือ 4 ล้านบาท",
+        "ค่าคลอดมีเพดานต่อครั้งตามวิธีคลอดและแผนที่เลือก"
+      ],
+      "tableNote": "วงเงิน 2 หรือ 4 ล้านบาทเป็นเพดานรวมของบันทึกสลักหลังในหนึ่งปีกรมธรรม์ ส่วนค่าคลอดยังมีเพดานต่อครั้งตามตาราง",
+      "waiting": [
+        [
+          "90 วัน",
+          "หัตถการกรณีแท้งบุตร",
+          "ค่าถ่างขยายปากมดลูกและขูดมดลูก ตามเงื่อนไขของบันทึกสลักหลัง"
+        ],
+        [
+          "280 วัน",
+          "ค่าคลอดและภาวะแทรกซ้อน",
+          "ค่าคลอดในโรงพยาบาลหรือสถานพยาบาล และค่ารักษาภาวะแทรกซ้อนขณะตั้งครรภ์หรือหลังคลอด"
+        ]
+      ],
+      "waitingNote": "นับจากวันที่บันทึกสลักหลังเริ่มคุ้มครอง ควรดูวันเริ่มคุ้มครองในกรมธรรม์ก่อนวางแผนใช้สิทธิ์",
+      "exampleTitle": "ตัวอย่างค่าคลอดธรรมชาติ",
+      "example": "ถ้าค่าคลอด 100,000 บาท และทุกรายการเข้าเงื่อนไข แผน 1 จ่ายสูงสุด 60,000 บาท ส่วนต่าง 40,000 บาทชำระเอง ส่วนแผน 2 จ่ายตามจริง 100,000 บาท เพราะยังอยู่ในเพดาน 150,000 บาทต่อครั้ง"
+    },
+    faq: [
+      {q: "ตั้งครรภ์แล้ว สมัครเพื่อใช้กับครรภ์นี้ได้ไหม", a: "แผนนี้ออกแบบสำหรับการวางแผนล่วงหน้าก่อนตั้งครรภ์ ค่าคลอดและภาวะแทรกซ้อนต้องพ้นระยะรอคอย 280 วัน และการรับประกันขึ้นอยู่กับการพิจารณาของบริษัท"},
+      {q: "แพ็กเกจฝากครรภ์และค่าดูแลทารกแรกเกิดใช้วงเงินนี้ได้ไหม", a: "ตารางผลประโยชน์ระบุค่าคลอด หัตถการกรณีแท้ง และการรักษาภาวะแทรกซ้อนของคุณแม่ หากแพ็กเกจรวมค่าฝากครรภ์ตามนัดหรือค่าดูแลทารก ให้ขอใบเสนอราคาแยกรายการและตรวจสิทธิ์กับบริษัทก่อนจอง"},
+      {q: "ผ่าคลอดตามนัด ใช้วงเงิน 80,000 หรือ 200,000 บาทได้ไหม", a: "สองวงเงินนี้ใช้เมื่อมีข้อบ่งชี้ทางการแพทย์ ผ่าคลอดตามนัดโดยไม่มีข้อบ่งชี้จะใช้วงเงิน 60,000 บาทในแผน 1 หรือ 150,000 บาทในแผน 2"},
+      {q: "ควรใช้ตัวเลขไหนเทียบกับแพ็กเกจคลอดของโรงพยาบาล", a: "เทียบราคากับเพดานค่าคลอดต่อครั้งตามวิธีคลอดที่คาดไว้ แล้วถามโรงพยาบาลว่าแพ็กเกจรวมค่าแพทย์ ค่าห้อง และค่าใช้จ่ายของทารกไว้เท่าไร จะได้เห็นส่วนต่างที่ควรเตรียม"}
     ],
     freqSupported: true,
     rateTable: (freq='annual') => renderAgeTable(15, 49, [
       {label:'แผน 1', arr: ageSeriesFromFn(15,49, age=>maternityPremiumAtEntry('p1', age, '1', freq))},
       {label:'แผน 2', arr: ageSeriesFromFn(15,49, age=>maternityPremiumAtEntry('p2', age, '1', freq))},
     ]),
-    rateNote: 'เบี้ย Maternity Plus แยกตามอายุและแผนความคุ้มครอง แสดงเฉพาะกลุ่มอาชีพ 1-2 (เพศหญิงเท่านั้น)',
+    rateNote: "ตารางนี้เป็นเบี้ยเฉพาะบันทึกสลักหลัง คิดเพิ่มจากเบี้ยกรมธรรม์หลักและสัญญาสุขภาพที่แนบ แสดงเบี้ยสำหรับผู้หญิงตามช่วงอายุและแผน โดยอิงขั้นอาชีพที่ใช้ในตารางอ้างอิง",
   },
 
   wellbeing: {
-    title: 'Well-Being Plus', category: 'ประกันสุขภาพ – สวัสดิการสุขภาพเพิ่มเติม',
-    fit: ['อยากได้สวัสดิการสุขภาพเพิ่มเติมที่สัญญาสุขภาพหลักไม่ครอบคลุม', 'ใช้บริการกลุ่มนี้บ่อยจนคุ้มกับเบี้ยที่จ่ายจริง'],
-    notFit: 'งบยังไม่พอ เพราะเป็นส่วนเสริม ไม่ใช่ส่วนที่ปิดความเสี่ยงก้อนใหญ่',
-    benefitTitle: 'ตารางผลประโยชน์ Well-Being Plus',
+    title: 'Well-Being Plus',
+    fit: ["มีค่าใช้จ่ายตรวจสุขภาพ วัคซีน ทำฟัน หรือดูแลสายตาเป็นประจำ และอยากตั้งงบแยกจากค่ารักษาพยาบาล"],
+    notFit: 'งบประกันสุขภาพยังจำกัด ควรจัดวงเงินรักษาพยาบาลหลักให้พอก่อน',
+    category: 'ประกันสุขภาพ – สวัสดิการสุขภาพเพิ่มเติม',
     overview: 'สลักหลังเสริมสำหรับค่าใช้จ่ายดูแลสุขภาพที่แผน IPD ทั่วไปมักไม่ครอบคลุม ได้แก่ ตรวจสุขภาพ วัคซีน ทันตกรรม และสายตา มีให้เลือก 2 แผน',
     images: [PLAN_COVER_IMAGES.wellbeing],
+    benefitTitle: "ตารางผลประโยชน์ Well-Being Plus",
     coverage: [
-      'แผน 1: ตรวจสุขภาพ 5,000 บาท วัคซีน 4,000 บาท ทันตกรรม 10,000 บาท และสายตา 5,000 บาทต่อปี',
-      'แผน 2: ตรวจสุขภาพ 10,000 บาท วัคซีน 6,000 บาท ทันตกรรม 15,000 บาท และสายตา 7,500 บาทต่อปี',
-      'ตรวจสุขภาพประจำปีใช้ได้ 1 ครั้งต่อปี ส่วนรายละเอียดบริการอื่นเป็นไปตามเงื่อนไขกรมธรรม์',
+      "<strong>ตรวจสุขภาพประจำปี</strong> <span>เหมาะสำหรับกันงบตรวจสุขภาพตามรอบ ใช้ได้หนึ่งครั้งต่อปีกรมธรรม์หลังพ้นระยะรอคอยหนึ่งปี</span>",
+      "<strong>ฉีดวัคซีน</strong> <span>จ่ายตามค่าใช้จ่ายวัคซีนที่เข้าเงื่อนไขภายในวงเงินรายปี หากต้องฉีดหลายเข็มให้คิดจากวงเงินคงเหลือของปีกรมธรรม์นั้น</span>",
+      "<strong>ทันตกรรม</strong> <span>เช่น ตรวจฟัน ขูดหินปูน อุดฟัน หรือถอนฟัน ตามรายการและเงื่อนไขที่กำหนด</span>",
+      "<strong>ดูแลสายตา</strong> <span>เช่น ค่าตรวจตา กรอบแว่น และเลนส์สายตาตามที่จักษุแพทย์ระบุ ควรยืนยันรายการและเอกสารก่อนซื้อแว่น</span>"
     ],
-    benefitTable: () => renderBenefitTable(['แผน 1','แผน 2'], [
-      ['ตรวจสุขภาพประจำปี','5,000','10,000'],
-      ['ฉีดวัคซีน','4,000','6,000'],
-      ['ทันตกรรม','10,000','15,000'],
-      ['สายตา','5,000','7,500'],
-    ]),
     conditions: [
-      'อายุรับประกัน 11–90 ปี และต่ออายุได้ถึงอายุ 99 ปีตามเงื่อนไข',
-      'ซื้อเดี่ยวไม่ได้ ต้องซื้อพร้อม D Health Lite หรือ Elite Health Plus ตามหลักเกณฑ์บริษัท',
-      'ระยะรอคอยตรวจสุขภาพ 1 ปี',
-      'ระยะรอคอยวัคซีน ทันตกรรม และสายตา 30 วัน',
-      'เบี้ยในตารางยังไม่รวมเบี้ยสัญญาหลักและแผนสุขภาพที่ต้องทำพร้อมกัน',
+      "รับสมัครอายุ 11–90 ปี ต่ออายุได้ถึง 98 ปี และคุ้มครองถึงอายุ 99 ปี หรือสิ้นสุดก่อนเมื่อกรมธรรม์หลักหรือสัญญาที่แนบสิ้นผลบังคับ",
+      "ซื้อเป็นบันทึกสลักหลังแนบกับสัญญาสุขภาพ D Health Lite หรือ Elite Health Plus ที่มีผลคุ้มครอง ตามหลักเกณฑ์ของบริษัท",
+      "ใช้ความคุ้มครองได้เฉพาะในประเทศไทย แม้สัญญาสุขภาพที่แนบจะมีพื้นที่คุ้มครองต่างประเทศ",
+      "การรับประกัน การจ่ายผลประโยชน์ และข้อยกเว้นเป็นไปตามกรมธรรม์และบันทึกสลักหลังที่ออกให้"
+    ],
+    benefitTable: () => renderEndorsementTable([
+      ["ตรวจสุขภาพประจำปี (1 ครั้งต่อปีกรมธรรม์)","5,000","10,000"],
+      ["ฉีดวัคซีน","4,000","6,000"],
+      ["ทันตกรรม","10,000","15,000"],
+      ["ดูแลสายตา","5,000","7,500"]
+    ]),
+    endorsement: {
+      "name": "สุขภาพดี พลัส",
+      "intro": "เพิ่มวงเงินสำหรับตรวจสุขภาพ ฉีดวัคซีน ทันตกรรม และดูแลสายตา เลือกได้ 2 แผน โดยแต่ละหมวดมีวงเงินของตัวเองต่อปีกรมธรรม์",
+      "highlights": [
+        [
+          "อายุสมัคร",
+          "11–90 ปี"
+        ],
+        [
+          "พื้นที่คุ้มครอง",
+          "ประเทศไทย"
+        ],
+        [
+          "สัญญาสุขภาพที่แนบ",
+          "D Health Lite / Elite Health Plus"
+        ]
+      ],
+      "summary": [
+        "ตรวจสุขภาพ · วัคซีน · ทันตกรรม · สายตา",
+        "4 หมวด",
+        "แยกวงเงินรายหมวดตามแผนที่เลือก"
+      ],
+      "tableNote": "วงเงินในตารางคิดแยกทีละหมวดต่อรอบปีกรมธรรม์ บริษัทจ่ายตามจริงสำหรับรายการที่เข้าเงื่อนไขภายในวงเงินของหมวดนั้น",
+      "waiting": [
+        [
+          "30 วัน",
+          "วัคซีน ทันตกรรม และสายตา",
+          "เริ่มใช้สิทธิ์ของ 3 หมวดนี้เมื่อพ้นระยะรอคอย"
+        ],
+        [
+          "1 ปี",
+          "ตรวจสุขภาพประจำปี",
+          "เริ่มใช้สิทธิ์ได้หลังครบหนึ่งปี และใช้ได้หนึ่งครั้งต่อปีกรมธรรม์"
+        ]
+      ],
+      "waitingNote": "นับจากวันที่บันทึกสลักหลังเริ่มคุ้มครอง ควรดูวันเริ่มคุ้มครองในกรมธรรม์ก่อนวางแผนใช้สิทธิ์",
+      "exampleTitle": "ตัวอย่างค่าใช้จ่ายทางทันตกรรม",
+      "example": "ถ้าค่าทันตกรรมที่เข้าเงื่อนไขรวม 12,000 บาทในปีกรมธรรม์เดียวกัน แผน 1 จ่ายสูงสุด 10,000 บาท ส่วนต่าง 2,000 บาทชำระเอง ส่วนแผน 2 จ่ายตามจริง 12,000 บาท ภายในวงเงิน 15,000 บาทของหมวดทันตกรรม"
+    },
+    faq: [
+      {q: "เพิ่งเริ่มสัญญา ตรวจสุขภาพปีแรกเบิกได้ไหม", a: "ค่าตรวจสุขภาพเริ่มใช้ได้หลังพ้นระยะรอคอยหนึ่งปี จากนั้นใช้ได้หนึ่งครั้งต่อปีกรมธรรม์ ส่วนวัคซีน ทันตกรรม และสายตาเริ่มใช้ได้หลังพ้น 30 วัน"},
+      {q: "วงเงินทันตกรรมที่เหลือเอาไปใช้กับวัคซีนได้ไหม", a: "แต่ละหมวดมีวงเงินของตัวเอง ค่าใช้จ่ายวัคซีนจึงเบิกจากวงเงินวัคซีนของแผนที่เลือก"},
+      {q: "เลือกแผน 1 หรือแผน 2 อย่างไร", a: "ลองดูค่าใช้จ่ายที่ใช้จริงในแต่ละหมวดช่วง 12 เดือนที่ผ่านมา แล้วเทียบกับวงเงินแต่ละแผนและส่วนต่างเบี้ย โดยเผื่องบสำหรับหมวดที่ใช้เป็นประจำ"},
+      {q: "ซื้อแว่นหรือทำฟันแล้วต้องเตรียมเอกสารอะไร", a: "ก่อนใช้บริการ ขอให้สถานพยาบาลแยกรายการค่าใช้จ่าย และเช็กกับบริษัทว่าต้องใช้ใบเสร็จ ใบรับรองแพทย์ หรือใบสั่งเลนส์อะไรบ้างสำหรับรายการนั้น"}
     ],
     freqSupported: true,
     rateTable: (freq='annual') => renderAgeTable(11, 90, [
       {label:'แผน 1', arr: ageSeriesFromFn(11,90, age=>wellbeingPremiumAtEntry('p1', age, freq))},
       {label:'แผน 2', arr: ageSeriesFromFn(11,90, age=>wellbeingPremiumAtEntry('p2', age, freq))},
     ]),
-    rateNote: 'เบี้ย Well-Being Plus แยกตามอายุและแผนความคุ้มครอง (unisex)',
+    rateNote: "ตารางนี้เป็นเบี้ยเฉพาะบันทึกสลักหลัง คิดเพิ่มจากเบี้ยกรมธรรม์หลักและสัญญาสุขภาพที่แนบ อัตราเบี้ยชายและหญิงใช้ตารางเดียวกัน",
   },
 
   maochai: {
@@ -13452,7 +13899,11 @@ function showPlanDetail(id, options = {}){
   if(!p){ el.innerHTML = '<p>ไม่พบข้อมูลแผนนี้</p>'; showPage('plans', options); return; }
   currentPlanDetailId = id;
   planDetailFreq = 'annual';
+  if(p.endorsement) el.dataset.endorsement = id;
+  else delete el.dataset.endorsement;
+  el.classList.toggle('health-endorsement', Boolean(p.endorsement));
   el.innerHTML = `
+    ${p.endorsement ? renderEndorsementIntro(p) : `
     <div class="content-card">
       <div class="cat">${p.category}</div>
       <h2 style="margin-top:4px;">${p.title}</h2>
@@ -13460,20 +13911,22 @@ function showPlanDetail(id, options = {}){
       ${p.notice ? `<div class="plan-notice"><div class="pn-head"><span class="pn-chip">${p.notice.chip}</span>${p.notice.head}</div><div class="pn-body">${p.notice.body}</div></div>` : ''}
       <p>${p.overview}</p>
       ${p.images && p.images.length ? `<div class="brochure-strip">${p.images.map((img,idx)=>`<div class="brochure-card"><img class="cover-${typeof img==='string'?'landscape':(img.format||'landscape')}" src="${planCoverUrl(typeof img==='string'?img:img.src)}" alt="${(typeof img==='string'?p.title:img.alt)||p.title}" loading="lazy"><div class="brochure-caption">${(typeof img==='string'?'ภาพประกอบจากโบรชัวร์/เอกสารผลิตภัณฑ์':img.caption)||'ภาพประกอบจากโบรชัวร์/เอกสารผลิตภัณฑ์'}</div></div>`).join('')}</div>` : ''}
-    </div>
+    </div>`}
     ${typeof smnPlanBoxHtml === 'function' ? smnPlanBoxHtml(id) : ''}
+    ${p.endorsement ? renderEndorsementBenefits(p) : `
     <div class="content-card">
       <h2>ความคุ้มครองโดยละเอียด</h2>
       <ul>${p.coverage.map(c=>`<li>${c}</li>`).join('')}</ul>
       ${renderPlanFit(p)}
     </div>
-    ${p.benefitTable ? `<div class="content-card"><h2>${p.benefitTitle || (p.pension ? 'อัตราเงินบำนาญที่ได้รับ' : 'ตารางความคุ้มครอง 13 หมวด')}</h2>${p.benefitTable()}</div>` : ''}
+    ${p.benefitTable ? `<div class="content-card"><h2>${p.benefitTitle || (p.pension ? 'อัตราเงินบำนาญที่ได้รับ' : 'ตารางความคุ้มครอง 13 หมวด')}</h2>${p.benefitTable()}</div>` : ''}`}
     ${p.pension ? `<div class="content-card"><h2>คำนวณเบี้ยและเงินบำนาญของคุณ</h2><p class="meta" style="margin-bottom:12px;">กรอกอายุและทุนประกัน หรือจะกรอกงบต่อปีแล้วให้ระบบหาทุนให้ก็ได้ พร้อมดูผลตอบแทน IRR จุดคุ้มทุน และภาษีที่ประหยัดได้</p><div id="pensionCalc-${id}"></div></div>` : ''}
     ${p.detailSections ? p.detailSections() : ''}
     ${typeof taxPlanSection === 'function' ? taxPlanSection(id) : ''}
-    <div class="content-card">
-      <h2>เงื่อนไขและข้อควรทราบ</h2>
+    <div class="content-card"${p.endorsement ? ' id="endorsement-conditions"' : ''}>
+      <h2>${p.endorsement ? ENDORSEMENT_LABELS.conditions : 'เงื่อนไขและข้อควรทราบ'}</h2>
       <ul>${p.conditions.map(c=>`<li>${c}</li>`).join('')}</ul>
+      ${p.endorsement ? renderEndorsementSources() : ''}
     </div>
     ${p.exclusions && p.exclusions.length ? `
     <div class="content-card">
@@ -13483,7 +13936,7 @@ function showPlanDetail(id, options = {}){
       ${p.exclusionNote ? `<p class="meta" style="margin-top:8px;">${p.exclusionNote}</p>` : ''}
     </div>` : ''}
     ${p.rateTable || !p.pension ? `
-    <div class="content-card">
+    <div class="content-card"${p.endorsement ? ' id="endorsement-rates"' : ''}>
       <h2>ตารางอัตราเบี้ยอ้างอิง</h2>
       ${p.freqSupported ? `<label style="display:block;margin-bottom:8px;font-size:.82rem;color:var(--muted);">เลือกงวดชำระเพื่อดูอัตราเบี้ยจริงของแผนนี้</label>${renderPlanDetailFreqSelector()}` : ''}
       <div id="planDetailRateBody">${p.rateTable ? p.rateTable('annual') : '<p>ไม่มีตารางเบี้ยแยกสำหรับแผนนี้</p>'}</div>
@@ -13494,8 +13947,9 @@ function showPlanDetail(id, options = {}){
     ${p.faq && p.faq.length ? `
     <div class="content-card">
       <h2>คำถามที่พบบ่อย</h2>
-      ${p.faq.map(f=>`<details class="faq" open><summary>${f.q}</summary><p>${f.a}</p></details>`).join('')}
+      ${p.faq.map(f=>`<details class="faq"${p.endorsement ? '' : ' open'}><summary>${f.q}</summary><p>${f.a}</p></details>`).join('')}
     </div>` : ''}
+    ${p.endorsement ? `<div class="content-card endorsement-cta"><strong>ขอใบเสนอราคาที่รวมแผนสุขภาพและบันทึกสลักหลัง</strong><a href="/contact">${ENDORSEMENT_LABELS.consult}</a></div>` : ''}
     ${articleStripHtml(planArticleTopic(id))}
   `;
   showPage('plan-detail', {updateUrl:false});
@@ -27517,7 +27971,7 @@ window.I18N = (function(){
   function observe(){ observer.observe(document.body, {subtree:true, childList:true, characterData:true, attributes:true, attributeFilter:ATTRS}); }
   function load(){
     return fetch('/data/i18n-en.json?v=' + (typeof DATA_VERSION !== 'undefined' ? DATA_VERSION : '1')).then(r => { if(!r.ok) throw Error(); return r.json(); }).then(j => {
-      dict = j.dict;
+      dict = Object.assign(j.dict, ENDORSEMENT_DETAIL_EN);
       rules = j.rules.map(([src, rep]) => [new RegExp(src, 'g'), rep]);
     });
   }
