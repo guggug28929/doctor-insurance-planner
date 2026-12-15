@@ -38,7 +38,8 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--pink)}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .grp{font-size:14px;color:var(--pink-d);margin:12px 0 6px;font-weight:500}
 .checks{display:grid;grid-template-columns:1fr;gap:6px}
-@media(min-width:560px){.checks{grid-template-columns:1fr 1fr}}
+@media(min-width:340px){.checks{grid-template-columns:1fr 1fr}.checks label{font-size:14px;padding:7px 8px;line-height:1.35}}
+@media(min-width:560px){.checks label{font-size:15px}}
 .checks label{display:flex;gap:8px;align-items:flex-start;border:1px solid var(--line);border-radius:10px;padding:8px 10px;cursor:pointer;background:#fff}
 .checks label:has(input:checked){border-color:var(--pink);background:var(--pink-l)}
 .checks input{accent-color:var(--pink);margin-top:4px}
@@ -58,6 +59,8 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--pink)}
 button.submit{width:100%;background:var(--pink);color:#fff;border:0;border-radius:12px;padding:14px;font:500 17px Kanit,sans-serif;cursor:pointer}
 button.submit:disabled{opacity:.6}
 .hidden{display:none!important}
+.lw.off .checks{opacity:.5}
+.lw.off .hint{opacity:.7}
 .hp{position:absolute;left:-9999px}
 .done{text-align:center;padding:30px 16px}
 .done h2{font-family:Kanit;color:var(--pink-d)}
@@ -170,7 +173,7 @@ footer{text-align:center;font-size:12px;color:var(--mute);padding:0 12px 30px}
     <div class="qt"><span class="n">5</span>ท่านเคยมี หรือกำลังมีอาการ ดังต่อไปนี้หรือไม่? <b class="req">*</b></div>
     <div class="hint">กรณีเคยเป็นและรักษาหายแล้ว ควรต้องระบุข้อมูลโดยละเอียด</div>
     <div class="field" data-radio="q5"><div class="pills"><label><input type="radio" name="q5" value="ไม่เคย/ไม่มี"><span>ไม่เคย/ไม่มี</span></label><label><input type="radio" name="q5" value="เคย/มี"><span>เคย/มี</span></label></div><div class="err">กรุณาตอบข้อนี้</div></div>
-    <div class="sub hidden" data-show="q5=เคย/มี"><div class="hint">ทำเครื่องหมายอาการที่เคยมีหรือกำลังมี (เลือกได้มากกว่า 1 ข้อ) แล้วกรอกรายละเอียดของแต่ละอาการ</div><div data-list="q5"></div></div>
+    <div class="sub lw" data-lw="q5"><div class="hint">รายการอาการ: ถ้าเคยมีหรือกำลังมีข้อใด ให้ติ๊กข้อนั้น (เลือกได้มากกว่า 1 ข้อ) แล้วกรอกรายละเอียด</div><div data-list="q5"></div></div>
   </div>
 
   <!-- 6 -->
@@ -178,14 +181,14 @@ footer{text-align:center;font-size:12px;color:var(--mute);padding:0 12px 30px}
     <div class="qt"><span class="n">6</span>ท่านเคยได้รับการวินิจฉัย หรือรับการรักษา หรือตั้งข้อสังเกตจากแพทย์ว่าป่วยเป็นโรค ตามรายการท้ายคำถามนี้หรือไม่? <b class="req">*</b></div>
     <div class="hint">กรณีเคยเป็นและรักษาหายแล้ว ควรต้องระบุข้อมูลโดยละเอียด</div>
     <div class="field" data-radio="q6"><div class="pills"><label><input type="radio" name="q6" value="ไม่เคย"><span>ไม่เคย</span></label><label><input type="radio" name="q6" value="เคย"><span>เคย</span></label></div><div class="err">กรุณาตอบข้อนี้</div></div>
-    <div class="sub hidden" data-show="q6=เคย"><div class="hint">ทำเครื่องหมายโรคที่เคยเป็น (เลือกได้มากกว่า 1 ข้อ) แล้วกรอกรายละเอียดของแต่ละโรค</div><div data-list="q6"></div></div>
+    <div class="sub lw" data-lw="q6"><div class="hint">รายการโรค: ถ้าเคยได้รับการวินิจฉัยหรือรักษาโรคใด ให้ติ๊กโรคนั้น (เลือกได้มากกว่า 1 ข้อ) แล้วกรอกรายละเอียด</div><div data-list="q6"></div></div>
   </div>
 
   <!-- 6.1 (Q080) -->
   <div class="q">
     <div class="qt"><span class="n">6.1</span>(เพิ่มเติม สำหรับสัญญาเพิ่มเติมสุขภาพหรือโรคร้ายแรง) ท่านเคยได้รับการวินิจฉัย หรือรับการรักษา หรือตั้งข้อสังเกตจากแพทย์ว่ามีอาการหรือป่วยเป็นโรค ตามรายการท้ายคำถามนี้หรือไม่? <b class="req">*</b></div>
     <div class="field" data-radio="q61"><div class="pills"><label><input type="radio" name="q61" value="ไม่เคย/ไม่มี"><span>ไม่เคย/ไม่มี</span></label><label><input type="radio" name="q61" value="เคย/มี"><span>เคย/มี</span></label></div><div class="err">กรุณาตอบข้อนี้</div></div>
-    <div class="sub hidden" data-show="q61=เคย/มี"><div class="hint">ทำเครื่องหมายอาการหรือโรค (เลือกได้มากกว่า 1 ข้อ) แล้วกรอกรายละเอียด</div><div data-list="q61"></div></div>
+    <div class="sub lw" data-lw="q61"><div class="hint">รายการอาการ/โรค: ถ้าเคยข้อใด ให้ติ๊กข้อนั้น (เลือกได้มากกว่า 1 ข้อ) แล้วกรอกรายละเอียด</div><div data-list="q61"></div></div>
   </div>
 
   <!-- 7 -->
@@ -212,11 +215,12 @@ footer{text-align:center;font-size:12px;color:var(--mute);padding:0 12px 30px}
 
   <!-- 10 -->
   <div class="q">
-    <div class="qt"><span class="n">10</span>บุคคลในครอบครัว (บิดา มารดา สามี ภรรยา พี่น้องร่วมบิดาและ/หรือมารดา) ของท่าน เคยได้รับการวินิจฉัยจากแพทย์ว่าเป็นหรือเคยเป็นโรคเหล่านี้หรือไม่? <b class="req">*</b></div>
+    <div class="qt"><span class="n">10</span>บุคคลในครอบครัว (บิดา มารดา สามี ภรรยา พี่น้องร่วมบิดาและ/หรือมารดา) ของท่าน เคยได้รับการวินิจฉัยจากแพทย์ว่าเป็นหรือเคยเป็นโรคหัวใจ โรคหลอดเลือดสมอง โรคมะเร็ง โรคเบาหวาน โรคไต โรคความดันโลหิตสูง การพยายามฆ่าตัวตายหรืออาการป่วยทางจิต โรคเลือด หรือโรคไวรัสตับอักเสบ โรคเอดส์ (HIV) หรือไม่? <b class="req">*</b></div>
     <div class="field" data-radio="q10"><div class="pills"><label><input type="radio" name="q10" value="ไม่เป็น"><span>ไม่เป็น</span></label><label><input type="radio" name="q10" value="เป็น"><span>เป็น</span></label></div><div class="err">กรุณาตอบข้อนี้</div></div>
-    <div class="sub hidden" data-show="q10=เป็น">
+    <div class="sub lw" data-lw="q10d">
+      <div class="hint">ถ้าเป็น ให้ติ๊กโรคที่คนในครอบครัวเป็น (เลือกได้มากกว่า 1 ข้อ)</div>
       <div class="field" data-minone="q10d"><div class="checks" id="q10checks"></div><div class="err">กรุณาเลือกอย่างน้อย 1 โรค</div></div>
-      <div class="field"><span>ใครเป็น (เช่น บิดา-เบาหวาน, มารดา-มะเร็งเต้านม)</span><input type="text" name="q10who"></div>
+      <div class="field hidden" data-show="q10=เป็น"><span>ใครเป็น (เช่น บิดา-เบาหวาน, มารดา-มะเร็งเต้านม)</span><input type="text" name="q10who"></div>
     </div>
   </div>
 
@@ -281,6 +285,9 @@ function q7Results(t){if(!t)return [];if(t==='ตรวจชิ้นเนื�
 const COMPANIES = ['เมืองไทยประกันชีวิต','ไทยประกันชีวิต','เอไอเอ (AIA)','กรุงเทพประกันชีวิต','อลิอันซ์ อยุธยา / อลิอันซ์ ซี.พี. ประกันชีวิต','กรุงไทย-แอกซ่า ประกันชีวิต','เอฟดับบลิวดี ประกันชีวิต','แมนูไลฟ์ ประกันชีวิต','พรูเด็นเชียล ประกันชีวิต','ไทยสมุทรประกันชีวิต','ไทยพาณิชย์ประกันชีวิต','ทิพยประกันชีวิต','อาคเนย์ประกันชีวิต','ฟิลลิปประกันชีวิต','โตเกียวมารีนประกันชีวิต','เจนเนอราลี่ ประกันชีวิต','ชับบ์ไลฟ์','สหประกันชีวิต','ซัมซุง ประกันชีวิต','ไทยคาร์ดิฟ ประกันชีวิต','บางกอกสหประกันชีวิต','ที ไลฟ์ ประกันชีวิต','แรบบิท ประกันชีวิต','เคดับบลิวไอ ประกันชีวิต','ประกันกลุ่ม/สวัสดิการบริษัท'];
 const REJECT_REASON = ['จากน้ำหนักส่วนสูงไม่อยู่ในเกณฑ์','จากปัญหาสุขภาพ','จากสาเหตุอื่นๆ'];
 
+/* รายการที่ผูกกับคำถาม ใช่/ไม่ใช่ */
+const LIST_Q = {q5:['q5','เคย/มี'],q6:['q6','เคย'],q61:['q61','เคย/มี'],q10d:['q10','เป็น']};
+
 /* ===== helpers ===== */
 const $ = (s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const esc = s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -316,6 +323,8 @@ function buildList(key){const L=LISTS[key];const box=$(`[data-list="${key}"]`);l
 $('#q10checks').innerHTML=FAMILY.map(n=>`<label><input type="checkbox" data-lk="q10d" value="${esc(n)}"><span>${esc(n)}</span></label>`).join('');
 
 document.addEventListener('change',e=>{const t=e.target;
+  if(t.dataset.lk&&t.checked&&LIST_Q[t.dataset.lk]){const [rn,yes]=LIST_Q[t.dataset.lk];const r=F.querySelector(`input[name="${rn}"][value="${yes}"]`);if(!r.checked)r.checked=true;}
+  if(t.type==='radio'){const k=Object.keys(LIST_Q).find(k=>LIST_Q[k][0]===t.name);if(k&&t.value!==LIST_Q[k][1]){const on=$$(`input[data-lk="${k}"]:checked`);if(on.length&&!confirm('ข้อนี้มีรายการที่ติ๊กไว้ '+on.length+' รายการ ถ้าเปลี่ยนเป็น "'+t.value+'" รายการและรายละเอียดที่กรอกไว้จะถูกลบ ยืนยันไหม?')){F.querySelector(`input[name="${t.name}"][value="${LIST_Q[k][1]}"]`).checked=true;}else{on.forEach(c=>{c.checked=false;c.dispatchEvent(new Event('change',{bubbles:true}))});}}}
   if(t.dataset.lk&&LISTS[t.dataset.lk]){const key=t.dataset.lk;const d=$('.gdet',t.closest('[data-sex]'));
     if(t.checked){d.insertAdjacentHTML('beforeend',detailHTML(key,t.value));}
     else{$$('.detail',d).filter(x=>x.dataset.item===t.value).forEach(x=>x.remove());}}
@@ -357,7 +366,9 @@ function refresh(){
     if(v===undefined){on=inp&&inp.checked;}else{const val=inp instanceof RadioNodeList?inp.value:(inp&&inp.value);on=val===v;}
     el.classList.toggle('hidden',!on);
     if(on){const rep=$('[data-rep]',el);if(rep&&!rep.children.length)addRep(rep.dataset.rep);}});
+  dim();
 }
+function dim(){Object.entries(LIST_Q).forEach(([k,[rn,yes]])=>{const w=$(`[data-lw="${k}"]`);const v=F.elements[rn].value;w.classList.toggle('off',!!v&&v!==yes);});}
 function bmi(){const w=+F.weight.value,h=+F.height.value/100;$('#bmi').textContent=(w&&h)?`BMI ${(w/h/h).toFixed(1)}`:'';}
 refresh();
 
@@ -365,7 +376,7 @@ refresh();
 const visible = el=>!el.closest('.hidden');
 function fieldOK(fd){
   if(fd.hasAttribute('data-radio'))return !!F.elements[fd.dataset.radio].value;
-  if(fd.hasAttribute('data-minone'))return $$(`input[data-lk="${fd.dataset.minone}"]`).some(c=>c.checked&&visible(c));
+  if(fd.hasAttribute('data-minone')){const [rn,yes]=LIST_Q[fd.dataset.minone];if(F.elements[rn].value!==yes)return true;return $$(`input[data-lk="${fd.dataset.minone}"]`).some(c=>c.checked&&visible(c));}
   if(fd.hasAttribute('data-check'))return $('input',fd).checked;
   if(fd.hasAttribute('data-req')){const i=$('input,select,textarea',fd);return i&&String(i.value).trim()!=='';}
   return true;}
