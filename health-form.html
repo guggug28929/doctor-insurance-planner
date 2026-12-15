@@ -589,12 +589,34 @@ function addrHTML(p,req=true,asK=false){const R=req?'data-req':'';const s=req?' 
   <div class="field"><span>หมู่บ้าน/อาคาร</span><input type="text" ${n('village')} maxlength="100"></div>
   <div class="row2"><div class="field"><span>ตรอก/ซอย</span><input type="text" ${n('soi')} maxlength="100"></div>
   <div class="field"><span>ถนน</span><input type="text" ${n('road')} maxlength="100"></div></div>
-  <div class="field" ${R}><span>จังหวัด${s}</span><select ${n('prov')}>${opts(PROVINCES,'- กรุณาเลือก -')}</select><div class="err">กรุณาเลือกจังหวัด</div></div>
-  <div class="row2"><div class="field" ${R}><span>เขต/อำเภอ${s}</span><input type="text" ${n('amp')} maxlength="60"><div class="err">กรุณาระบุเขต/อำเภอ</div></div>
-  <div class="field" ${R}><span>แขวง/ตำบล${s}</span><input type="text" ${n('tam')} maxlength="60"><div class="err">กรุณาระบุแขวง/ตำบล</div></div></div>
-  <div class="row2"><div class="field" ${R} data-zip><span>รหัสไปรษณีย์${s}</span><input type="text" ${n('zip')} inputmode="numeric" data-digitsonly maxlength="5"><div class="err">รหัสไปรษณีย์ 5 หลัก</div></div>
+  <div class="field" ${R}><span>จังหวัด${s}</span><select ${n('prov')} data-al="prov">${opts(PROVINCES,'- กรุณาเลือก -')}</select><div class="err">กรุณาเลือกจังหวัด</div></div>
+  <div class="row2"><div class="field" ${R}><span>เขต/อำเภอ${s}</span><select ${n('amp')} data-al="amp"><option value="">- เลือกจังหวัดก่อน -</option></select><div class="err">กรุณาเลือกเขต/อำเภอ</div></div>
+  <div class="field" ${R}><span>แขวง/ตำบล${s}</span><select ${n('tam')} data-al="tam"><option value="">- เลือกอำเภอก่อน -</option></select><div class="err">กรุณาเลือกแขวง/ตำบล</div></div></div>
+  <div class="row2"><div class="field" ${R} data-zip><span>รหัสไปรษณีย์${s}</span><input type="text" ${n('zip')} data-al="zip" inputmode="numeric" data-digitsonly maxlength="5"><div class="err">รหัสไปรษณีย์ 5 หลัก</div></div>
   <div class="field" data-phone-opt><span>เบอร์โทรศัพท์บ้าน</span><input type="tel" ${n('tel')} inputmode="tel" data-tel><div class="err">เบอร์โทร 9–10 หลัก</div></div></div>`;}
 $$('[data-addr]').forEach(el=>el.innerHTML=addrHTML(el.dataset.addr));
+/* จังหวัด > อำเภอ > ตำบล > รหัสไปรษณีย์ (ข้อมูลที่อยู่ไทย 77 จังหวัด 7,4xx ตำบล) */
+let TH=null;const thReady=fetch('/public/forms/th-address.json?v=1').then(r=>r.json()).then(d=>{TH=d;$$('select[data-al="prov"]').forEach(s=>{if(s.value)fillAddr(s,'prov',true);});}).catch(()=>{});
+const OTHER='__other';
+function alOf(el,lvl){const box=el.closest('.rep-item')||el.closest('[data-addr]');return box&&box.querySelector(`[data-al="${lvl}"]`);}
+const SKIP=['type','inputmode','maxlength','data-digitsonly','list','placeholder'];
+function morph(el,tag){if(el.tagName===tag)return el;const n=document.createElement(tag);[...el.attributes].forEach(a=>{if(!SKIP.includes(a.name))n.setAttribute(a.name,a.value);});el.replaceWith(n);return n;}
+function toSelect(el,items,ph,keep,other=true){const cur=el.value;const n=morph(el,'SELECT');
+  n.innerHTML=opts(items,ph)+(items.length&&other?`<option value="${OTHER}">ไม่พบในรายการ (พิมพ์เอง)</option>`:'');if(keep&&items.includes(cur))n.value=cur;return n;}
+function toInput(el,max,ph){const n=morph(el,'INPUT');n.type='text';n.maxLength=max;if(ph)n.placeholder=ph;return n;}
+function fillAddr(el,lvl,keep){if(!TH)return;
+  const P=alOf(el,'prov'),A=alOf(el,'amp'),T=alOf(el,'tam'),Z=alOf(el,'zip');if(!P||!A||!T)return;
+  const sortTh=o=>Object.keys(o||{}).sort((x,y)=>x.localeCompare(y,'th'));
+  if(lvl==='prov'){const a=toSelect(A,TH[P.value]?sortTh(TH[P.value]):[],P.value?'- เลือกเขต/อำเภอ -':'- เลือกจังหวัดก่อน -',keep);fillAddr(a,'amp',keep);return;}
+  if(lvl==='amp'){if(A.value===OTHER){toInput(A,60,'พิมพ์ชื่อเขต/อำเภอ').focus();toInput(T,60,'พิมพ์ชื่อแขวง/ตำบล');return;}
+    const t=toSelect(T,sortTh((TH[P.value]||{})[A.value]),A.value?'- เลือกแขวง/ตำบล -':'- เลือกอำเภอก่อน -',keep);fillAddr(t,'tam',keep);return;}
+  if(lvl==='tam'&&Z){if(T.value===OTHER){toInput(T,60,'พิมพ์ชื่อแขวง/ตำบล').focus();return;}
+    const z=((TH[P.value]||{})[A.value]||{})[T.value];const zs=z?[].concat(z):[];
+    if(zs.length>1)toSelect(Z,zs,'- เลือกรหัสไปรษณีย์ -',true,false);
+    else{const cur=Z.value;const n=toInput(Z,5);n.inputMode='numeric';n.setAttribute('data-digitsonly','');n.value=zs.length?zs[0]:(keep?cur:'');}
+  }}
+document.addEventListener('change',e=>{const t=e.target,l=t.dataset&&t.dataset.al;if(l&&l!=='zip'){fillAddr(t,l,false);if(typeof validateLive==='function')validateLive(t);}});
+
 
 /* คำนำหน้าตามเพศ */
 function fillTitle(sel){const sex=F.elements[sel.dataset.titleFor].value;const cur=sel.value;sel.innerHTML=sex?opts(TITLES[sex],'- กรุณาเลือก -'):'<option value="">- เลือกเพศก่อน -</option>';if(sex&&TITLES[sex].includes(cur))sel.value=cur;}
