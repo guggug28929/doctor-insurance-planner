@@ -63,6 +63,16 @@ button.submit:disabled{opacity:.6}
 .lw.off .checks{opacity:.5}
 .lw.off .hint{opacity:.7}
 .hp{position:absolute;left:-9999px}
+.ibtn{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;border:0;background:var(--pink);color:#fff;font:600 12px/1 Georgia,serif;font-style:italic;cursor:pointer;vertical-align:middle;margin-left:4px}
+.iinfo{background:#fff6fb;border:1px solid #f6c6de;border-radius:10px;padding:10px 12px;font-size:13px;line-height:1.55;margin:4px 0 8px}.iinfo ol{margin:4px 0 6px;padding-left:18px}
+.occ-list{max-height:300px;overflow:auto;border-radius:10px}.occ-list:empty{display:none}.occ-list{border:1px solid var(--line);margin-top:6px;background:#fff}
+.occ-item{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:#fff;padding:9px 12px;font:inherit;cursor:pointer}.occ-item:hover,.occ-item:focus{background:#fff2f8}
+.occ-item b{font-weight:500}.occ-item small,.occ-pick small{display:block;color:var(--mute);font-size:12.5px}
+.chip{display:inline-block;font-size:12px;padding:1px 8px;border-radius:20px;background:#fde6f2;color:var(--pink-d);margin:3px 4px 0 0}.chip.pa{background:#e8f0ff;color:#2850a8}
+.occ-pick{border:1.5px solid var(--pink);border-radius:10px;padding:10px 12px;background:#fff;margin-bottom:6px}.occ-pick button{float:right;border:0;background:none;color:var(--pink-d);font:inherit;font-size:13px;cursor:pointer;text-decoration:underline}
+.occ-more{padding:8px 12px;font-size:12.5px;color:var(--mute)}
+input[type=search]{width:100%;font:inherit;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:#fff}
+
 .stepper{position:sticky;top:0;z-index:5;background:var(--bg);padding:10px 2px 8px}
 .stepper .top{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:13px;color:var(--mute)}
 .stepper b{font-family:Kanit,sans-serif;color:var(--pink-d);font-weight:500;font-size:16px}
@@ -120,12 +130,36 @@ footer{text-align:center;font-size:12px;color:var(--mute);padding:0 12px 30px}
 </div>
 <div class="card">
   <h2>อาชีพและรายได้</h2>
-  <div class="field" data-req><span>อาชีพประจำ / ตำแหน่ง <b class="req">*</b></span><input type="text" name="occupation" maxlength="100" placeholder="เช่น พนักงานบริษัท ตำแหน่งบัญชี, ค้าขายออนไลน์"><div class="err">กรุณาระบุอาชีพ</div></div>
-  <div class="field" data-req><span>ลักษณะงานที่ทำ <b class="req">*</b></span><input type="text" name="jobDesc" maxlength="100" placeholder="เช่น ทำงานในสำนักงาน, ขับรถส่งของ, ทำงานบนที่สูง"><div class="err">กรุณาระบุลักษณะงาน</div></div>
+  <div class="field occ" data-req data-occ="occ"><input type="hidden" name="occupation"><input type="hidden" name="occGroup"><input type="hidden" name="occBranch"><input type="hidden" name="occCls"><input type="hidden" name="occPa"><input type="hidden" name="occExtra">
+    <span>อาชีพประจำ <b class="req">*</b> <button type="button" class="ibtn" data-itoggle aria-label="ขั้นอาชีพคืออะไร">i</button></span>
+    <p class="small">ค้นหาแล้วเลือกจากรายการของบริษัท ถ้าไม่มีอาชีพที่ตรงเป๊ะ <b>เลือกอันที่ใกล้เคียงที่สุดได้เลย</b> การเลือกไม่ตรงทุกคำไม่ถือว่าแถลงเท็จ บริษัทดูจาก "ลักษณะงานที่ทำจริง" เป็นหลัก เพื่อเทียบขั้นอาชีพ 1–4</p>
+    <div class="iinfo hidden"><b>ขั้นอาชีพ (โดยสรุป)</b><ol>
+      <li><b>ขั้น 1</b> ทำงานในสำนักงานเป็นหลัก ไม่ใช้แรงงาน เช่น ผู้บริหาร พนักงานออฟฟิศ ครู แพทย์</li>
+      <li><b>ขั้น 2</b> ออกนอกสถานที่บ้าง หรือใช้แรงงาน/เครื่องมือเบาๆ เช่น พนักงานขาย เจ้าของร้านค้า ช่างที่คุมงาน</li>
+      <li><b>ขั้น 3</b> ใช้แรงงานหรือเครื่องจักรเป็นประจำ เสี่ยงปานกลาง เช่น ช่างฝีมือ คนขับรถ กรรมกร</li>
+      <li><b>ขั้น 4</b> งานเสี่ยงสูง เช่น งานบนที่สูง ใต้น้ำ วัตถุไวไฟ/ระเบิด (ส่วนใหญ่ใช้กับประกันอุบัติเหตุ PA)</li></ol>
+      <div>"ขั้นอาชีพ" ใช้กับประกันชีวิต/สุขภาพ ส่วน "ขั้น PA" ใช้กับประกันอุบัติเหตุ ขั้นสูงขึ้นอาจมีผลต่อเบี้ยหรือเงื่อนไขบางแบบ</div></div>
+    <div class="occ-pick hidden"></div>
+    <input type="search" class="occ-q" placeholder="พิมพ์ค้นหา เช่น บัญชี, ครู, ขับรถ, ค้าขาย" autocomplete="off" enterkeyhint="search">
+    <div class="occ-list"></div>
+    <div class="err">กรุณาค้นหาและเลือกอาชีพจากรายการ</div></div>
+  <div class="field" data-req><span>ลักษณะงานที่ทำจริง <b class="req">*</b></span><input type="text" name="jobDesc" maxlength="100" placeholder="อธิบายสั้นๆ เช่น ทำบัญชีในสำนักงาน, ขับรถส่งของ, ทำงานบนที่สูง"><div class="err">กรุณาระบุลักษณะงาน</div></div>
   <div class="field" data-req><span>รายได้ต่อปี <b class="req">*</b></span><div class="unit"><input type="text" name="income" inputmode="decimal" data-dec="10.2" data-comma><em>บาท/ปี</em></div><div class="err">กรุณาระบุรายได้ต่อปี</div></div>
   <div class="field"><div class="checks one"><label><input type="checkbox" name="hasOtherJob" value="มี"><span>มีอาชีพอื่นด้วย</span></label></div></div>
   <div class="sub hidden" data-show="hasOtherJob">
-    <div class="field" data-req><span>อาชีพอื่นๆ <b class="req">*</b></span><input type="text" name="occupation2" maxlength="100"><div class="err">กรุณาระบุอาชีพ</div></div>
+    <div class="field occ" data-req data-occ="occ2"><input type="hidden" name="occupation2"><input type="hidden" name="occ2Group"><input type="hidden" name="occ2Branch"><input type="hidden" name="occ2Cls"><input type="hidden" name="occ2Pa"><input type="hidden" name="occ2Extra">
+    <span>อาชีพอื่นๆ <b class="req">*</b> <button type="button" class="ibtn" data-itoggle aria-label="ขั้นอาชีพคืออะไร">i</button></span>
+    <p class="small">ค้นหาแล้วเลือกจากรายการของบริษัท ถ้าไม่มีอาชีพที่ตรงเป๊ะ <b>เลือกอันที่ใกล้เคียงที่สุดได้เลย</b> การเลือกไม่ตรงทุกคำไม่ถือว่าแถลงเท็จ บริษัทดูจาก "ลักษณะงานที่ทำจริง" เป็นหลัก เพื่อเทียบขั้นอาชีพ 1–4</p>
+    <div class="iinfo hidden"><b>ขั้นอาชีพ (โดยสรุป)</b><ol>
+      <li><b>ขั้น 1</b> ทำงานในสำนักงานเป็นหลัก ไม่ใช้แรงงาน เช่น ผู้บริหาร พนักงานออฟฟิศ ครู แพทย์</li>
+      <li><b>ขั้น 2</b> ออกนอกสถานที่บ้าง หรือใช้แรงงาน/เครื่องมือเบาๆ เช่น พนักงานขาย เจ้าของร้านค้า ช่างที่คุมงาน</li>
+      <li><b>ขั้น 3</b> ใช้แรงงานหรือเครื่องจักรเป็นประจำ เสี่ยงปานกลาง เช่น ช่างฝีมือ คนขับรถ กรรมกร</li>
+      <li><b>ขั้น 4</b> งานเสี่ยงสูง เช่น งานบนที่สูง ใต้น้ำ วัตถุไวไฟ/ระเบิด (ส่วนใหญ่ใช้กับประกันอุบัติเหตุ PA)</li></ol>
+      <div>"ขั้นอาชีพ" ใช้กับประกันชีวิต/สุขภาพ ส่วน "ขั้น PA" ใช้กับประกันอุบัติเหตุ ขั้นสูงขึ้นอาจมีผลต่อเบี้ยหรือเงื่อนไขบางแบบ</div></div>
+    <div class="occ-pick hidden"></div>
+    <input type="search" class="occ-q" placeholder="พิมพ์ค้นหาอาชีพที่ 2" autocomplete="off" enterkeyhint="search">
+    <div class="occ-list"></div>
+    <div class="err">กรุณาค้นหาและเลือกอาชีพจากรายการ</div></div>
     <div class="field"><span>รายได้ต่อปีจากอาชีพนี้</span><div class="unit"><input type="text" name="income2" inputmode="decimal" data-dec="10.2" data-comma><em>บาท/ปี</em></div></div>
   </div>
 </div>
@@ -680,6 +714,32 @@ function collectRaw(){const vis2=el=>!el.closest('.hidden:not(.step)');const V={
   ['q10d','polStat','purpose','hobby'].forEach(k=>lists[k]=$$(`input[data-lk="${k}"]:checked`).map(c=>c.value));
   const rep={};['q7','q8','q9','crs','ben'].forEach(k=>rep[k]=$$(`[data-rep="${k}"] .rep-item`).filter(vis2).map(kv));
   return {v:V,lists,rep};}
+
+/* อาชีพ: ค้นหาจากรายการอาชีพของบริษัท (ข้อมูลจากระบบขายของเมืองไทย 1,759 รายการ) */
+let OCC=null,occLoading=null;
+const loadOcc=()=>occLoading||(occLoading=fetch('/public/forms/occupations.json?v=1').then(r=>r.json()).then(d=>{OCC=d.r.map(r=>({g:d.g[r[0]],b:d.b[r[1]],j:r[2],c:r[3],pa:r[4],x:r[5],k:(r[2]+' '+d.b[r[1]]+' '+d.g[r[0]]).toLowerCase().replace(/\s+/g,'')}));}));
+const PA=n=>n?String(n):'ไม่ระบุ';
+function occSearch(q){const ts=q.toLowerCase().split(/\s+/).filter(Boolean);if(!ts.length)return [];
+  const res=OCC.filter(o=>ts.every(t=>o.k.includes(t)));const t0=ts[0];
+  res.sort((a,b)=>{const ra=a.j.toLowerCase().startsWith(t0)?0:a.j.toLowerCase().includes(t0)?1:2,rb=b.j.toLowerCase().startsWith(t0)?0:b.j.toLowerCase().includes(t0)?1:2;return ra-rb||a.j.length-b.j.length;});return res;}
+const occCard=o=>`<b>${esc(o.j)}</b><small>${esc(o.g)} › ${esc(o.b)}</small><span class="chip">ขั้นอาชีพ ${o.c}</span><span class="chip pa">ขั้น PA ${PA(o.pa)}</span>`;
+function occRender(fd){const q=$('.occ-q',fd).value.trim(),L=$('.occ-list',fd);
+  if(!q){L.innerHTML='';return;} if(!OCC){L.innerHTML='<div class="occ-more">กำลังโหลดรายการอาชีพ...</div>';loadOcc().then(()=>occRender(fd));return;}
+  const r=occSearch(q);fd._res=r;
+  L.innerHTML=r.length?r.slice(0,40).map((o,i)=>`<button type="button" class="occ-item" data-oi="${i}">${occCard(o)}</button>`).join('')+(r.length>40?`<div class="occ-more">พบ ${r.length} รายการ พิมพ์เพิ่มเพื่อให้แคบลง</div>`:'')
+    :'<div class="occ-more">ไม่พบคำนี้ ลองพิมพ์คำอื่นที่ใกล้เคียง เช่น ชื่อสาขางาน (ค้าขาย, ช่าง, ขับรถ, พนักงาน)</div>';}
+function occSet(fd,o){const pre=fd.dataset.occ,E=F.elements;
+  E[pre==='occ'?'occupation':'occupation2'].value=o?o.j:'';E[pre+'Group'].value=o?o.g:'';E[pre+'Branch'].value=o?o.b:'';E[pre+'Cls'].value=o?o.c:'';E[pre+'Pa'].value=o?PA(o.pa):'';E[pre+'Extra'].value=o&&o.x?o.x:'';
+  const P=$('.occ-pick',fd),Q=$('.occ-q',fd);P.classList.toggle('hidden',!o);Q.classList.toggle('hidden',!!o);$('.occ-list',fd).innerHTML='';
+  if(o){P.innerHTML=`<button type="button" data-occ-change>เปลี่ยน</button>${occCard(o)}`;Q.value='';fd.classList.remove('invalid');}else Q.focus();}
+$$('[data-occ]').forEach(fd=>{
+  const Q=$('.occ-q',fd);let tm;
+  Q.addEventListener('focus',loadOcc);Q.addEventListener('input',()=>{clearTimeout(tm);tm=setTimeout(()=>occRender(fd),120);});
+  Q.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();const b=$('.occ-item',fd);if(b)b.click();}});
+  fd.addEventListener('click',e=>{const it=e.target.closest('.occ-item');if(it){occSet(fd,fd._res[+it.dataset.oi]);return;}
+    if(e.target.closest('[data-occ-change]'))occSet(fd,null);
+    if(e.target.closest('[data-itoggle]'))$('.iinfo',fd).classList.toggle('hidden');});
+});
 /* show/hide */
 function refresh(){
   $$('[data-show]').forEach(el=>{const [n,v]=el.dataset.show.split('=');const inp=F.elements[n];let on;
@@ -726,8 +786,9 @@ function collect(){
   const a=ageOf(v('dob'));
   const addrStr=g=>[g('house'),g('moo')&&'หมู่ '+g('moo'),g('village'),g('soi')&&'ซ.'+g('soi'),g('road')&&'ถ.'+g('road'),g('tam')&&'แขวง/ต.'+g('tam'),g('amp')&&'เขต/อ.'+g('amp'),g('prov')&&'จ.'+g('prov'),g('zip')].filter(Boolean).join(' ')+(g('tel')?` (โทร ${g('tel')})`:'');
   const addr=p=>addrStr(x=>v(p+'_'+x));
-  S.push({title:'1. ข้อมูลส่วนตัว',rows:[['ชื่อ-นามสกุล',fullName],['ชื่อ-นามสกุล (อังกฤษ)',`${v('fnameEn')} ${v('lnameEn')}`],['เพศ',v('sex')],['วันเกิด',`${fmtD(v('dob'))} (อายุ ${a} ปี)`],['สถานภาพ',v('marital')],['สัญชาติ',v('nation')==='ไทย'?'ไทย':v('nationOther')],[v('nation')==='ไทย'?'เลขบัตรประชาชน':'เลขหนังสือเดินทาง',v('nation')==='ไทย'?v('idno'):v('passport')],['วันหมดอายุบัตร',F.idLifetime.checked?'ตลอดชีพ':fmtD(v('idExp'))],['อาชีพประจำ',v('occupation')],['ลักษณะงานที่ทำ',v('jobDesc')],['รายได้ต่อปี',v('income')+' บาท'],...(F.hasOtherJob.checked?[['อาชีพอื่น',v('occupation2')+(v('income2')?` (รายได้ ${v('income2')} บาท/ปี)`:'')]]:[])]});
+  S.push({title:'1. ข้อมูลส่วนตัว',rows:[['ชื่อ-นามสกุล',fullName],['ชื่อ-นามสกุล (อังกฤษ)',`${v('fnameEn')} ${v('lnameEn')}`],['เพศ',v('sex')],['วันเกิด',`${fmtD(v('dob'))} (อายุ ${a} ปี)`],['สถานภาพ',v('marital')],['สัญชาติ',v('nation')==='ไทย'?'ไทย':v('nationOther')],[v('nation')==='ไทย'?'เลขบัตรประชาชน':'เลขหนังสือเดินทาง',v('nation')==='ไทย'?v('idno'):v('passport')],['วันหมดอายุบัตร',F.idLifetime.checked?'ตลอดชีพ':fmtD(v('idExp'))],['อาชีพประจำ (ตามรายการบริษัท)',`${v('occupation')} — ${v('occGroup')} › ${v('occBranch')} · ขั้นอาชีพ ${v('occCls')} · ขั้น PA ${v('occPa')}${v('occExtra')?' · เบี้ยเพิ่มพิเศษ '+v('occExtra'):''}`],['ลักษณะงานที่ทำจริง',v('jobDesc')],['รายได้ต่อปี',v('income')+' บาท'],...(F.hasOtherJob.checked?[['อาชีพอื่น',`${v('occupation2')} — ${v('occ2Group')} › ${v('occ2Branch')} · ขั้นอาชีพ ${v('occ2Cls')} · ขั้น PA ${v('occ2Pa')}`+(v('income2')?` (รายได้ ${v('income2')} บาท/ปี)`:'')]]:[])]});
   if(a>=60)flags.push(`อายุ ${a} ปี (กลุ่มที่ต้องให้บริการเป็นพิเศษ)`);
+  [['occ','อาชีพประจำ'],['occ2','อาชีพอื่น']].forEach(([k,l])=>{const c=+v(k+'Cls'),pa=+v(k+'Pa')||0,x=v(k+'Extra');if((k==='occ'||F.hasOtherJob.checked)&&(c>=3||pa>=3||x))flags.push(`${l}: ขั้นอาชีพ ${c} / ขั้น PA ${v(k+'Pa')}${x?' / เบี้ยเพิ่มพิเศษ '+x:''}`);});
   S.push({title:'2. ที่อยู่และการติดต่อ',rows:[['ที่อยู่ตามทะเบียนบ้าน',addr('reg')],['ที่อยู่ปัจจุบัน',v('curAddr')==='ที่อยู่อื่นๆ'?addr('cur'):v('curAddr')],['ชื่อสถานที่ทำงาน',F.noWorkName.checked?'ไม่มีชื่อสถานที่ทำงาน':v('workName')],['ที่อยู่ที่ทำงาน',v('workAddr')==='ที่อยู่อื่นๆ'?addr('work'):v('workAddr')],['สถานที่ติดต่อ/จัดส่งเอกสาร',v('mailAddr')],['รูปแบบกรมธรรม์',v('policyForm')],['เอกสารแสดงการรับเงิน',v('receiptForm')],['ภาษาของเอกสาร',v('docLang')],['โทรศัพท์มือถือ',v('phone')],['อีเมล',v('email')],['LINE ID',v('line')||'-']]});
   const polSt=$$('input[data-lk="polStat"]:checked').map(c=>c.value),purp=$$('input[data-lk="purpose"]:checked').map(c=>c.value);
   S.push({title:'3. ลักษณะลูกค้าและวัตถุประสงค์',rows:[['อายุตั้งแต่ 60 ปีขึ้นไป',a>=60?'ใช่':'ไม่ใช่'],['การศึกษา',v('edu')],['เคยมีกรมธรรม์/เคยชำระเบี้ย',v('hadPolicy')+(polSt.length?': '+polSt.join(', '):'')],['ข้อจำกัดในการสื่อสาร/ตัดสินใจ',v('commLimit')],['วัตถุประสงค์',purp.join(', ')],['แบบที่สนใจ/งบประมาณ',v('interest')||'-']]});
