@@ -1441,16 +1441,22 @@
   .pa-fork span{display:block;font-size:.82rem;color:var(--muted);line-height:1.55;}
   .pa-fork-table td:first-child{white-space:nowrap;font-weight:600;}
 
-  .pa-discovery { grid-column: 1 / -1; min-width: 0; margin-bottom: 4px; }
+  .pa-mini-list{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:0;}
+  .pa-mini-list li{margin:0;border-top:1px solid var(--line);}
+  .pa-mini-list li:first-child{border-top:0;}
+  .pa-mini-list a{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:7px 0;text-decoration:none;color:var(--ink);}
+  .pa-mini-list b{color:var(--pink-deep);font-size:.88rem;white-space:nowrap;}
+  .pa-mini-list span{font-size:.76rem;color:var(--muted);text-align:right;}
+  .pa-mini-list a:hover b{text-decoration:underline;}
   .pa-hero-panel {
     margin: 0 0 16px;
-    padding: clamp(20px, 3.4vw, 38px);
+    padding: clamp(16px, 2.4vw, 26px);
     border-radius: 18px;
     background: linear-gradient(118deg, #75113e, #a62656);
     color: #fff;
   }
   .pa-hero-panel h2, .pa-hero-panel h3, .pa-hero-panel p { color: inherit; margin: 0; }
-  .pa-hero-panel h2, .pa-hero-panel h3 { font-size: clamp(1.45rem, 3vw, 2.2rem); margin: 4px 0 10px; }
+  .pa-hero-panel h2, .pa-hero-panel h3 { font-size: clamp(1.15rem, 2.2vw, 1.55rem); margin: 4px 0 8px; }
   .pa-hero-panel .pa-kicker { color: #ffe6ef; font-weight: 700; }
   .pa-hero-panel .pa-hero-actions { display:flex; flex-wrap:wrap; gap:8px; margin-top: 14px; }
   .pa-hero-actions a, .pa-detail-jump a {
@@ -5180,8 +5186,7 @@ html.lang-en .ai-plan-card.recommended::before{content:"Top pick";}
       <button class="btn" style="margin-top:12px;padding:8px;font-size:.82rem;" onclick="showPlanDetail('tpd')">ดูรายละเอียดเต็ม + ตารางเบี้ย &rarr;</button>
     </div>
 
-    <div id="grp-pa" class="group-break"><h2>ประกันอุบัติเหตุ</h2></div>
-    <div class="pa-discovery" id="paPlansDirectory"></div>
+    <div id="grp-pa" class="group-break group-break-with-action"><div class="group-break-text"><h2>ประกันอุบัติเหตุ</h2><p>คุ้มครองเสียชีวิต สูญเสียอวัยวะ และค่ารักษาจากอุบัติเหตุ · มีทั้งแบบซื้อเดี่ยว 8 แบบที่ไม่ต้องมีประกันชีวิต และสัญญาเพิ่มเติม PA Easy Plan ที่ต้องแนบกับกรมธรรม์หลัก</p></div><button class="btn-compare-toggle" onclick="showPage('accident')">เทียบ 8 แบบซื้อเดี่ยว</button></div>
     <div class="plan-card">
       <div class="cat">สัญญาเพิ่มเติม · อุบัติเหตุ</div>
       <h3>PA Easy Plan Rider</h3>
@@ -5193,7 +5198,15 @@ html.lang-en .ai-plan-card.recommended::before{content:"Top pick";}
       <button class="btn" style="margin-top:12px;padding:8px;font-size:.82rem;" onclick="showPlanDetail('pa')">ดูรายละเอียดเต็ม + ตารางเบี้ย &rarr;</button>
     </div>
 
-    <a class="btn-compare-toggle" href="/accident" onclick="showPage('accident'); return false;">ดูทั้ง 8 แบบ + ตารางเทียบและเบี้ย &rarr;</a>
+    <!-- สะพานไปกลุ่มซื้อเดี่ยว ใช้การ์ดขนาดเดียวกับแบบอื่น ห้ามทำเป็นแบนเนอร์ใหญ่หรือปุ่มลอยในกริด
+         (ปุ่มทรงแคปซูลที่เป็นลูกของกริดจะถูกยืดสูงเท่าการ์ดจนกลายเป็นวงรี) -->
+    <div class="plan-card pa-bridge-card">
+      <div class="cat">กรมธรรม์เดี่ยว · อุบัติเหตุ</div>
+      <h3>ซื้อเดี่ยวได้ 8 แบบ ไม่ต้องมีประกันชีวิต</h3>
+      <p class="meta">คุ้มครอง 1 ปี ต่ออายุได้ตามเงื่อนไขบริษัท · กดชื่อแบบเพื่อดูความคุ้มครองและเบี้ย</p>
+      <div id="paPlansDirectory"></div>
+      <button class="btn" style="margin-top:12px;padding:8px;font-size:.82rem;" onclick="showPage('accident')">ดูทั้ง 8 แบบ + ตารางเทียบและเบี้ย &rarr;</button>
+    </div>
 
     <div id="grp-pension" class="group-break group-break-with-action"><div class="group-break-text"><h2>ประกันชีวิตแบบบำนาญ</h2><p>เปลี่ยนเงินออมวันนี้ให้เป็นรายรับประจำหลังเกษียณ เลือกอายุเริ่มรับบำนาญและระยะจ่ายเบี้ยได้ ทุกแบบยกเว้นแฮปปี้ รีไทร์ 60 ใช้สิทธิลดหย่อนภาษีกลุ่มบำนาญได้สูงสุด 300,000 บาท — ทุกหน้ามีเครื่องคำนวณเบี้ย ตารางบำนาญรายปี ผลตอบแทน IRR และภาษีที่ประหยัดได้</p><p class="adv-readfirst">ยังไม่รู้ว่าต้องมีบำนาญเดือนละเท่าไร <button type="button" class="adv-info-link" onclick="showPage('retire')">วางแผนเกษียณก่อน ดูว่ายังขาดอีกเท่าไร &rarr;</button></p></div><button class="btn-compare-toggle" onclick="showPage('pension-compare')">เปรียบเทียบแบบบำนาญ</button></div>
 
@@ -11110,7 +11123,10 @@ function renderAccidentPage(){
 
 function renderPaPlansDirectory(){
   const directory = document.getElementById('paPlansDirectory');
-  if(directory) directory.innerHTML = paDirectoryHtml(paPlanList());
+  if(!directory) return;
+  directory.innerHTML = `<ul class="pa-mini-list">${paPlanList().map(p =>
+    `<li><a href="${paPlanPath(p.key)}" onclick="showPaDetail('${p.key}'); return false;"><b>${p.name}</b><span>${p.guide?.focus || p.tagline}</span></a></li>`
+  ).join('')}</ul>`;
 }
 
 function renderCiComparePage(){
