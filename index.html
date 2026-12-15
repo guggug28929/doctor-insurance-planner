@@ -838,6 +838,9 @@
     font-size:.82rem;
   }
   .btn-export-excel:hover{filter:brightness(1.06);}
+  .btn-export-img{width:auto;margin:0;padding:9px 14px;font-size:.82rem;
+    background:linear-gradient(120deg,#2f5f9e,#3f7cc8);box-shadow:0 3px 10px rgba(47,95,158,.22);}
+  .btn-export-img:hover{filter:brightness(1.06);}
   .brochure-download-row{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0 14px;}
   .btn-download-brochure{
     display:inline-flex;align-items:center;gap:8px;
@@ -2241,6 +2244,37 @@
   @page{size:A4 landscape;margin:9mm 8mm;}
 
   #printArea{display:none;}
+  /* กรอบชั่วคราวสำหรับถ่ายรูป / สร้าง PDF บนมือถือ อยู่หลังหน้าต่าง "กำลังสร้างไฟล์" ผู้ใช้จึงไม่เห็น */
+  .dg-stage{position:absolute;left:0;top:0;z-index:-1;background:#fff;color:#241a1f;box-sizing:border-box;padding:18px 20px;
+    font-family:"Anuphan","Noto Sans Thai",sans-serif;}
+  .dg-stage-pdf{padding:0;}
+  .dg-stage .pdf-watermark{display:none !important;}
+  .dg-stage .print-doc table{--print-font:9pt;}
+  .dg-stage-shot .print-doc{--print-font:10pt;}
+  .dg-shot-head{border-bottom:3px solid #8f0d40;padding-bottom:8px;margin-bottom:12px;}
+  .dg-shot-kick{color:#b08a3c;font-weight:700;font-size:13px;}
+  .dg-shot-title{font-size:22px;font-weight:800;color:#8f0d40;line-height:1.3;}
+  .dg-shot-meta{font-size:13px;color:#5a4a52;margin-top:2px;}
+  .dg-shot-note{font-size:11px;color:#6b5a62;margin-top:10px;line-height:1.5;}
+  .dg-shot-foot{font-size:11px;color:#8b7480;margin-top:12px;padding-top:8px;border-top:1px solid #ecdbe3;line-height:1.6;}
+  .dg-stage .tax-box{margin:12px 0 0;}
+  .dg-shot-pkg{font-size:10pt;}
+  .dg-shot-pkg table{font-size:9.6pt !important;}
+  .dg-shot-pkg .dg-shot-sub{margin-top:14px;}
+  .dg-stage-pkg .pkg-p-page{break-after:auto;}
+  .dg-busy{position:fixed;inset:0;z-index:10000;background:rgba(36,26,31,.45);display:flex;align-items:center;justify-content:center;}
+  .dg-busy-box{background:#fff;border-radius:14px;padding:16px 20px;display:flex;gap:12px;align-items:center;font-weight:600;color:#3a2a32;box-shadow:0 10px 30px rgba(0,0,0,.2);}
+  .dg-spin{width:20px;height:20px;border-radius:50%;border:3px solid #f1d6e2;border-top-color:#8f0d40;animation:dgSpin .8s linear infinite;}
+  @keyframes dgSpin{to{transform:rotate(360deg);}}
+  .dg-dl-ov{position:fixed;inset:0;z-index:10001;background:rgba(36,26,31,.55);display:flex;align-items:flex-end;justify-content:center;}
+  .dg-dl-box{background:#fff;width:min(560px,100%);max-height:92vh;border-radius:18px 18px 0 0;padding:14px 16px 18px;display:flex;flex-direction:column;gap:10px;}
+  .dg-dl-head{display:flex;justify-content:space-between;align-items:center;color:#8f0d40;font-size:1rem;}
+  .dg-dl-x{border:0;background:#f6e9ef;color:#8f0d40;width:34px;height:34px;border-radius:50%;font-size:1.3rem;line-height:1;cursor:pointer;}
+  .dg-dl-btns{display:flex;gap:8px;flex-wrap:wrap;}
+  .dg-dl-btns .btn{flex:1 1 140px;}
+  .dg-dl-hint{margin:0;font-size:.8rem;color:var(--muted,#7a6871);line-height:1.6;}
+  .dg-dl-prev{overflow:auto;border:1px solid #ecdbe3;border-radius:10px;background:#faf6f8;padding:6px;display:flex;flex-direction:column;gap:6px;}
+  .dg-dl-prev img{width:100%;height:auto;display:block;background:#fff;-webkit-touch-callout:default;}
   .print-doc{font-family:"Anuphan","Noto Sans Thai",sans-serif;color:#241a1f;}
   .print-title{font-family:"Anuphan","Noto Sans Thai",sans-serif;font-weight:800;font-size:14pt;color:#8f0d40;}
   .print-meta{font-size:9pt;color:#5a4a52;margin:2mm 0 3mm;line-height:1.6;}
@@ -2263,6 +2297,7 @@
   .print-doc .tax-col{background:#eef6f1 !important;font-weight:700;color:#1f6b45;
     -webkit-print-color-adjust:exact;print-color-adjust:exact;}
   .print-doc th.tax-col{background:#1f6b45 !important;color:#fff !important;}
+  .print-doc th.total-col{background:#a3803a !important;color:#fff !important;}
   .print-tax{break-inside:avoid;page-break-inside:avoid;margin-top:4mm;}
   .print-tax .tax-box{border:.5pt solid #b9d8c6;padding:3mm;border-radius:2mm;}
   .print-tax .tax-items{font-size:8pt;}
@@ -5384,7 +5419,7 @@ html.lang-en .ai-plan-card.recommended::before{content:"Top pick";}
 
 
 <script>
-const DATA_VERSION = '2026-12-14d';   // bump เมื่อแก้ไฟล์ใน data/ เพื่อบังคับให้โหลดใหม่
+const DATA_VERSION = '2026-12-15a';   // bump เมื่อแก้ไฟล์ใน data/ เพื่อบังคับให้โหลดใหม่
 const ratesRequest = new XMLHttpRequest();
 ratesRequest.open("GET", "/data/premium-rates.json?v=" + DATA_VERSION, false);
 ratesRequest.send(null);
@@ -7893,7 +7928,7 @@ function renderAll(){
   const frequencyNote = warnLabels.length
     ? `<p class="meta" style="padding:10px 12px;margin:0;background:#fffafc;color:var(--danger);">หมายเหตุ: ยังไม่มีตารางเบี้ยที่เผยแพร่สำหรับ "${warnLabels.join(', ')}" ที่งวดชำระ/ขั้นอาชีพนี้ ระบบจึงแสดง "-" แทนแทนที่จะเดาตัวเลข กรุณาเลือก "รายปี" และ/หรือขั้นอาชีพ 1-3 สำหรับแผนดังกล่าว หรือตรวจอัตราที่แท้จริงจาก SmartWeb ก่อนออกใบเสนอราคา</p>`
     : '';
-  tableWrap.innerHTML = `<div class="table-export-actions"><p class="meta">ดาวน์โหลดตารางเบี้ยที่คำนวณแล้วเพื่อส่งให้ลูกค้า ทั้งสองแบบจัดหน้าแนวนอนให้พอดีกระดาษ A4 แล้ว</p><div class="export-btns"><button type="button" class="btn btn-export-excel" onclick="exportPremiumTableExcel()">ดาวน์โหลด Excel</button><button type="button" class="btn btn-export-pdf" onclick="exportPremiumTablePdf()">ดาวน์โหลด PDF</button></div></div><table><thead>${thead}</thead><tbody>${tbody}</tbody></table>${benefitNote}${frequencyNote}<p class="meta" style="padding:10px 12px;margin:0;background:#fffafc;">หมายเหตุ: ตารางแสดงถึงอายุ 98 ปีเท่านั้น เพราะเบี้ยอายุ 98 คือปีกรมธรรม์ที่คุ้มครองไปจนถึงปีที่จะอายุ 99 ก่อนสิ้นสุดความคุ้มครอง</p><p class="meta rider-adjust-note" style="padding:10px 12px;margin:0;background:#fffafc;border-top:1px solid var(--line);">${plannerEscapeHtml(RIDER_PREMIUM_ADJUST_NOTE)}</p>`;
+  tableWrap.innerHTML = `<div class="table-export-actions"><p class="meta">ดาวน์โหลดตารางเบี้ยที่คำนวณแล้วเพื่อส่งให้ลูกค้า Excel และ PDF จัดหน้าแนวนอนพอดีกระดาษ A4 ส่วนรูปเป็นภาพเดียวไว้แปะแชตหรือคอมเมนต์</p><div class="export-btns"><button type="button" class="btn btn-export-excel" onclick="exportPremiumTableExcel()">ดาวน์โหลด Excel</button><button type="button" class="btn btn-export-pdf" onclick="exportPremiumTablePdf()">ดาวน์โหลด PDF</button><button type="button" class="btn btn-export-img" onclick="exportPremiumTableImage()">ดาวน์โหลดรูป</button></div></div><table><thead>${thead}</thead><tbody>${tbody}</tbody></table>${benefitNote}${frequencyNote}<p class="meta" style="padding:10px 12px;margin:0;background:#fffafc;">หมายเหตุ: ตารางแสดงถึงอายุ 98 ปีเท่านั้น เพราะเบี้ยอายุ 98 คือปีกรมธรรม์ที่คุ้มครองไปจนถึงปีที่จะอายุ 99 ก่อนสิ้นสุดความคุ้มครอง</p><p class="meta rider-adjust-note" style="padding:10px 12px;margin:0;background:#fffafc;border-top:1px solid var(--line);">${plannerEscapeHtml(RIDER_PREMIUM_ADJUST_NOTE)}</p>`;
 
   // สรุปลดหย่อนภาษีวางใต้กรอบตารางเบี้ย ไม่อยู่ในกรอบเลื่อน และพับรายละเอียดไว้
   const taxEl = document.getElementById('taxSummary');
@@ -8427,6 +8462,18 @@ function exportPremiumTablePdf(){
   host.insertAdjacentHTML('beforeend', pdfPlanExtrasHtml(inp));
   pdfCleanExtras(host.querySelector('.pdf-extra'));
   host.querySelectorAll('.pdf-plan[data-plan]').forEach(sec => pdfKeepTierColumns(sec, pdfSelectedTier(sec.dataset.plan, inp)));
+  // มือถือ/แอปแชตกดพิมพ์แล้วมักเงียบ จึงสร้างไฟล์ PDF จริงจากเนื้อหาชุดเดียวกัน
+  if(dgUseFilePdf()){
+    // ตารางเบี้ยเป็นกระดาษแนวนอน ส่วนสรุปและรายละเอียดแต่ละแบบเป็นแนวตั้ง เหมือน PDF บนคอมพิวเตอร์
+    const extra = host.querySelector('.pdf-extra');
+    const parts = extra ? [...extra.children].map(c => ({html: `<div class="pdf-extra">${c.outerHTML}</div>`,
+      orientation: 'portrait', widthPx: 760})) : [];
+    if(extra) extra.remove();
+    const blocks = [{html: host.innerHTML, orientation: 'landscape', widthPx: 1080}, ...parts];
+    host.innerHTML = '';
+    dgPdfFromBlocks(blocks, `ตารางเบี้ย-${mainLabel}-อายุ${inp.entryAge}`);
+    return;
+  }
   document.documentElement.style.setProperty('--pdf-foot', JSON.stringify((window.I18N ? I18N.t(PDF_DISCLAIMER) : PDF_DISCLAIMER) + ' · doctor-insurance.com'));
   document.body.classList.add('dg-printing');
   const cleanup = () => {
@@ -8439,6 +8486,317 @@ function exportPremiumTablePdf(){
   // กันกรณีเบราว์เซอร์ไม่ยิง afterprint จะได้ไม่ค้างสถานะพิมพ์
   setTimeout(cleanup, 60000);
   window.print();
+}
+
+/* ---------- ดาวน์โหลดรูป และ PDF บนมือถือ
+   window.print() ใช้ไม่ได้ในเบราว์เซอร์ของ LINE / Facebook / Instagram และบนมือถือบางรุ่นกดแล้วเงียบ
+   มือถือจึงสร้างไฟล์ PDF จริงจากหน้าตาเดียวกับที่พิมพ์ (html2canvas + jsPDF โหลดเฉพาะตอนกด ไม่ถ่วงหน้าเว็บ)
+   ส่วนปุ่ม "ดาวน์โหลดรูป" ทำเป็นรูปเดียว ไว้แปะคอมเมนต์หรือส่งแชต
+   การแชร์/บันทึกต้องเกิดจากการแตะของผู้ใช้โดยตรง ไฟล์ที่สร้างเสร็จจึงขึ้นหน้าต่างให้แตะบันทึกอีกครั้ง */
+const DG_LIB = {
+  h2c: 'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js',
+  jspdf: 'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js',
+};
+const DG_MAX_CANVAS_AREA = 15e6;    // iOS Safari วาด canvas ได้ไม่เกินราว 16.7 ล้านพิกเซล
+const DG_MAX_CANVAS_SIDE = 16000;
+const dgLibCache = {};
+function dgLoadScript(url){
+  if(!dgLibCache[url]) dgLibCache[url] = new Promise((resolve, reject) => {
+    const s = document.createElement('script');
+    s.src = url; s.async = true;
+    s.onload = () => resolve();
+    s.onerror = () => { delete dgLibCache[url]; reject(new Error('load ' + url)); };
+    document.head.appendChild(s);
+  });
+  return dgLibCache[url];
+}
+function dgIsInApp(){ return /Line\/|FBAN|FBAV|FB_IAB|Instagram/i.test(navigator.userAgent || ''); }
+function dgIsMobile(){
+  const ua = navigator.userAgent || '';
+  return dgIsInApp() || /Android|iPhone|iPad|iPod|Mobile/i.test(ua) || (navigator.maxTouchPoints > 1 && /Macintosh/.test(ua));
+}
+/** มือถือสร้างไฟล์ PDF เอง คอมพิวเตอร์ยังใช้หน้าต่างพิมพ์ของเบราว์เซอร์ (ตัวหนังสือคมกว่า) */
+function dgUseFilePdf(){ return dgIsMobile(); }
+function dgSafeName(s){ return String(s || 'file').replace(/[\\/:*?"<>|]+/g, '-').replace(/\s+/g, ' ').trim().slice(0, 90); }
+
+function dgBusy(on, text){
+  let el = document.getElementById('dgBusy');
+  if(!on){ if(el) el.remove(); return; }
+  if(!el){
+    el = document.createElement('div');
+    el.id = 'dgBusy'; el.className = 'dg-busy';
+    document.body.appendChild(el);
+  }
+  el.innerHTML = `<div class="dg-busy-box"><span class="dg-spin"></span><span>${plannerEscapeHtml(text || 'กำลังสร้างไฟล์ รอสักครู่')}</span></div>`;
+}
+
+/** วางเนื้อหาในกรอบชั่วคราวที่กว้างตามกำหนด ให้เบราว์เซอร์จัดหน้าเสร็จก่อนถ่าย */
+function dgStage(html, widthPx, cls){
+  const box = document.createElement('div');
+  box.className = 'dg-stage ' + (cls || '');
+  box.style.width = widthPx + 'px';
+  if(typeof html === 'string') box.innerHTML = html; else box.appendChild(html);
+  document.body.appendChild(box);
+  return box;
+}
+const dgNextFrame = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+
+/** ถ่ายกรอบเป็น canvas · ข้ามส่วนอื่นของหน้าเว็บตอนโคลน ไม่งั้นมือถือช้ามากเพราะหน้าเว็บใหญ่ */
+async function dgCapture(box, opt = {}){
+  await dgLoadScript(DG_LIB.h2c);
+  if(document.fonts && document.fonts.ready) await document.fonts.ready;
+  await dgNextFrame();
+  const w = Math.ceil(box.scrollWidth), fullH = Math.ceil(box.scrollHeight);
+  const y = opt.y || 0, h = Math.ceil(opt.height || fullH);
+  const scale = Math.max(0.5, Math.min(opt.scale || 2,
+    Math.sqrt(DG_MAX_CANVAS_AREA / (w * h)), DG_MAX_CANVAS_SIDE / w, DG_MAX_CANVAS_SIDE / h));
+  return window.html2canvas(box, {
+    scale, backgroundColor: '#ffffff', useCORS: true, logging: false,
+    width: w, height: h, y: box.getBoundingClientRect().top + window.scrollY + y,
+    x: box.getBoundingClientRect().left + window.scrollX,
+    windowWidth: Math.max(w, document.documentElement.clientWidth), windowHeight: Math.max(fullH, window.innerHeight),
+    ignoreElements: el => {
+      if(el === box || box.contains(el) || el.contains(box)) return false;
+      if(el.tagName === 'STYLE' || el.tagName === 'LINK' || el.tagName === 'HEAD') return false;
+      return !(el.closest && el.closest('head'));
+    },
+  });
+}
+
+/** จุดตัดหน้า: ท้ายแถวตาราง ย่อหน้า หรือกล่อง ไม่ตัดกลางแถว และเคารพจุดขึ้นหน้าใหม่ที่ตั้งไว้ใน CSS */
+function dgPageSlices(box, pageH){
+  const top0 = box.getBoundingClientRect().top;
+  const H = Math.ceil(box.scrollHeight);
+  const ends = [], forced = [];
+  box.querySelectorAll('tr, p, li, h1, h2, h3, h4, ul, ol, table, section, img, .print-head, .pkg-p-head, .pkg-p-list, .print-foot, .pkg-p-foot, .tax-stats, .tax-box-head, .content-card, .def-block, .print-tax')
+    .forEach(el => {
+      const r = el.getBoundingClientRect();
+      if(r.height <= 0) return;
+      ends.push(r.bottom - top0);
+      const cs = getComputedStyle(el);
+      if(cs.breakBefore === 'page' || cs.pageBreakBefore === 'always') forced.push(r.top - top0);
+      if((cs.breakAfter === 'page' || cs.pageBreakAfter === 'always') && el.nextElementSibling) forced.push(r.bottom - top0);
+    });
+  ends.sort((a, b) => a - b); forced.sort((a, b) => a - b);
+  const slices = [];
+  let start = 0;
+  while(start < H - 2){
+    const limit = start + pageH;
+    const f = forced.find(y => y > start + 20 && y <= limit);
+    let end;
+    if(f) end = f;
+    else if(limit >= H) end = H;
+    else {
+      const cands = ends.filter(y => y > start + pageH * 0.35 && y <= limit);
+      end = cands.length ? cands[cands.length - 1] : limit;
+    }
+    slices.push([Math.floor(start), Math.ceil(end)]);
+    start = Math.ceil(end);
+  }
+  return slices;
+}
+
+/** แบ่งกรอบเป็นหน้า แล้วถ่ายทีละช่วงใหญ่ ๆ (ถ่ายทั้งกรอบครั้งเดียวถ้าขนาดไหว)
+ *  html2canvas อ่านทั้งกรอบทุกครั้งที่ถ่าย การถ่ายทีละหน้าจึงช้ามาก */
+async function dgCapturePages(box, pageHpx){
+  const slices = dgPageSlices(box, pageHpx);
+  const w = Math.ceil(box.scrollWidth), H = Math.ceil(box.scrollHeight);
+  const groups = [];
+  // 1.7 เท่าคมพอสำหรับอ่านบนมือถือและพิมพ์ ไฟล์ไม่ใหญ่เกินส่งทางแชต
+  let sc = Math.min(1.7, Math.sqrt(DG_MAX_CANVAS_AREA / (w * H)));
+  if(sc >= 1.4) groups.push(slices);
+  else {
+    sc = 1.5;
+    const chunkH = Math.floor(DG_MAX_CANVAS_AREA / (w * sc * sc));
+    let cur = [];
+    for(const sl of slices){
+      if(cur.length && sl[1] - cur[0][0] > chunkH){ groups.push(cur); cur = []; }
+      cur.push(sl);
+    }
+    if(cur.length) groups.push(cur);
+  }
+  const pages = [];
+  for(const g of groups){
+    const y0 = g[0][0], y1 = g[g.length - 1][1];
+    const canvas = await dgCapture(box, {y: y0, height: y1 - y0, scale: sc});
+    const k = canvas.height / (y1 - y0);
+    for(const [a, b] of g){
+      const c = document.createElement('canvas');
+      c.width = canvas.width; c.height = Math.max(1, Math.round((b - a) * k));
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height);
+      ctx.drawImage(canvas, 0, Math.round((a - y0) * k), canvas.width, c.height, 0, 0, c.width, c.height);
+      pages.push(c);
+    }
+  }
+  return pages;
+}
+
+/** สร้าง PDF จากเนื้อหาชุดเดียวกับที่ใช้พิมพ์ โดยไม่พึ่งหน้าต่างพิมพ์
+ *  blocks: [{html, orientation, widthPx, cls}] แต่ละก้อนขึ้นหน้าใหม่ และเลือกแนวกระดาษของตัวเองได้ */
+async function dgPdfFromBlocks(blocks, fileName){
+  dgBusy(true, 'กำลังสร้างไฟล์ PDF รอสักครู่');
+  const boxes = [];
+  try {
+    await dgLoadScript(DG_LIB.jspdf);
+    let pdf = null, n = 0;
+    const previews = [], footers = [];
+    for(const bl of blocks){
+      const land = bl.orientation === 'landscape';
+      const pageWmm = land ? 297 : 210, pageHmm = land ? 210 : 297, m = 8;
+      const contentW = pageWmm - m * 2, contentH = pageHmm - m * 2 - 4;   // เหลือท้ายหน้าไว้ใส่เลขหน้า
+      const box = dgStage(bl.html, bl.widthPx, 'dg-stage-pdf ' + (bl.cls || ''));
+      boxes.push(box);
+      await dgNextFrame();
+      const pages = await dgCapturePages(box, Math.floor(bl.widthPx * contentH / contentW));
+      box.remove();
+      for(const c of pages){
+        const img = c.toDataURL('image/jpeg', 0.8);
+        if(!pdf) pdf = new window.jspdf.jsPDF({orientation: bl.orientation, unit: 'mm', format: 'a4', compress: true});
+        else pdf.addPage('a4', bl.orientation);
+        pdf.addImage(img, 'JPEG', m, m, contentW, Math.min(contentW * c.height / c.width, contentH));
+        footers.push([pageWmm, pageHmm]);
+        n++;
+        if(previews.length < 12) previews.push(img);
+      }
+    }
+    // เลขหน้าใส่ทีหลัง จะได้รู้จำนวนหน้าทั้งหมด
+    footers.forEach(([pw, ph], i) => {
+      pdf.setPage(i + 1); pdf.setFontSize(7); pdf.setTextColor(140);
+      pdf.text(`doctor-insurance.com  ·  ${i + 1}/${n}`, pw / 2, ph - 5, {align: 'center'});
+    });
+    const blob = pdf.output('blob');
+    dgBusy(false);
+    dgOfferFile(blob, dgSafeName(fileName) + '.pdf', {kind: 'pdf', previews, pages: n});
+  } catch(e){
+    console.error('สร้าง PDF ไม่สำเร็จ', e);
+    dgBusy(false);
+    dgToast('สร้างไฟล์ PDF ไม่สำเร็จ ตรวจอินเทอร์เน็ตแล้วลองอีกครั้ง หรือใช้ปุ่มดาวน์โหลดรูปแทน');
+  } finally {
+    boxes.forEach(b => b.remove());
+  }
+}
+
+/** สร้างรูปเดียวจาก HTML */
+async function dgImageFromHtml(html, {widthPx, fileName, cls, fitContent}){
+  dgBusy(true, 'กำลังสร้างรูป รอสักครู่');
+  const box = dgStage(html, widthPx, 'dg-stage-shot ' + (cls || ''));
+  try {
+    if(fitContent){
+      // ตารางคอลัมน์เยอะ ให้รูปกว้างตามตารางจริง ไม่บีบตัวเลขจนล้น
+      await dgNextFrame();
+      const need = Math.max(widthPx, ...[...box.querySelectorAll('table')].map(t => Math.ceil(t.scrollWidth) + 48));
+      box.style.width = Math.min(need, 2600) + 'px';
+    }
+    const canvas = await dgCapture(box, {scale: 2});
+    const blob = await new Promise(r => canvas.toBlob(r, 'image/png'));
+    dgBusy(false);
+    if(!blob) throw new Error('toBlob');
+    dgOfferFile(blob, dgSafeName(fileName) + '.png', {kind: 'image'});
+  } catch(e){
+    console.error('สร้างรูปไม่สำเร็จ', e);
+    dgBusy(false);
+    dgToast('สร้างรูปไม่สำเร็จ ตรวจอินเทอร์เน็ตแล้วลองอีกครั้ง');
+  } finally {
+    box.remove();
+  }
+}
+
+function dgToast(msg){
+  if(typeof pkgToast === 'function') return pkgToast(msg);
+  alert(msg);
+}
+function dgDownloadBlob(blob, name){
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = name; a.rel = 'noopener';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 60000);
+}
+/** คอมพิวเตอร์ดาวน์โหลดเลย · มือถือขึ้นหน้าต่างให้แตะบันทึก/แชร์ (ต้องเป็นการแตะของผู้ใช้เอง) */
+function dgOfferFile(blob, name, info){
+  if(!dgIsMobile()){ dgDownloadBlob(blob, name); return; }
+  const url = URL.createObjectURL(blob);
+  let file = null;
+  try { file = new File([blob], name, {type: blob.type}); } catch(e){}
+  const canShare = !!(file && navigator.canShare && navigator.canShare({files: [file]}));
+  const isImg = info.kind === 'image';
+  const ov = document.createElement('div');
+  ov.className = 'dg-dl-ov';
+  ov.innerHTML = `<div class="dg-dl-box" role="dialog" aria-modal="true">
+    <div class="dg-dl-head"><b>${isImg ? 'รูปพร้อมแล้ว' : 'ไฟล์ PDF พร้อมแล้ว'}</b>
+      <button type="button" class="dg-dl-x" aria-label="ปิด">×</button></div>
+    <div class="dg-dl-btns">
+      ${canShare ? `<button type="button" class="btn dg-dl-share">${isImg ? 'บันทึกรูป / แชร์' : 'บันทึกไฟล์ / แชร์'}</button>` : ''}
+      <button type="button" class="btn ${canShare ? 'btn-ghost ' : ''}dg-dl-save">ดาวน์โหลด</button>
+      ${isImg ? '' : '<button type="button" class="btn btn-ghost dg-dl-open">เปิดไฟล์</button>'}
+    </div>
+    <p class="dg-dl-hint">${isImg
+      ? 'ถ้ากดแล้วไม่มีอะไรเกิดขึ้น (เช่นเปิดเว็บจาก LINE หรือ Facebook) ให้กดค้างที่รูปด้านล่าง แล้วเลือกบันทึกรูปภาพ'
+      : (dgIsInApp()
+        ? 'เปิดเว็บจาก LINE หรือ Facebook อาจดาวน์โหลด PDF ไม่ได้ ให้กดเมนู แล้วเลือกเปิดในเบราว์เซอร์ (Safari หรือ Chrome) หรือกดค้างที่รูปแต่ละหน้าด้านล่างเพื่อบันทึกเป็นรูป'
+        : 'ถ้าดาวน์โหลดไม่ขึ้น ให้กดเปิดไฟล์ แล้วใช้ปุ่มแชร์ของเบราว์เซอร์บันทึก')}</p>
+    <div class="dg-dl-prev">${isImg
+      ? `<img src="${url}" alt="">`
+      : (info.previews || []).map((p, i) => `<img src="${p}" alt="หน้า ${i + 1}">`).join('')}</div>
+  </div>`;
+  const close = () => { ov.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000); };
+  ov.addEventListener('click', e => { if(e.target === ov) close(); });
+  ov.querySelector('.dg-dl-x').onclick = close;
+  ov.querySelector('.dg-dl-save').onclick = () => dgDownloadBlob(blob, name);
+  const sh = ov.querySelector('.dg-dl-share');
+  if(sh) sh.onclick = async () => {
+    try { await navigator.share({files: [file], title: name}); }
+    catch(e){ if(e && e.name !== 'AbortError') dgDownloadBlob(blob, name); }
+  };
+  const op = ov.querySelector('.dg-dl-open');
+  if(op) op.onclick = () => { window.open(url, '_blank'); };
+  document.body.appendChild(ov);
+}
+
+/* ---------- เนื้อหาของรูป ---------- */
+function dgShotFoot(){
+  return `<div class="dg-shot-foot">${plannerEscapeHtml(CONTENT_CREDIT)} · <span>สร้างเมื่อ</span> <span data-noi18n>${new Date().toLocaleString(i18nEN() ? 'en-GB' : 'th-TH')}</span><br>
+    <span>ตัวเลขคำนวณจากตารางอัตราเบี้ยของบริษัท ใช้ประกอบการตัดสินใจเบื้องต้น ความคุ้มครองจริงเป็นไปตามกรมธรรม์</span></div>`;
+}
+/** รูปตารางเบี้ยในหน้าคำนวณ: ตารางครบทุกปีและทุกคอลัมน์ พร้อมยอดลดหย่อนภาษีปีแรก */
+function exportPremiumTableImage(){
+  const table = document.querySelector('#tableWrap table:not(.tax-items)');
+  if(!table){ alert('กรุณาคำนวณตารางเบี้ยก่อนดาวน์โหลดครับ'); return; }
+  const inp = readInputs();
+  const mainLabel = mainPlanDisplayName(inp.mainPlan, inp.mainCapital);
+  const paymentInfo = paymentFrequencyInfo(inp.paymentFrequency);
+  const meta = `<span>เพศ${inp.gender === 'm' ? 'ชาย' : 'หญิง'}</span> · <span>อายุเริ่มทำสัญญา</span> ${inp.entryAge} <span>ปี</span>`
+    + ` · <span>ขั้นอาชีพ</span> ${plannerEscapeHtml(inp.occupationClass)} · <span>งวดชำระ</span> <span>${plannerEscapeHtml(paymentInfo.label)}</span>`
+    + ` · <span>ทุนประกันสัญญาหลัก</span> ${fmt(inp.mainCapital)} <span>บาท</span>`;
+  const t = table.cloneNode(true);
+  t.removeAttribute('style');
+  t.querySelectorAll('[style]').forEach(e => e.removeAttribute('style'));
+  const tax = lastCalcTax && lastCalcTax.rows.length ? taxSummaryHtml(lastCalcTax, {compact: true}) : '';
+  const html = `<div class="dg-shot-head"><div class="dg-shot-kick">ตารางเบี้ยประกัน</div>
+      <div class="dg-shot-title">${plannerEscapeHtml(mainLabel)}</div><div class="dg-shot-meta">${meta}</div></div>
+    <div class="print-doc">${t.outerHTML}</div>
+    ${tax}
+    <div class="dg-shot-note">${plannerEscapeHtml(RIDER_PREMIUM_ADJUST_NOTE)}</div>
+    ${dgShotFoot()}`;
+  const box = html.replace(/<details class="tax-more">[\s\S]*?<\/details>/, '').replace(' <span class="tax-hint">ยอดของแต่ละปีอยู่ในคอลัมน์สีเขียวท้ายตารางเบี้ย</span>', '');
+  dgImageFromHtml(box, {widthPx: 900, fitContent: true,
+    fileName: `ตารางเบี้ย-${mainLabel}-อายุ${inp.entryAge}`});
+}
+/** รูปหน้าเปรียบเทียบแผน: ความคุ้มครองทุกหมวด + สรุปเบี้ย (ตารางเบี้ยรายปีของแต่ละแผนอยู่ใน PDF) */
+function pkgExportImage(){
+  const results = pkgComputeAll();
+  if(!results.some(r => r.T && !r.issues.length)) return pkgToast('ยังไม่มีแผนที่ผ่านเงื่อนไขให้ดาวน์โหลด');
+  const prof = pkgProfileText();
+  const html = `<div class="pkg-print dg-shot-pkg">
+      <div class="pkg-p-head"><div class="pkg-p-kick"><span>เปรียบเทียบแผนประกัน</span> ${results.length} <span>แผน</span></div>
+        <div class="pkg-p-title">ตารางเปรียบเทียบความคุ้มครอง</div><div class="pkg-p-prof">${prof}</div></div>
+      ${pkgCoverageTable(results, true)}
+      <p class="pkg-p-note">– = ไม่มีผลประโยชน์นี้ในแผน · ความคุ้มครองจริงเป็นไปตามเงื่อนไขในกรมธรรม์</p>
+      <div class="pkg-p-head dg-shot-sub"><div class="pkg-p-title">เบี้ยรวมต่อปี ณ อายุต่าง ๆ และยอดรวมที่จ่าย</div></div>
+      ${pkgSummaryTable(results)}
+    </div>${dgShotFoot()}`;
+  dgImageFromHtml(html, {widthPx: 960, fileName: `เปรียบเทียบแผน-${results.length}แผน`});
 }
 
 /* ย่อขนาดอักษรจนตารางกว้างพอดีพื้นที่พิมพ์จริง
@@ -22045,6 +22403,7 @@ function renderPkgComparePage(){
     <div class="content-card">
       <div class="pkg-head-row"><h2>ตารางเปรียบเทียบความคุ้มครอง</h2>
         <div class="tx-try-btns"><button type="button" class="btn" onclick="pkgExportPdf()"${ok.length ? '' : ' disabled'}>ดาวน์โหลด PDF</button>
+          <button type="button" class="btn" onclick="pkgExportImage()"${ok.length ? '' : ' disabled'}>ดาวน์โหลดรูป</button>
           <button type="button" class="btn btn-ghost" onclick="pkgClearAll()">ล้างทุกแผน</button></div></div>
       <p class="meta">${pkgProfileText()}</p>
       <div class="pkg-scroll">${pkgCoverageTable(results)}</div>
@@ -22090,6 +22449,15 @@ function pkgExportPdf(){
       <div class="pkg-p-foot">${plannerEscapeHtml(CONTENT_CREDIT)} · <span>โทร</span> 085-231-2027 · <span>สร้างเมื่อ</span> <span data-noi18n>${new Date().toLocaleString(i18nEN() ? 'en-GB' : 'th-TH')}</span></div>
     </div>`;
   host.querySelectorAll('.mini-link, .faq-inline-link').forEach(e => e.replaceWith(document.createTextNode(e.textContent)));
+  if(dgUseFilePdf()){
+    const secs = [...host.querySelectorAll('.pkg-print > section')];
+    const foot = host.querySelector('.pkg-p-foot');
+    const blocks = secs.map((sec, i) => ({html: `<div class="pkg-print">${sec.outerHTML}${i === secs.length - 1 && foot ? foot.outerHTML : ''}</div>`,
+      orientation: 'portrait', widthPx: 760, cls: 'dg-stage-pkg'}));
+    host.innerHTML = '';
+    dgPdfFromBlocks(blocks, `เปรียบเทียบแผน-${results.length}แผน`);
+    return;
+  }
   document.documentElement.style.setProperty('--pdf-foot', JSON.stringify((window.I18N ? I18N.t(PDF_DISCLAIMER) : PDF_DISCLAIMER) + ' · doctor-insurance.com'));
   document.body.classList.add('dg-printing');
   const cleanup = () => {
