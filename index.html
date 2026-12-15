@@ -5419,7 +5419,7 @@ html.lang-en .ai-plan-card.recommended::before{content:"Top pick";}
 
 
 <script>
-const DATA_VERSION = '2026-12-15a';   // bump เมื่อแก้ไฟล์ใน data/ เพื่อบังคับให้โหลดใหม่
+const DATA_VERSION = '2026-12-15b';   // bump เมื่อแก้ไฟล์ใน data/ เพื่อบังคับให้โหลดใหม่
 const ratesRequest = new XMLHttpRequest();
 ratesRequest.open("GET", "/data/premium-rates.json?v=" + DATA_VERSION, false);
 ratesRequest.send(null);
@@ -8784,6 +8784,7 @@ function exportPremiumTableImage(){
     fileName: `ตารางเบี้ย-${mainLabel}-อายุ${inp.entryAge}`});
 }
 /** รูปหน้าเปรียบเทียบแผน: ความคุ้มครองทุกหมวด + สรุปเบี้ย (ตารางเบี้ยรายปีของแต่ละแผนอยู่ใน PDF) */
+const PKG_SHOT_MAX_AGE = 80;   // รูปหน้าเปรียบเทียบ แสดงเบี้ยถึงอายุนี้พอ ที่เหลือดูใน PDF
 function pkgExportImage(){
   const results = pkgComputeAll();
   if(!results.some(r => r.T && !r.issues.length)) return pkgToast('ยังไม่มีแผนที่ผ่านเงื่อนไขให้ดาวน์โหลด');
@@ -8793,8 +8794,9 @@ function pkgExportImage(){
         <div class="pkg-p-title">ตารางเปรียบเทียบความคุ้มครอง</div><div class="pkg-p-prof">${prof}</div></div>
       ${pkgCoverageTable(results, true)}
       <p class="pkg-p-note">– = ไม่มีผลประโยชน์นี้ในแผน · ความคุ้มครองจริงเป็นไปตามเงื่อนไขในกรมธรรม์</p>
-      <div class="pkg-p-head dg-shot-sub"><div class="pkg-p-title">เบี้ยรวมต่อปี ณ อายุต่าง ๆ และยอดรวมที่จ่าย</div></div>
-      ${pkgSummaryTable(results)}
+      <div class="pkg-p-head dg-shot-sub"><div class="pkg-p-title">เบี้ยรวมต่อปี อายุปัจจุบันและทุก 5 ปี ถึงอายุ 80</div></div>
+      ${pkgSummaryTable(results, {maxAge: PKG_SHOT_MAX_AGE})}
+      <p class="pkg-p-note">ตารางเบี้ยรายปีครบทุกปีจนครบสัญญาอยู่ในไฟล์ PDF</p>
     </div>${dgShotFoot()}`;
   dgImageFromHtml(html, {widthPx: 960, fileName: `เปรียบเทียบแผน-${results.length}แผน`});
 }
@@ -22176,10 +22178,12 @@ function pkgPlanHead(r, i, forPrint){
 }
 
 /* สรุปเบี้ยรวมต่อปี ณ อายุสำคัญ และยอดรวมที่จ่ายถึงอายุต่าง ๆ (บวกจากตารางเบี้ยจริงของแต่ละแผน) */
-function pkgSummaryTable(results){
+/** opts.maxAge: รูปสำหรับแปะแชตตัดตารางไว้ที่อายุนี้ (เช่น 80) จะได้ไม่ยาวเกิน ส่วน PDF/หน้าเว็บแสดงถึงอายุสุดท้าย */
+function pkgSummaryTable(results, opts = {}){
   const ok = results.filter(r => r.T && !r.issues.length);
   if(!ok.length) return '';
-  const start = Math.min(...ok.map(r => r.T.entryAge)), end = Math.max(...ok.map(r => r.T.endAge));
+  const start = Math.min(...ok.map(r => r.T.entryAge));
+  const end = Math.max(start, Math.min(Math.max(...ok.map(r => r.T.endAge)), opts.maxAge || Infinity));
   const ages = [start];
   for(let a = Math.ceil((start + 1) / 5) * 5; a < end; a += 5) ages.push(a);
   if(!ages.includes(end)) ages.push(end);
