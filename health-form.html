@@ -649,6 +649,15 @@ $('#next').addEventListener('click',()=>{const bad=validate();if(bad){bad.scroll
 $('#prev').addEventListener('click',()=>showStep(cur-1));
 function validateAll(){for(let i=0;i<STEPS.length;i++){STEPS.forEach((st,k)=>st.classList.toggle('hidden',k!==i));refresh();const bad=validate();if(bad){showStep(i);validate();setTimeout(()=>bad.scrollIntoView({behavior:'smooth',block:'center'}),350);return bad;}}showStep(cur);return null;}
 
+
+/* ข้อมูลดิบสำหรับวางลงใบคำขอจริง (PDF) */
+function collectRaw(){const vis2=el=>!el.closest('.hidden:not(.step)');const V={};
+  [...F.elements].forEach(e=>{if(!e.name||e.closest('[data-rep]'))return;if(e.type==='radio'){if(e.checked)V[e.name]=e.value;else if(!(e.name in V))V[e.name]='';}else if(e.type==='checkbox')V[e.name]=e.checked;else V[e.name]=vis2(e)?e.value:'';});
+  const kv=box=>{const o={};$$('[data-k]',box).forEach(i=>{if(i.matches('input,select,textarea'))o[i.dataset.k]=i.type==='checkbox'?i.checked:i.value.trim();});return o;};
+  const lists={};['q5','q6','q61'].forEach(k=>{lists[k]=$$(`input[data-lk="${k}"]:checked`).filter(vis2).map(c=>{const d=$$(`[data-list="${k}"] .detail`).find(x=>x.dataset.item===c.value);return Object.assign({name:c.value},d?kv(d):{});});});
+  ['q10d','polStat','purpose','hobby'].forEach(k=>lists[k]=$$(`input[data-lk="${k}"]:checked`).map(c=>c.value));
+  const rep={};['q7','q8','q9','crs','ben'].forEach(k=>rep[k]=$$(`[data-rep="${k}"] .rep-item`).filter(vis2).map(kv));
+  return {v:V,lists,rep};}
 /* show/hide */
 function refresh(){
   $$('[data-show]').forEach(el=>{const [n,v]=el.dataset.show.split('=');const inp=F.elements[n];let on;
@@ -746,10 +755,23 @@ function collect(){
 }
 
 /* submit */
+
+/* ===== ใบคำขอจริง (PDF) : โหลดไลบรารีเมื่อกดส่งเท่านั้น ===== */
+const loadJs=src=>new Promise((ok,no)=>{const sc=document.createElement('script');sc.src=src;sc.onload=ok;sc.onerror=()=>no(new Error('load '+src));document.head.appendChild(sc);});
+async function makeAppPdf(){
+  if(!window.PDFLib)await loadJs('https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js');
+  if(!window.fontkit)await loadJs('https://cdn.jsdelivr.net/npm/@pdf-lib/fontkit@1.1.1/dist/fontkit.umd.min.js');
+  if(!window.buildAppPdf)await loadJs('/public/forms/appfill.js?v=1');
+  const [tpl,fnt]=await Promise.all(['/public/forms/mtl-app-form.pdf','/public/forms/Sarabun-Regular.ttf'].map(u=>fetch(u).then(r=>{if(!r.ok)throw new Error(u+' '+r.status);return r.arrayBuffer();})));
+  const bytes=await buildAppPdf(collectRaw(),tpl,fnt,window.PDFLib,window.fontkit);
+  let bin='';for(let i=0;i<bytes.length;i+=0x8000)bin+=String.fromCharCode.apply(null,bytes.subarray(i,i+0x8000));
+  return btoa(bin);}
 F.addEventListener('submit',async e=>{e.preventDefault();$('#sendErr').style.display='none';
   const bad=validateAll();if(bad)return;
   if(F.website.value)return; // spam bot
-  const payload=collect();const btn=$('#btn');btn.disabled=true;btn.textContent='กำลังส่ง...';
+  const payload=collect();const btn=$('#btn');btn.disabled=true;btn.textContent='กำลังเตรียมใบคำขอ...';
+  try{payload.appPdf=await Promise.race([makeAppPdf(),new Promise((_,r)=>setTimeout(()=>r(new Error('timeout')),25000))]);}catch(err){payload.appPdfError=String(err&&err.message||err);}
+  btn.textContent='กำลังส่ง...';
   try{
     if(ENDPOINT.startsWith('PASTE'))throw new Error('ยังไม่ได้ตั้งค่า ENDPOINT');
     await fetch(ENDPOINT,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(payload)});
