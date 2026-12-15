@@ -88,6 +88,10 @@
       "destination": "/index.html"
     },
     {
+      "source": "/health-form",
+      "destination": "/health-form.html"
+    },
+    {
       "source": "/((?!api/|brochures/|data/|plan-covers/|favicon|robots|sitemap).*[^.][^/]*)",
       "destination": "/index.html"
     }

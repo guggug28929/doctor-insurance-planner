@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>แบบสอบถามประวัติสุขภาพ | หมอกึ๊ก DoctorInsurance</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/kanit@5/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/kanit@5/500.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/prompt@5/400.css">
+<style>
+:root{--pink:#e5007e;--pink-d:#b80065;--pink-l:#fde6f2;--ink:#2b2b2b;--mute:#6b6b6b;--line:#e8dbe2;--bg:#fbf7f9;--err:#c62828}
+*{box-sizing:border-box}
+body{margin:0;font-family:Prompt,system-ui,sans-serif;color:var(--ink);background:var(--bg);font-size:16px;line-height:1.55}
+header{background:linear-gradient(135deg,var(--pink),var(--pink-d));color:#fff;padding:22px 18px 26px}
+header h1{font-family:Kanit,sans-serif;font-weight:500;font-size:22px;margin:0 0 4px}
+header p{margin:0;opacity:.92;font-size:14px}
+main{max-width:720px;margin:-14px auto 40px;padding:0 12px}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:12px}
+.card h2{font-family:Kanit,sans-serif;font-weight:500;font-size:18px;margin:0 0 10px;color:var(--pink-d)}
+.q{border-top:1px solid var(--line);padding:14px 0}
+.q:first-of-type{border-top:0;padding-top:4px}
+.qt{font-weight:500;margin-bottom:8px}
+.qt .n{display:inline-block;min-width:26px;color:var(--pink)}
+.req{color:var(--err)}
+.hint{font-size:13px;color:var(--mute);background:var(--pink-l);border-radius:8px;padding:6px 10px;margin:4px 0 10px}
+.pills{display:flex;gap:8px;flex-wrap:wrap}
+.pills label{flex:1 1 140px;border:1.5px solid var(--line);border-radius:999px;padding:9px 12px;text-align:center;cursor:pointer;background:#fff;user-select:none}
+.pills input{display:none}
+.pills input:checked+span{color:#fff}
+.pills label:has(input:checked){background:var(--pink);border-color:var(--pink);color:#fff}
+.sub{margin:12px 0 0 6px;padding-left:12px;border-left:3px solid var(--pink-l)}
+.field{margin:10px 0}
+.field>span{display:block;font-size:14px;margin-bottom:4px}
+input[type=text],input[type=tel],input[type=number],input[type=date],select,textarea{width:100%;font:inherit;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:#fff}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--pink)}
+.unit{display:flex;gap:8px;align-items:center}
+.unit input{flex:1}.unit em{font-style:normal;color:var(--mute);white-space:nowrap;font-size:14px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grp{font-size:14px;color:var(--pink-d);margin:12px 0 6px;font-weight:500}
+.checks{display:grid;grid-template-columns:1fr;gap:6px}
+@media(min-width:560px){.checks{grid-template-columns:1fr 1fr}}
+.checks label{display:flex;gap:8px;align-items:flex-start;border:1px solid var(--line);border-radius:10px;padding:8px 10px;cursor:pointer;background:#fff}
+.checks label:has(input:checked){border-color:var(--pink);background:var(--pink-l)}
+.checks input{accent-color:var(--pink);margin-top:4px}
+.detail{background:#fff8fc;border:1px solid #f3c6de;border-radius:12px;padding:10px 12px;margin:8px 0}
+.detail h4{margin:0 0 4px;font-size:15px;color:var(--pink-d);font-weight:500}
+.rep-item{position:relative}
+.rm{position:absolute;top:8px;right:8px;border:0;background:none;color:var(--mute);font-size:13px;cursor:pointer;text-decoration:underline}
+.add{border:1.5px dashed var(--pink);color:var(--pink);background:#fff;border-radius:10px;padding:9px;width:100%;font:inherit;cursor:pointer;margin-top:4px}
+.bmi{font-size:14px;color:var(--mute);margin-top:4px}
+.err{color:var(--err);font-size:13px;margin-top:4px;display:none}
+.invalid .err{display:block}
+.invalid input,.invalid select,.invalid textarea{border-color:var(--err)}
+.invalid>.pills label,.invalid>.checks{outline:1px solid var(--err);outline-offset:3px;border-radius:10px}
+.warn{font-size:13px;background:#fff4e5;border:1px solid #ffd59e;border-radius:10px;padding:10px 12px;color:#6d4c00}
+.consent label{display:flex;gap:10px;align-items:flex-start;margin:10px 0;font-size:14px}
+.consent input{accent-color:var(--pink);margin-top:5px;width:18px;height:18px;flex:none}
+button.submit{width:100%;background:var(--pink);color:#fff;border:0;border-radius:12px;padding:14px;font:500 17px Kanit,sans-serif;cursor:pointer}
+button.submit:disabled{opacity:.6}
+.hidden{display:none!important}
+.hp{position:absolute;left:-9999px}
+.done{text-align:center;padding:30px 16px}
+.done h2{font-family:Kanit;color:var(--pink-d)}
+footer{text-align:center;font-size:12px;color:var(--mute);padding:0 12px 30px}
+</style>
+</head>
+<body>
+<header>
+  <h1>แบบสอบถามประวัติสุขภาพ</h1>
+  <p>ใช้ประกอบการพิจารณาก่อนยื่นใบคำขอเอาประกันภัย เมืองไทยประกันชีวิต · หมอกึ๊ก DoctorInsurance</p>
+</header>
+
+<main>
+<form id="f" novalidate>
+<input class="hp" type="text" name="website" tabindex="-1" autocomplete="off">
+
+<div class="card">
+  <h2>ข้อมูลผู้ขอเอาประกันภัย</h2>
+  <div class="field" data-req><span>ชื่อ-นามสกุล <b class="req">*</b></span><input type="text" name="fullname" autocomplete="name"><div class="err">กรุณากรอกชื่อ-นามสกุล</div></div>
+  <div class="row2">
+    <div class="field" data-req><span>วันเกิด <b class="req">*</b></span><input type="date" name="dob"><div class="err">กรุณาระบุวันเกิด</div></div>
+    <div class="field" data-req><span>เพศ <b class="req">*</b></span><select name="sex"><option value="">- เลือก -</option><option>ชาย</option><option>หญิง</option></select><div class="err">กรุณาเลือกเพศ</div></div>
+  </div>
+  <div class="row2">
+    <div class="field" data-req><span>เบอร์โทร <b class="req">*</b></span><input type="tel" name="phone" inputmode="tel" autocomplete="tel"><div class="err">กรุณากรอกเบอร์โทร</div></div>
+    <div class="field"><span>LINE ID</span><input type="text" name="line"></div>
+  </div>
+  <div class="field"><span>อาชีพ / ลักษณะงาน</span><input type="text" name="occupation"></div>
+</div>
+
+<div class="card">
+  <h2>คำถามสุขภาพ</h2>
+  <div class="warn">กรุณาตอบตามความจริงทุกข้อ การปกปิดข้อเท็จจริงอาจเป็นเหตุให้บริษัทปฏิเสธการจ่ายเงินตามสัญญาประกันชีวิต (ป.พ.พ. มาตรา 865) ถ้าไม่แน่ใจข้อไหน ให้ตอบ "เคย" แล้วเล่ารายละเอียดไว้ หมอจะช่วยดูให้</div>
+
+  <div class="q">
+    <div class="row2">
+      <div class="field" data-req><span>น้ำหนัก <b class="req">*</b></span><div class="unit"><input type="number" name="weight" inputmode="decimal" step="0.1" min="1"><em>กก.</em></div><div class="err">กรุณากรอกน้ำหนัก</div></div>
+      <div class="field" data-req><span>ส่วนสูง <b class="req">*</b></span><div class="unit"><input type="number" name="height" inputmode="decimal" step="0.1" min="30"><em>ซม.</em></div><div class="err">กรุณากรอกส่วนสูง</div></div>
+    </div>
+    <div class="bmi" id="bmi"></div>
+  </div>
+
+  <!-- 1 -->
+  <div class="q" id="q1">
+    <div class="qt"><span class="n">1</span>ในรอบ 6 เดือนที่ผ่านมา น้ำหนักตัวของท่านเปลี่ยนแปลงหรือไม่? <b class="req">*</b></div>
+    <div class="hint">กรณีน้ำหนักเพิ่มขึ้นหรือลดลงตั้งแต่ 2 กิโลกรัมขึ้นไป กรุณาระบุสาเหตุ</div>
+    <div class="field" data-radio="q1"><div class="pills"><label><input type="radio" name="q1" value="ไม่เปลี่ยน"><span>ไม่เปลี่ยน</span></label><label><input type="radio" name="q1" value="เปลี่ยน"><span>เปลี่ยน</span></label></div><div class="err">กรุณาตอบข้อนี้</div></div>
+    <div class="sub hidden" data-show="q1=เปลี่ยน">
+      <div class="field" data-radio="q1dir"><span>1.1 น้ำหนักเพิ่มขึ้นหรือลดลง <b class="req">*</b></span><div class="pills"><label><input type="radio" name="q1dir" value="เพิ่มขึ้น"><span>+ เพิ่มขึ้น</span></label><label><input type="radio" name="q1dir" value="ลดลง"><span>- ลดลง</span></label></div><div class="err">กรุณาเลือก</div></div>
+      <div class="field" data-req><span>จำนวน <b class="req">*</b></span><div class="unit"><input type="number" name="q1kg" inputmode="decimal" step="0.1" min="0"><em>กก.</em></div><div class="err">กรุณาระบุจำนวนกิโลกรัม</div></div>
+      <div class="field" data-req><span>1.2 สาเหตุที่น้ำหนักเปลี่ยนแปลง <b class="req">*</b></span><select name="q1cause"><option value="">- กรุณาระบุ -</option></select><div class="err">กรุณาเลือกสาเหตุ</div></div>
+      <div class="field hidden" data-req data-show="q1cause=อื่นๆ"><span>ระบุสาเหตุ <b class="req">*</b></span><input type="text" name="q1causeOther"><div class="err">กรุณาระบุสาเหตุ</div></div>
+    </div>
+  </div>
+
+  <!-- 2 -->
+  <div class="q">
+    <div class="qt"><span class="n">2</span>ท่านดื่มหรือเคยดื่มเครื่องดื่มที่มีแอลกอฮอล์เป็นประจำหรือไม่? <b class="req">*</b></div>
+    <div class="hint">เน้นพฤติกรรมที่ดื่มเป็นประจำ เช่น ปริมาณ ความถี่ และระยะเวลาของการดื่ม</div>
+    <div class="field" data-radio="q2"><div class="pills"><label><input type="radio" name="q2" value="ไม่ดื่ม/ไม่เคยดื่ม"><span>ไม่ดื่ม/ไม่เคยดื่ม</span></label><label><input type="radio" name="q2" value="ดื่ม/เคยดื่ม"><span>ดื่ม/เคยดื่ม</span></label></div><div class="err">กรุณาตอบข้อนี้</div></div>
+    <div class="sub hidden" data-show="q2=ดื่ม/เคยดื่ม">
+      <div class="field" data-req><span>2.1 ชนิด <b class="req">*</b></span><select name="q2type"><option value="">- กรุณาระบุ -</option><option>เบียร์</option><option>ไวน์</option><option>เหล้า</option><option>สาโท</option></select><div class="err">กรุณาเลือกชนิด</div></div>
+      <div class="row2">
+        <div class="field" data-req><span>2.2 ปริมาณ <b class="req">*</b></span><div class="unit"><input type="number" name="q2qty" inputmode="decimal" step="0.1" min="0"><em>ขวด/ครั้ง</em></div><div class="err">กรุณาระบุ</div></div>
+        <div class="field" data-req><span>2.3 ดื่มมานาน <b class="req">*</b></span><div class="unit"><input type="number" name="q2yrs" inputmode="decimal" step="0.5" min="0"><em>ปี</em></div><div class="err">กรุณาระบุ</div></div>
+      </div>
+      <div class="field" data-req><span>2.4 ความถี่ <b class="req">*</b></span><div class="unit"><input type="number" name="q2freq" inputmode="decimal" step="0.5" min="0"><em>ครั้ง/สัปดาห์</em></div><div class="err">กรุณาระบุ</div></div>
+      <div class="field"><span>2.5 เลิกดื่ม เมื่อ</span><div class="checks" style="grid-template-columns:1fr"><label><input type="checkbox" name="q2quit" value="เลิกดื่มแล้ว"><span>เลิกดื่มแล้ว</span></label></div></div>
+      <div class="field hidden" data-req data-show="q2quit"><span>วันที่เลิกดื่ม <b class="req">*</b></span><input type="date" name="q2quitDate"><div class="err">กรุณาระบุวันที่เลิก</div></div>
+    </div>
+  </div>
+
+  <!-- 3 -->
+  <div class="q">
+    <div class="qt"><span class="n">3</span>ท่านสูบหรือเคยสูบบุหรี่ หรือยาสูบชนิดอื่นหรือไม่? <b class="req">*</b></div>
+    <div class="hint">บุหรี่และยาสูบ หมายรวมถึงไปป์ ซิการ์ บุหรี่ไฟฟ้า บารากู่ ยาเส้นหรือยาปรุง ยานัตถุ์ เป็นต้น</div>
+    <div class="field" data-radio="q3"><div class="pills"><label><input type="radio" name="q3" value="ไม่สูบ/ไม่เคยสูบ"><span>ไม่สูบ/ไม่เคยสูบ</span></label><label><input type="radio" name="q3" value="สูบ/เคยสูบ"><span>สูบ/เคยสูบ</span></label></div><div class="err">กรุณาตอบข้อนี้</div></div>
+    <div class="sub hidden" data-show="q3=สูบ/เคยสูบ">
+      <div class="row2">
+        <div class="field" data-req><span>3.1 ปริมาณ <b class="req">*</b></span><div class="unit"><input type="number" name="q3qty" inputmode="decimal" step="1" min="0"><em>มวน/วัน</em></div><div class="err">กรุณาระบุ</div></div>
+        <div class="field" data-req><span>3.2 สูบมานาน <b class="req">*</b></span><div class="unit"><input type="number" name="q3yrs" inputmode="decimal" step="0.5" min="0"><em>ปี</em></div><div class="err">กรุณาระบุ</div></div>
+      </div>
+      <div class="field"><span>3.3 เลิกสูบ เมื่อ</span><div class="checks" style="grid-template-columns:1fr"><label><input type="checkbox" name="q3quit" value="เลิกสูบแล้ว"><span>เลิกสูบแล้ว</span></label></div></div>
+      <div class="field hidden" data-req data-show="q3quit"><span>วันที่เลิกสูบ <b class="req">*</b></span><input type="date" name="q3quitDate"><div class="err">กรุณาระบุวันที่เลิก</div></div>
+    </div>
+  </div>
+
+  <!-- 4 -->
+  <div class="q">
+    <div class="qt"><span class="n">4</span>ท่านเสพหรือเคยเสพยาเสพติด หรือสารเสพติดหรือไม่? <b class="req">*</b></div>
+    <div class="hint">เช่น มอร์ฟีน เฮโรอีน ยาบ้า กัญชา ยาไอซ์ ยาอี รวมทั้งสารระเหย เช่น ทินเนอร์ กาว น้ำมันรถ สเปรย์ ป๊อปเปอร์ เป็นต้น</div>
+    <div class="field" data-radio="q4"><div class="pills"><label><input type="radio" name="q4" value="ไม่เสพ/ไม่เคยเสพ"><span>ไม่เสพ/ไม่เคยเสพ</span></label><label><input type="radio" name="q4" value="เสพ/เคยเสพ"><span>เสพ/เคยเสพ</span></label></div><div class="err">กรุณาตอบข้อนี้</div></div>
+    <div class="sub hidden" data-show="q4=เสพ/เคยเสพ">
+      <div class="field" data-req><span>4.1 ชนิด <b class="req">*</b></span><select name="q4type"><option value="">- กรุณาระบุ -</option></select><div class="err">กรุณาเลือกชนิด</div></div>
+      <div class="row2">
+        <div class="field" data-req><span>4.2 ปริมาณ <b class="req">*</b></span><input type="number" name="q4qty" inputmode="decimal" step="0.1" min="0"><div class="err">กรุณาระบุ</div></div>
+        <div class="field" data-req><span>หน่วย <b class="req">*</b></span><select name="q4unit"><option value="">- เลือกชนิดก่อน -</option></select><div class="err">กรุณาเลือกหน่วย</div></div>
+      </div>
+      <div class="row2">
+        <div class="field" data-req><span>4.3 เสพมานาน <b class="req">*</b></span><div class="unit"><input type="number" name="q4yrs" inputmode="decimal" step="0.5" min="0"><em>ปี</em></div><div class="err">กรุณาระบุ</div></div>
+        <div class="field" data-req><span>4.4 ความถี่ <b class="req">*</b></span><div class="unit"><input type="number" name="q4freq" inputmode="decimal" step="0.5" min="0"><em>ครั้ง/สัปดาห์</em></div><div class="err">กรุณาระบุ</div></div>
+      </div>
+      <div class="field"><span>4.5 เลิกเสพ เมื่อ</span><div class="checks" style="grid-template-columns:1fr"><label><input type="checkbox" name="q4quit" value="เลิกเสพแล้ว"><span>เลิกเสพแล้ว</span></label></div></div>
+      <div class="field hidden" data-req data-show="q4quit"><span>วันที่เลิกเสพ <b class="req">*</b></span><input type="date" name="q4quitDate"><div class="err">กรุณาระบุวันที่เลิก</div></div>
+    </div>
+  </div>
+
+  <!-- 5 -->
+  <div class="q" id="q5wrap">
+    <div class="qt"><span class="n">5</span>ท่านเคยมี หรือกำลังมีอาการ ดังต่อไปนี้หรือไม่? <b class="req">*</b></div>
+    <div class="hint">กรณีเคยเป็นและรักษาหายแล้ว ควรต้องระบุข้อมูลโดยละเอียด</div>
+    <div class="field" data-radio="q5"><div class="pills"><label><input type="radio" name="q5" value="ไม่เคย/ไม่มี"><span>ไม่เคย/ไม่มี</span></label><label><input type="radio" name="q5" value="เคย/มี"><span>เคย/มี</span></label></div><div class="err">กรุณาตอบข้อนี้</div></div>
+    <div class="sub hidden" data-show="q5=เคย/มี"><div class="hint">ทำเครื่องหมายอาการที่เคยมีหรือกำลังมี (เลือกได้มากกว่า 1 ข้อ) แล้วกรอกรายละเอียดของแต่ละอาการ</div><div data-list="q5"></div></div>
+  </div>
+
+  <!-- 6 -->
+  <div class="q">
+    <div class="qt"><span class="n">6</span>ท่านเคยได้รับการวินิจฉัย หรือรับการรักษา หรือตั้งข้อสังเกตจากแพทย์ว่าป่วยเป็นโรค ตามรายการท้ายคำถามนี้หรือไม่? <b class="req">*</b></div>
+    <div class="hint">กรณีเคยเป็นและรักษาหายแล้ว ควรต้องระบุข้อมูลโดยละเอียด</div>
+    <div class="field" data-radio="q6"><div class="pills"><label><input type="radio" name="q6" value="ไม่เคย"><span>ไม่เคย</span></label><label><input type="radio" name="q6" value="เคย"><span>เคย</span></label></div><div class="err">กรุณาตอบข้อนี้</div></div>
+    <div class="sub hidden" data-show="q6=เคย"><div class="hint">ทำเครื่องหมายโรคที่เคยเป็น (เลือกได้มากกว่า 1 ข้อ) แล้วกรอกรายละเอียดของแต่ละโรค</div><div data-list="q6"></div></div>
+  </div>
+
+  <!-- 6.1 (Q080) -->
+  <div class="q">
+    <div class="qt"><span class="n">6.1</span>(เพิ่มเติม สำหรับสัญญาเพิ่มเติมสุขภาพหรือโรคร้ายแรง) ท่านเคยได้รับการวินิจฉัย หรือรับการรักษา หรือตั้งข้อสังเกตจากแพทย์ว่ามีอาการหรือป่วยเป็นโรค ตามรายการท้ายคำถามนี้หรือไม่? <b class="req">*</b></div>
+    <div class="field" data-radio="q61"><div class="pills"><label><input type="radio" name="q61" value="ไม่เคย/ไม่มี"><span>ไม่เคย/ไม่มี</span></label><label><input type="radio" name="q61" value="เคย/มี"><span>เคย/มี</span></label></div><div class="err">กรุณาตอบข้อนี้</div></div>
+    <div class="sub hidden" data-show="q61=เคย/มี"><div class="hint">ทำเครื่องหมายอาการหรือโรค (เลือกได้มากกว่า 1 ข้อ) แล้วกรอกรายละเอียด</div><div data-list="q61"></div></div>
+  </div>
+
+  <!-- 7 -->
+  <div class="q">
+    <div class="qt"><span class="n">7</span>ภายในระยะเวลา 5 ปีที่ผ่านมา ท่านเคยบาดเจ็บ หรือเจ็บป่วยจนต้องเข้ารับการรักษาในโรงพยาบาล หรือเคยได้รับการตรวจสุขภาพ หรือการตรวจเพื่อวินิจฉัยโรค (เช่น ความดันโลหิต ตรวจปัสสาวะ เอ็กซเรย์ ตรวจเลือด MRI อัลตราซาวด์ ส่องกล้อง แมมโมแกรม คลื่นไฟฟ้าหัวใจ ตรวจชิ้นเนื้อ ตรวจด้วยเครื่องมือพิเศษ หรือการตรวจแบบอื่น) หรือรับการผ่าตัด หรือการแนะนำจากแพทย์แผนปัจจุบันหรือแพทย์ทางเลือกเพื่อรับการรักษาใดๆ หรือไม่? <b class="req">*</b></div>
+    <div class="hint">รวมการตรวจสุขภาพประจำปีด้วย ถ้าเคยตรวจ ให้ตอบ "เคย" แล้วเพิ่มรายการ</div>
+    <div class="field" data-radio="q7"><div class="pills"><label><input type="radio" name="q7" value="ไม่เคย"><span>ไม่เคย</span></label><label><input type="radio" name="q7" value="เคย"><span>เคย</span></label></div><div class="err">กรุณาตอบข้อนี้</div></div>
+    <div class="sub hidden" data-show="q7=เคย"><div data-rep="q7"></div><button type="button" class="add" data-add="q7">+ เพิ่มรายการ</button></div>
+  </div>
+
+  <!-- 8 -->
+  <div class="q">
+    <div class="qt"><span class="n">8</span>ท่านมีประกันชีวิตหรือประกันสุขภาพหรือประกันอุบัติเหตุ หรือกำลังขอเอาประกันภัยดังกล่าวไว้กับบริษัทนี้หรือบริษัทอื่นหรือไม่? <b class="req">*</b></div>
+    <div class="field" data-radio="q8"><div class="pills"><label><input type="radio" name="q8" value="ไม่มี"><span>ไม่มี</span></label><label><input type="radio" name="q8" value="มี"><span>มี</span></label></div><div class="err">กรุณาตอบข้อนี้</div></div>
+    <div class="sub hidden" data-show="q8=มี"><div data-rep="q8"></div><button type="button" class="add" data-add="q8">+ เพิ่มบริษัท</button></div>
+  </div>
+
+  <!-- 9 -->
+  <div class="q">
+    <div class="qt"><span class="n">9</span>ท่านเคยถูกปฏิเสธ เลื่อนการรับประกันภัย เพิ่มอัตราเบี้ยประกันภัย เปลี่ยนแปลงเงื่อนไข สำหรับการขอเอาประกันภัย หรือการขอกลับคืนสู่สถานะเดิม หรือการขอต่ออายุของกรมธรรม์ จากบริษัทนี้หรือบริษัทอื่นหรือไม่? <b class="req">*</b></div>
+    <div class="field" data-radio="q9"><div class="pills"><label><input type="radio" name="q9" value="ไม่เคย"><span>ไม่เคย</span></label><label><input type="radio" name="q9" value="เคย"><span>เคย</span></label></div><div class="err">กรุณาตอบข้อนี้</div></div>
+    <div class="sub hidden" data-show="q9=เคย"><div data-rep="q9"></div><button type="button" class="add" data-add="q9">+ เพิ่มรายการ</button></div>
+  </div>
+
+  <!-- 10 -->
+  <div class="q">
+    <div class="qt"><span class="n">10</span>บุคคลในครอบครัว (บิดา มารดา สามี ภรรยา พี่น้องร่วมบิดาและ/หรือมารดา) ของท่าน เคยได้รับการวินิจฉัยจากแพทย์ว่าเป็นหรือเคยเป็นโรคเหล่านี้หรือไม่? <b class="req">*</b></div>
+    <div class="field" data-radio="q10"><div class="pills"><label><input type="radio" name="q10" value="ไม่เป็น"><span>ไม่เป็น</span></label><label><input type="radio" name="q10" value="เป็น"><span>เป็น</span></label></div><div class="err">กรุณาตอบข้อนี้</div></div>
+    <div class="sub hidden" data-show="q10=เป็น">
+      <div class="field" data-minone="q10d"><div class="checks" id="q10checks"></div><div class="err">กรุณาเลือกอย่างน้อย 1 โรค</div></div>
+      <div class="field"><span>ใครเป็น (เช่น บิดา-เบาหวาน, มารดา-มะเร็งเต้านม)</span><input type="text" name="q10who"></div>
+    </div>
+  </div>
+
+  <!-- 11 -->
+  <div class="q">
+    <div class="qt"><span class="n">11</span>ข้อมูลเพิ่มเติมที่ต้องการแจ้ง (ถ้ามี)</div>
+    <div class="field"><textarea name="q11" rows="3" placeholder="เช่น ยาที่กินประจำ ผลตรวจล่าสุด หรือเรื่องที่ไม่แน่ใจว่าต้องแจ้งไหม"></textarea></div>
+  </div>
+</div>
+
+<div class="card consent">
+  <h2>ยืนยันและให้ความยินยอม</h2>
+  <div class="field" data-check><label><input type="checkbox" name="truth"><span>ข้าพเจ้ายืนยันว่าข้อมูลข้างต้นเป็นความจริงตามที่ข้าพเจ้าทราบ <b class="req">*</b></span></label><div class="err">กรุณายืนยัน</div></div>
+  <div class="field" data-check><label><input type="checkbox" name="pdpa"><span>ข้าพเจ้ายินยอมให้ นพ.หนึ่งบุรุษ เทียมถนอม (ตัวแทนประกันชีวิต ใบอนุญาตเลขที่ 6601072160) เก็บและใช้ข้อมูลสุขภาพข้างต้น ซึ่งเป็นข้อมูลส่วนบุคคลที่มีความอ่อนไหวตาม พ.ร.บ.คุ้มครองข้อมูลส่วนบุคคล พ.ศ. 2562 เพื่อประเมินและจัดทำใบคำขอเอาประกันภัยกับบริษัท เมืองไทยประกันชีวิต จำกัด (มหาชน) เท่านั้น และทราบว่าสามารถขอถอนความยินยอมหรือให้ลบข้อมูลได้ทุกเมื่อ ทางโทร 085-231-2027 หรือ LINE: nuengburut <b class="req">*</b></span></label><div class="err">ต้องให้ความยินยอมก่อนส่งข้อมูล</div></div>
+  <p class="hint">แบบสอบถามนี้ใช้คัดกรองเบื้องต้นเท่านั้น ไม่ใช่ใบคำขอเอาประกันภัย ท่านยังต้องตรวจทานคำตอบในใบคำขอจริงและลงนามด้วยตนเอง</p>
+  <button type="submit" class="submit" id="btn">ส่งข้อมูลให้หมอกึ๊ก</button>
+  <div class="err" id="sendErr" style="text-align:center;margin-top:10px"></div>
+</div>
+</form>
+
+<div class="card done hidden" id="done">
+  <h2>ส่งข้อมูลเรียบร้อยแล้ว</h2>
+  <p>ขอบคุณครับ หมอกึ๊กจะดูประวัติสุขภาพและติดต่อกลับโดยเร็ว</p>
+  <p class="hint">ถ้ามีเรื่องเพิ่มเติม ทักได้ที่ LINE: nuengburut หรือโทร 085-231-2027</p>
+</div>
+</main>
+<footer>หมอกึ๊ก DoctorInsurance · ตัวแทนประกันชีวิต เมืองไทยประกันชีวิต · ใบอนุญาต 6601072160</footer>
+
+<script>
+/* ===== ตั้งค่า: วาง URL ของ Google Apps Script Web App ที่ deploy แล้ว ===== */
+const ENDPOINT = 'https://script.google.com/macros/s/AKfycbyclOjQq9VgDJm3tSv-CJhUBXwmwY3A5qSePQG582-l1mBJTTCbyAL2HvPwpjw_0W5p_g/exec';
+
+/* ===== ตัวเลือกจาก New SalesTool (เมืองไทยประกันชีวิต) ===== */
+const STATUS = ['ยังมีอาการอยู่','ดีขึ้น ยังติดตามการรักษาอยู่','หายเป็นปกติ'];
+const W_CAUSE = [['ทานอาหารเพิ่มขึ้น','เพิ่มขึ้น'],['ไม่ได้ออกกำลังกาย','เพิ่มขึ้น'],['ตั้งครรภ์','เพิ่มขึ้น'],['เติบโตตามวัย','เพิ่มขึ้น'],['ควบคุมอาหาร','ลดลง'],['ออกกำลังกาย','ลดลง'],['พักผ่อนน้อย','ลดลง'],['คลอดบุตร','ลดลง'],['ดูแลผู้ป่วย','ลดลง'],['อื่นๆ','*']];
+const DRUG = {'ยาบ้า':['กรัม','มิลลิกรัม','เม็ด','มวน','บ้อง','ซีซี.(มล.)'],'กัญชา':['กรัม','มิลลิกรัม','กระป๋อง','มวน','บ้อง'],'เฮโรอีน':['กรัม','มิลลิกรัม','มวน','ซีซี.(มล.)'],'ยาไอซ์':['กรัม','มิลลิกรัม','เม็ด'],'ยาอี':['กรัม','มิลลิกรัม','เม็ด'],'มอร์ฟีน':['กรัม','มิลลิกรัม','ซีซี.(มล.)'],'ฝิ่น':['กรัม','มวน','บ้อง'],'โคเคน':['กรัม','มิลลิกรัม','มวน','บ้อง','ซีซี.(มล.)'],'ทินเนอร์/กาว':['กระป๋อง','หลอด']};
+const LISTS = {
+  q5:{dateLabel:'วัน/เดือน/ปี ที่เริ่มมีอาการ',statusLabel:'อาการปัจจุบัน',hospital:false,groups:[
+    ['',['การมองเห็นผิดปกติ','กล้ามเนื้ออ่อนแรง','มีพัฒนาการช้า','ปวดศีรษะรุนแรงเรื้อรัง','ร่างกายสูญเสียประสาทรับความรู้สึก','ไอเรื้อรัง','ไอเป็นเลือด','เหนื่อยง่ายผิดปกติ','เจ็บหรือแน่นหน้าอก','ใจสั่น','ปวดท้องเรื้อรัง','อาเจียนหรือถ่ายเป็นเลือด','ท้องมาน','ท้องเสียเรื้อรัง','มีเลือดปนในปัสสาวะ','ปวดข้อเรื้อรัง','เคยพยายามทำร้ายร่างกายตนเอง','จ้ำเลือด','คลำพบก้อนเนื้อ']],
+    ['อาการในระหว่าง 6 เดือนที่ผ่านมา',['อาการอ่อนเพลีย','ไข้เรื้อรัง','โรคผิวหนังเรื้อรัง']],
+    ['เฉพาะสตรี',['กำลังตั้งครรภ์','โรคแทรกซ้อน หรือภาวะแทรกซ้อนในการตั้งครรภ์และคลอดบุตร','เลือดออกผิดปกติทางช่องคลอด'],'หญิง']]},
+  q6:{dateLabel:'วัน/เดือน/ปี ที่ได้รับการวินิจฉัย/การรักษา/ตั้งข้อสังเกตโดยแพทย์',statusLabel:'ผลการวินิจฉัย/การรักษา และอาการปัจจุบัน',hospital:true,groups:[
+    ['กลุ่มโรคสมอง',['โรคหลอดเลือดในสมอง','โรคอัมพฤกษ์/โรคอัมพาต','โรคพาร์กินสัน','โรคความจำเสื่อม','โรคชัก']],
+    ['กลุ่มโรคหู คอ จมูกและปอด',['โรคปอดหรือปอดอักเสบ','โรควัณโรค','โรคหอบหืด']],
+    ['กลุ่มโรคหัวใจและหลอดเลือด',['โรคความดันโลหิตสูง','โรคหัวใจ','โรคหลอดเลือด']],
+    ['กลุ่มโรคระบบทางเดินอาหาร',['โรคแผลในทางเดินอาหาร','โรคตับหรือทางเดินน้ำดี','โรคพิษสุราเรื้อรัง','ดีซ่าน','ม้ามโต','โรคตับอ่อนอักเสบ']],
+    ['กลุ่มโรคไต',['โรคไต','โรคนิ่ว']],
+    ['กลุ่มโรคกระดูกและกล้ามเนื้อ',['โรคข้ออักเสบ','โรคเก๊าท์']],
+    ['กลุ่มโรคต่อมไร้ท่อ',['โรคเบาหวาน','โรคไทรอยด์']],
+    ['กลุ่มโรคจิตเวช',['โรคจิตเวช','โรคซึมเศร้า']],
+    ['กลุ่มโรคอื่นๆ',['เนื้องอก ก้อนหรือถุงน้ำ','โรคมะเร็ง','โรคต่อมน้ำเหลืองโต','โรคเอสแอลอี','โรคเอดส์ หรือ ภูมิคุ้มกันบกพร่อง','โรคกามโรค (ภายใน 2 ปี)','พิการทางร่างกาย','โรคเลือด','โรคหนังแข็ง']]]},
+  q61:{dateLabel:'วัน/เดือน/ปี ที่ได้รับการวินิจฉัย/การรักษา/ตั้งข้อสังเกตโดยแพทย์',statusLabel:'ผลการวินิจฉัย/การรักษา และอาการปัจจุบัน',hospital:true,groups:[
+    ['',['ปวดศีรษะไมเกรน','ภูมิแพ้','ติดเชื้อในหูชั้นกลาง','ต่อมทอนซิลอักเสบเรื้อรัง','ไซนัสอักเสบ','หลอดลมอักเสบเรื้อรัง','กรดไหลย้อน','ถุงน้ำดีอักเสบ','ไส้เลื่อน','ริดสีดวงทวาร','ฝีคัณฑสูตร','กระดูกสันหลังเคลื่อน/คด/เสื่อม','หมอนรองกระดูกเคลื่อนหรือทับเส้นประสาท','ข้อเสื่อม','เส้นเอ็นอักเสบเรื้อรัง','เยื่อบุโพรงมดลูกเจริญผิดที่','ออทิสติก','สมาธิสั้น']]]}
+};
+const FAMILY = ['โรคหัวใจ','โรคหลอดเลือดในสมอง','โรคมะเร็ง','โรคเบาหวาน','โรคไต','โรคความดันโลหิตสูง','การพยายามฆ่าตัวตาย','อาการป่วยทางจิต','โรคเลือด','โรคไวรัสตับอักเสบ','โรคเอดส์ (HIV)'];
+const Q7_TYPES = ['ตรวจสุขภาพ','ตรวจชิ้นเนื้อ','ตรวจเอ็กซเรย์','ตรวจคลื่นไฟฟ้าหัวใจ','ตรวจเลือด','ตรวจด้วยเครื่องมือพิเศษอื่น ๆ','ตรวจเอ็มอาร์ไอ (MRI)','ตรวจอัลตราซาวด์','ตรวจโดยการส่องกล้อง','ตรวจแมมโมแกรม','บาดเจ็บที่','เจ็บป่วยเป็น','ผ่าตัด','อื่นๆ'];
+const Q7_NEED_DETAIL = ['บาดเจ็บที่','เจ็บป่วยเป็น','ผ่าตัด','อื่นๆ'];
+const TEST_RESULT = ['ปกติ','ผิดปกติ','ไม่ทราบ'];
+const BIOPSY = ['ผลชิ้นเนื้อชนิดปกติ','ผลชิ้นเนื้อชนิดร้ายแรง','ไม่ทราบผลชิ้นเนื้อ'];
+/* ผลการตรวจ/รักษา ข้อ 7 ตามประเภท (ตรวจสอบใน NST ครบทั้ง 14 ประเภท) */
+function q7Results(t){if(!t)return [];if(t==='ตรวจชิ้นเนื้อ')return ['ผลชิ้นเนื้อชนิดปกติ','ผลชิ้นเนื้อชนิดร้ายแรง','ไม่ทราบ'];if(t==='ผ่าตัด')return STATUS.flatMap(s=>BIOPSY.map(b=>s+' '+b));if(t.startsWith('ตรวจ'))return TEST_RESULT;return STATUS;}
+const COMPANIES = ['เมืองไทยประกันชีวิต','ไทยประกันชีวิต','เอไอเอ (AIA)','กรุงเทพประกันชีวิต','อลิอันซ์ อยุธยา / อลิอันซ์ ซี.พี. ประกันชีวิต','กรุงไทย-แอกซ่า ประกันชีวิต','เอฟดับบลิวดี ประกันชีวิต','แมนูไลฟ์ ประกันชีวิต','พรูเด็นเชียล ประกันชีวิต','ไทยสมุทรประกันชีวิต','ไทยพาณิชย์ประกันชีวิต','ทิพยประกันชีวิต','อาคเนย์ประกันชีวิต','ฟิลลิปประกันชีวิต','โตเกียวมารีนประกันชีวิต','เจนเนอราลี่ ประกันชีวิต','ชับบ์ไลฟ์','สหประกันชีวิต','ซัมซุง ประกันชีวิต','ไทยคาร์ดิฟ ประกันชีวิต','บางกอกสหประกันชีวิต','ที ไลฟ์ ประกันชีวิต','แรบบิท ประกันชีวิต','เคดับบลิวไอ ประกันชีวิต','ประกันกลุ่ม/สวัสดิการบริษัท'];
+const REJECT_REASON = ['จากน้ำหนักส่วนสูงไม่อยู่ในเกณฑ์','จากปัญหาสุขภาพ','จากสาเหตุอื่นๆ'];
+
+/* ===== helpers ===== */
+const $ = (s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc = s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const opts = (arr,ph='- กรุณาระบุ -')=>`<option value="">${ph}</option>`+arr.map(o=>`<option>${esc(o)}</option>`).join('');
+const F = $('#f');
+let uid=0;
+
+/* datalist for companies */
+document.body.insertAdjacentHTML('beforeend',`<datalist id="cos">${COMPANIES.map(c=>`<option value="${esc(c)}">`).join('')}</datalist>`);
+
+/* weight cause / drug selects */
+function fillCause(){const dir=(F.q1dir.value)||'';const sel=F.q1cause;const cur=sel.value;sel.innerHTML=opts(W_CAUSE.filter(([n,d])=>!dir||d==='*'||d===dir).map(x=>x[0]));if([...sel.options].some(o=>o.value===cur))sel.value=cur;}
+F.q4type.innerHTML=opts(Object.keys(DRUG));
+function fillUnit(){const t=F.q4type.value;const cur=F.q4unit.value;F.q4unit.innerHTML=t?opts(DRUG[t],'- เลือกหน่วย -'):'<option value="">- เลือกชนิดก่อน -</option>';if(DRUG[t]&&DRUG[t].includes(cur))F.q4unit.value=cur;}
+fillCause();
+
+/* checkbox lists with per-item detail */
+function detailHTML(key,name){const L=LISTS[key];const id='d'+(++uid);
+  let h=`<div class="detail" data-item="${esc(name)}"><h4>${esc(name)}</h4>`;
+  if(key==='q5'&&name==='กำลังตั้งครรภ์'){
+    h+=`<div class="field" data-req><span>อายุครรภ์ <b class="req">*</b></span><div class="unit"><input type="number" data-k="ga" min="1" max="10" inputmode="numeric"><em>เดือน</em></div><div class="err">กรุณาระบุอายุครรภ์</div></div>`;
+  }
+  h+=`<div class="field" data-req><span>${L.dateLabel} <b class="req">*</b></span><input type="date" data-k="date"><div class="err">กรุณาระบุวันที่ (จำวันไม่ได้ ให้ใส่วันที่ 1 ของเดือนนั้น)</div></div>
+  <div class="field" data-req><span>${L.statusLabel} <b class="req">*</b></span><select data-k="status">${opts(STATUS)}</select><div class="err">กรุณาเลือก</div></div>`;
+  if(L.hospital){h+=`<div class="field" data-req><span>สถานพยาบาลที่วินิจฉัย/รักษา <b class="req">*</b></span><input type="text" data-k="hospital" placeholder="เช่น โรงพยาบาลศิริราช"><div class="err">กรุณาระบุสถานพยาบาล</div></div>
+  <div class="field"><span>ชื่อแพทย์ (ถ้าทราบ)</span><input type="text" data-k="doctor"></div>`;}
+  h+=`<div class="field"><span>การรักษา / ยาที่ใช้ / รายละเอียดเพิ่มเติม</span><textarea rows="2" data-k="note" placeholder="เช่น กินยาวันละ 1 เม็ด, ผ่าตัดปี 2565, ค่าน้ำตาลล่าสุด"></textarea></div></div>`;
+  return h;}
+function buildList(key){const L=LISTS[key];const box=$(`[data-list="${key}"]`);let h='';
+  L.groups.forEach(([g,items,sex],gi)=>{h+=`<div data-sex="${sex||''}" class="${sex?'hidden':''}">${g?`<div class="grp">${esc(g)}</div>`:''}<div class="checks">`+items.map(n=>`<label><input type="checkbox" data-lk="${key}" value="${esc(n)}"><span>${esc(n)}</span></label>`).join('')+`</div><div class="gdet" data-details="${key}"></div></div>`;});
+  box.innerHTML=`<div class="field" data-minone="${key}">${h}<div class="err">กรุณาเลือกอย่างน้อย 1 รายการ</div></div>`;}
+['q5','q6','q61'].forEach(buildList);
+$('#q10checks').innerHTML=FAMILY.map(n=>`<label><input type="checkbox" data-lk="q10d" value="${esc(n)}"><span>${esc(n)}</span></label>`).join('');
+
+document.addEventListener('change',e=>{const t=e.target;
+  if(t.dataset.lk&&LISTS[t.dataset.lk]){const key=t.dataset.lk;const d=$('.gdet',t.closest('[data-sex]'));
+    if(t.checked){d.insertAdjacentHTML('beforeend',detailHTML(key,t.value));}
+    else{$$('.detail',d).filter(x=>x.dataset.item===t.value).forEach(x=>x.remove());}}
+  if(t.name==='q1dir')fillCause();
+  if(t.name==='q4type')fillUnit();
+  if(t.name==='sex')$$('[data-sex="หญิง"]').forEach(el=>{const on=t.value==='หญิง';el.classList.toggle('hidden',!on);if(!on)$$('input',el).forEach(c=>{if(c.checked){c.checked=false;c.dispatchEvent(new Event('change',{bubbles:true}))}})});
+  if(t.name==='q7type'){const it=t.closest('.rep-item');const r=$('[data-k="result"]',it);r.innerHTML=opts(q7Results(t.value));
+    const df=$('[data-k="detail"]',it).closest('.field');const need=Q7_NEED_DETAIL.includes(t.value);df.toggleAttribute('data-req',need);$('span b',df).classList.toggle('hidden',!need);}
+  refresh();validateLive(t);
+});
+document.addEventListener('input',e=>{if(['weight','height'].includes(e.target.name))bmi();validateLive(e.target);});
+
+/* repeaters */
+const REP={
+  q7:()=>`<div class="field" data-req><span>ประเภท <b class="req">*</b></span><select name="q7type" data-k="type">${opts(Q7_TYPES)}</select><div class="err">กรุณาเลือกประเภท</div></div>
+    <div class="field"><span>รายละเอียด <b class="req hidden">*</b></span><input type="text" data-k="detail" placeholder="เช่น ข้อเท้าแพลง, ผ่าตัดไส้ติ่ง, ไข้เลือดออก"><div class="err">กรุณาระบุรายละเอียด</div></div>
+    <div class="field" data-req><span>วัน/เดือน/ปี ที่ได้รับการตรวจ/รักษา <b class="req">*</b></span><input type="date" data-k="date"><div class="err">กรุณาระบุวันที่ (จำวันไม่ได้ ให้ใส่วันที่ 1 ของเดือนนั้น)</div></div>
+    <div class="field" data-req><span>ผลการตรวจ/รักษา <b class="req">*</b></span><select data-k="result"><option value="">- เลือกประเภทก่อน -</option></select><div class="err">กรุณาเลือกผล</div></div>
+    <div class="field" data-req><span>สถานพยาบาลที่ตรวจ/รักษา <b class="req">*</b></span><input type="text" data-k="hospital"><div class="err">กรุณาระบุสถานพยาบาล</div></div>
+    <div class="field"><span>ชื่อแพทย์ (ถ้าทราบ)</span><input type="text" data-k="doctor"></div>
+    <div class="field"><span>ผลที่ผิดปกติ / หมายเหตุ</span><input type="text" data-k="note" placeholder="เช่น ไขมันสูงเล็กน้อย หมอให้คุมอาหาร"></div>`,
+  q8:()=>`<div class="field" data-req><span>บริษัท <b class="req">*</b></span><input type="text" list="cos" data-k="company" placeholder="พิมพ์หรือเลือกชื่อบริษัท"><div class="err">กรุณาระบุบริษัท</div></div>
+    <div class="row2"><div class="field"><span>ทุนประกันชีวิต (บาท)</span><input type="number" inputmode="numeric" data-k="life"></div>
+    <div class="field"><span>ทุนโรคร้ายแรง (บาท)</span><input type="number" inputmode="numeric" data-k="ci"></div></div>
+    <div class="row2"><div class="field"><span>ทุนอุบัติเหตุ (บาท)</span><input type="number" inputmode="numeric" data-k="pa"></div>
+    <div class="field"><span>ค่าชดเชยรายวัน (บาท)</span><input type="number" inputmode="numeric" data-k="hb"></div></div>
+    <div class="field" data-req><span>ขณะนี้สัญญามีผลบังคับหรือไม่ <b class="req">*</b></span><select data-k="status">${opts(['มีผลบังคับใช้','ไม่มีผลบังคับใช้'])}</select><div class="err">กรุณาเลือก</div></div>
+    <div class="field"><span>มีประกันสุขภาพ (ค่ารักษา) ด้วยไหม / หมายเหตุ</span><input type="text" data-k="note" placeholder="เช่น เหมาจ่าย 1 ล้าน, ประกันกลุ่มบริษัท"></div>`,
+  q9:()=>`<div class="field" data-req><span>บริษัท <b class="req">*</b></span><input type="text" list="cos" data-k="company"><div class="err">กรุณาระบุบริษัท</div></div>
+    <div class="field" data-req><span>สาเหตุ <b class="req">*</b></span><select data-k="reason">${opts(REJECT_REASON)}</select><div class="err">กรุณาเลือกสาเหตุ</div></div>
+    <div class="field" data-req><span>เมื่อใด <b class="req">*</b></span><input type="date" data-k="date"><div class="err">กรุณาระบุวันที่ (จำวันไม่ได้ ให้ใส่วันที่ 1 ของเดือนนั้น)</div></div>
+    <div class="field"><span>ผลที่ได้ / รายละเอียด</span><input type="text" data-k="note" placeholder="เช่น เพิ่มเบี้ย, ยกเว้นโรคกรดไหลย้อน"></div>`};
+function addRep(k){const box=$(`[data-rep="${k}"]`);const n=box.children.length+1;box.insertAdjacentHTML('beforeend',`<div class="detail rep-item"><h4>รายการที่ ${n}</h4>${n>1?'<button type="button" class="rm">ลบ</button>':''}${REP[k]()}</div>`);}
+document.addEventListener('click',e=>{if(e.target.dataset.add)addRep(e.target.dataset.add);if(e.target.classList.contains('rm')){const box=e.target.closest('[data-rep]');e.target.closest('.rep-item').remove();$$('.rep-item h4',box).forEach((h,i)=>h.textContent='รายการที่ '+(i+1));}});
+
+/* show/hide */
+function refresh(){
+  $$('[data-show]').forEach(el=>{const [n,v]=el.dataset.show.split('=');const inp=F.elements[n];let on;
+    if(v===undefined){on=inp&&inp.checked;}else{const val=inp instanceof RadioNodeList?inp.value:(inp&&inp.value);on=val===v;}
+    el.classList.toggle('hidden',!on);
+    if(on){const rep=$('[data-rep]',el);if(rep&&!rep.children.length)addRep(rep.dataset.rep);}});
+}
+function bmi(){const w=+F.weight.value,h=+F.height.value/100;$('#bmi').textContent=(w&&h)?`BMI ${(w/h/h).toFixed(1)}`:'';}
+refresh();
+
+/* validation */
+const visible = el=>!el.closest('.hidden');
+function fieldOK(fd){
+  if(fd.hasAttribute('data-radio'))return !!F.elements[fd.dataset.radio].value;
+  if(fd.hasAttribute('data-minone'))return $$(`input[data-lk="${fd.dataset.minone}"]`).some(c=>c.checked&&visible(c));
+  if(fd.hasAttribute('data-check'))return $('input',fd).checked;
+  if(fd.hasAttribute('data-req')){const i=$('input,select,textarea',fd);return i&&String(i.value).trim()!=='';}
+  return true;}
+function validateLive(t){const fd=t.closest&&t.closest('.field');if(fd&&fd.classList.contains('invalid')&&fieldOK(fd))fd.classList.remove('invalid');}
+function validate(){let first=null;$$('.field').forEach(fd=>{if(!visible(fd)){fd.classList.remove('invalid');return}const ok=fieldOK(fd);fd.classList.toggle('invalid',!ok);if(!ok&&!first)first=fd;});return first;}
+
+/* collect */
+const v=n=>{const e=F.elements[n];return e?(e instanceof RadioNodeList?e.value:e.value).trim():''};
+const fmtD=s=>{if(!s)return '';const [y,m,d]=s.split('-');return `${d}/${m}/${+y+543}`};
+function items(box,map){return $$('.detail',box).map(d=>{const o={};$$('[data-k]',d).forEach(i=>o[i.dataset.k]=i.value.trim());return map(o,d)});}
+function collect(){
+  const S=[];const flags=[];
+  const w=+v('weight'),h=+v('height');const b=(w&&h)?(w/((h/100)**2)):0;
+  S.push({title:'ข้อมูลผู้ขอเอาประกันภัย',rows:[['ชื่อ-นามสกุล',v('fullname')],['วันเกิด',fmtD(v('dob'))],['เพศ',v('sex')],['เบอร์โทร',v('phone')],['LINE ID',v('line')],['อาชีพ',v('occupation')]]});
+  const r=[['น้ำหนัก',w+' กก.'],['ส่วนสูง',h+' ซม.'],['BMI',b?b.toFixed(1):'']];
+  if(b&&(b>=30||b<17))flags.push(`BMI ${b.toFixed(1)}`);
+  r.push(['1. น้ำหนักเปลี่ยนใน 6 เดือน',v('q1')]);
+  if(v('q1')==='เปลี่ยน'){r.push(['   1.1',`${v('q1dir')} ${v('q1kg')} กก.`],['   1.2 สาเหตุ',v('q1cause')==='อื่นๆ'?'อื่นๆ: '+v('q1causeOther'):v('q1cause')]);}
+  r.push(['2. แอลกอฮอล์',v('q2')]);
+  if(v('q2')==='ดื่ม/เคยดื่ม'){r.push(['   รายละเอียด',`${v('q2type')} ${v('q2qty')} ขวด/ครั้ง, ${v('q2freq')} ครั้ง/สัปดาห์, ดื่มมา ${v('q2yrs')} ปี`+(F.q2quit.checked?`, เลิกแล้วเมื่อ ${fmtD(v('q2quitDate'))}`:'')]);flags.push('ดื่มแอลกอฮอล์'+(F.q2quit.checked?' (เลิกแล้ว)':''));}
+  r.push(['3. บุหรี่/ยาสูบ',v('q3')]);
+  if(v('q3')==='สูบ/เคยสูบ'){r.push(['   รายละเอียด',`${v('q3qty')} มวน/วัน, สูบมา ${v('q3yrs')} ปี`+(F.q3quit.checked?`, เลิกแล้วเมื่อ ${fmtD(v('q3quitDate'))}`:'')]);flags.push('สูบบุหรี่'+(F.q3quit.checked?' (เลิกแล้ว)':''));}
+  r.push(['4. สารเสพติด',v('q4')]);
+  if(v('q4')==='เสพ/เคยเสพ'){r.push(['   รายละเอียด',`${v('q4type')} ${v('q4qty')} ${v('q4unit')}, ${v('q4freq')} ครั้ง/สัปดาห์, เสพมา ${v('q4yrs')} ปี`+(F.q4quit.checked?`, เลิกแล้วเมื่อ ${fmtD(v('q4quitDate'))}`:'')]);flags.push('สารเสพติด');}
+  S.push({title:'น้ำหนัก ส่วนสูง และพฤติกรรม (ข้อ 1-4)',rows:r});
+  const listSec=(key,title,ans)=>{const rows=[[title,v(ans)]];
+    items($(`[data-list="${key}"]`),(o,d)=>{const nm=d.dataset.item;const parts=[(o.ga?`ครรภ์ ${o.ga} เดือน · `:'')+`วันที่ ${fmtD(o.date)}`,o.status,o.hospital?`รพ. ${o.hospital}`:'',o.doctor?`แพทย์ ${o.doctor}`:'',o.note].filter(Boolean);rows.push(['   • '+nm,parts.join(' | ')]);if(o.ga)flags.push(`${nm} ${o.ga} เดือน`);else if(o.status&&o.status!=='หายเป็นปกติ')flags.push(`${nm} (${o.status})`);});
+    return rows;};
+  S.push({title:'5. อาการ',rows:listSec('q5','5. เคยมี/กำลังมีอาการ','q5')});
+  S.push({title:'6. โรคตามรายการ',rows:listSec('q6','6. เคยได้รับการวินิจฉัยโรค','q6')});
+  S.push({title:'6.1 อาการ/โรคเพิ่มเติม (สัญญาสุขภาพ/โรคร้ายแรง)',rows:listSec('q61','6.1 เคยมีอาการ/โรค','q61')});
+  const r7=[['7. ตรวจ/รักษา/ผ่าตัด ใน 5 ปี',v('q7')]];
+  if(v('q7')==='เคย')items($('[data-rep="q7"]'),o=>{r7.push(['   • '+o.type+(o.detail?' '+o.detail:''),[`วันที่ ${fmtD(o.date)}`,o.result,`รพ. ${o.hospital}`,o.doctor?`แพทย์ ${o.doctor}`:'',o.note].filter(Boolean).join(' | ')]);if(/ผิดปกติ|ร้ายแรง|^ยังมีอาการ|^ดีขึ้น/.test(o.result))flags.push(`ข้อ 7: ${[o.type,o.detail].filter(Boolean).join(' ')} (${o.result})`);});
+  S.push({title:'7. ประวัติ 5 ปี',rows:r7});
+  const r8=[['8. มีประกันอื่น',v('q8')]];
+  if(v('q8')==='มี')items($('[data-rep="q8"]'),o=>r8.push(['   • '+o.company,[o.life&&`ชีวิต ${o.life}`,o.ci&&`CI ${o.ci}`,o.pa&&`PA ${o.pa}`,o.hb&&`ชดเชยรายวัน ${o.hb}`,o.status,o.note].filter(Boolean).join(' | ')]));
+  const r9=[['9. เคยถูกปฏิเสธ/เพิ่มเบี้ย/ยกเว้น',v('q9')]];
+  if(v('q9')==='เคย'){items($('[data-rep="q9"]'),o=>r9.push(['   • '+o.company,[o.reason,`เมื่อ ${fmtD(o.date)}`,o.note].filter(Boolean).join(' | ')]));flags.push('เคยถูกปฏิเสธ/เพิ่มเบี้ย/ยกเว้น');}
+  S.push({title:'8-9. ประกันเดิม',rows:[...r8,...r9]});
+  const fam=$$('input[data-lk="q10d"]:checked').map(c=>c.value);
+  S.push({title:'10-11. ครอบครัว และข้อมูลเพิ่มเติม',rows:[['10. ประวัติครอบครัว',v('q10')+(fam.length?': '+fam.join(', '):'')],...(v('q10who')?[['   ใครเป็น',v('q10who')]]:[]),['11. ข้อมูลเพิ่มเติม',v('q11')||'-']]});
+  return {name:v('fullname'),phone:v('phone'),flags,sections:S,submittedAt:new Date().toISOString(),consent:F.pdpa.checked};
+}
+
+/* submit */
+F.addEventListener('submit',async e=>{e.preventDefault();$('#sendErr').style.display='none';
+  const bad=validate();if(bad){bad.scrollIntoView({behavior:'smooth',block:'center'});return;}
+  if(F.website.value)return; // spam bot
+  const payload=collect();const btn=$('#btn');btn.disabled=true;btn.textContent='กำลังส่ง...';
+  try{
+    if(ENDPOINT.startsWith('PASTE'))throw new Error('ยังไม่ได้ตั้งค่า ENDPOINT');
+    await fetch(ENDPOINT,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(payload)});
+    F.classList.add('hidden');$('#done').classList.remove('hidden');window.scrollTo({top:0,behavior:'smooth'});
+  }catch(err){const m=$('#sendErr');m.textContent='ส่งไม่สำเร็จ กรุณาลองใหม่ หรือแคปหน้าจอส่งทาง LINE: nuengburut ('+err.message+')';m.style.display='block';btn.disabled=false;btn.textContent='ส่งข้อมูลให้หมอกึ๊ก';}
+});
+</script>
+</body>
+</html>
