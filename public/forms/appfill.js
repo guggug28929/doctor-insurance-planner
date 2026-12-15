@@ -1,12 +1,33 @@
 /* วางข้อมูลลงใบคำขอเอาประกันชีวิตจริงของเมืองไทยประกันชีวิต (แบบที่ 1, 9 หน้า)
    พิกัดเป็น pt วัดจากมุมซ้ายบนของหน้า A4 (595.28 x 841.89) */
 async function buildAppPdf(R, tplBytes, fontBytes, PDFLib, fontkit) {
-  const {PDFDocument, rgb, StandardFonts} = PDFLib;
-  const doc = await PDFDocument.load(tplBytes);
+  const {PDFDocument, rgb, pushGraphicsState, popGraphicsState, rectangle, clip: clipOp, endPath} = PDFLib;
+  const src = await PDFDocument.load(tplBytes);
+  const doc = await PDFDocument.create();
   doc.registerFontkit(fontkit);
   const font = await doc.embedFont(fontBytes, {subset: true});
-  const pages = doc.getPages();
-  const H = 841.89, INK = rgb(0.05, 0.15, 0.55);
+  const H = 841.89, PW = 595.28, INK = rgb(0.05, 0.15, 0.55);
+  /* ทุกอย่างที่วาดบนใบคำขอเก็บเป็นคำสั่งไว้ก่อน แล้วค่อยจัดหน้า (ตารางยืดได้ / ข้อที่ล้นย้ายขึ้นหน้าใหม่ทั้งข้อ) */
+  const ops = []; let curB = null;
+  const op = (p, y, draw) => ops.push({p, b: curB, y, draw});
+  /* ข้อที่มีตาราง: ช่วงของข้อ (y0-y1), แถวเดิมในกระดาษ, แถวต้นแบบที่ใช้ปั๊มเพิ่ม (band) */
+  const BLOCKS = {
+    2: [{id: null, y0: 0, y1: 476}, {id: 'ben', y0: 476, y1: 590, rows: [[531, 546.5], [546.5, 564], [564, 580.5]], band: [546.5, 564]},
+        {id: 'q6', y0: 590, y1: 712, rows: [[656, 670], [670, 687.5], [687.5, 704]], band: [670, 687.5]},
+        {id: 'q7', y0: 712, y1: 820, rows: [[778.5, 795], [795, 812.5]], band: [795, 812.5]}],
+    3: [{id: null, y0: 0, y1: 380}, {id: 'q13', y0: 380, y1: 722, rows: [[654, 673], [673, 692.5], [692.5, 710.5]], band: [673, 692.5]}],
+    4: [{id: 'q14', y0: 8, y1: 350, rows: [[298, 321.5], [321.5, 342]], band: [321.5, 342]},
+        {id: 'q15', y0: 350, y1: 512, rows: [[461.5, 483], [483, 504]], band: [483, 504]},
+        {id: 'q16', y0: 512, y1: 812, rows: [[750, 778.5], [778.5, 800]], band: [778.5, 800]}]};
+  const BI = {}; Object.keys(BLOCKS).forEach(p => BLOCKS[p].forEach(b => { if (b.id) { b.p = +p; b.extra = 0; BI[b.id] = b; } }));
+  const LIMIT = 815, TOP = 22, FOOT = [820, H];
+  /* แถวที่ i ของตาราง: แถวเดิมก่อน แล้วต่อแถวใหม่ลงไป; คืน null ถ้ายาวเกินหนึ่งหน้า */
+  function rowAt(id, i) {
+    const b = BI[id]; if (i < b.rows.length) return b.rows[i];
+    const rh = b.band[1] - b.band[0], k = i - b.rows.length, ext = b.rows[b.rows.length - 1][1];
+    if ((b.y1 - b.y0) + (k + 1) * rh > LIMIT - TOP) return null;
+    b.extra = Math.max(b.extra, k + 1); return [ext + k * rh, ext + (k + 1) * rh];
+  }
   const V = R.v, notes = [];
   const val = k => (V[k] == null ? '' : String(V[k]).trim());
   const MON = ['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
@@ -24,7 +45,7 @@ async function buildAppPdf(R, tplBytes, fontBytes, PDFLib, fontkit) {
     let t = text;
     if (W(t, sz) > w) { while (t.length && W(t + '…', sz) > w) t = t.slice(0, -1); t += '…'; if (o.label) notes.push([o.label, text]); }
     let x = x0 + 1; if (o.center) x = (x0 + x1 - W(t, sz)) / 2;
-    pages[p - 1].drawText(t, {x, y: H - y - (o.box ? 0 : 2), size: sz, font, color: INK});
+    const yy = y + (o.box ? 0 : 2); op(p, yy, (pg, Y) => pg.drawText(t, {x, y: H - Y, size: sz, font, color: INK}));
   }
   /* ข้อความหลายบรรทัดในเซลล์ตาราง */
   function C(p, x0, x1, yTop, yBot, text, label) {
@@ -35,7 +56,7 @@ async function buildAppPdf(R, tplBytes, fontBytes, PDFLib, fontkit) {
       if (lines.length <= max || sz <= 5.5) {
         let ls = lines.slice(0, max); if (lines.length > max) { ls[max - 1] = clip(ls[max - 1] + '…', sz, w); notes.push([label, text]); }
         const total = ls.length * lh; let y = yTop + (h - total) / 2 + sz * 0.95 + 1;
-        ls.forEach(l => { pages[p - 1].drawText(l, {x: x0 + 2, y: H - y, size: sz, font, color: INK}); y += lh; });
+        ls.forEach(l => { op(p, y, (pg, Y) => pg.drawText(l, {x: x0 + 2, y: H - Y, size: sz, font, color: INK})); y += lh; });
         return;
       }
     }
@@ -47,9 +68,9 @@ async function buildAppPdf(R, tplBytes, fontBytes, PDFLib, fontkit) {
     words.forEach(wd => { const t = cur ? cur + ' ' + wd : wd; if (W(t, sz) <= w) cur = t; else { if (cur) out.push(cur); cur = push(wd); } });
     if (cur) out.push(cur); return out;
   }
-  function X(p, x, y) { const pg = pages[p - 1], o = {thickness: 1.4, color: INK};
-    pg.drawLine({start: {x: x - 3.6, y: H - y + 0.2}, end: {x: x - 1, y: H - y - 3}, ...o});
-    pg.drawLine({start: {x: x - 1.2, y: H - y - 3}, end: {x: x + 4.2, y: H - y + 4.2}, ...o}); }
+  function X(p, x, y) { const o = {thickness: 1.4, color: INK}; op(p, y, (pg, Y) => {
+    pg.drawLine({start: {x: x - 3.6, y: H - Y + 0.2}, end: {x: x - 1, y: H - Y - 3}, ...o});
+    pg.drawLine({start: {x: x - 1.2, y: H - Y - 3}, end: {x: x + 4.2, y: H - Y + 4.2}, ...o}); }); }
   const tick = (p, x, y, on) => { if (on) X(p, x, y); };
   /* ตัวอักษรทีละช่อง */
   function boxes(p, xs, y, s) { [...s].forEach((c, i) => { if (xs[i] != null) T(p, xs[i] - 6, xs[i] + 6, y, c, {center: true, size: 10, box: true}); }); }
@@ -123,41 +144,44 @@ async function buildAppPdf(R, tplBytes, fontBytes, PDFLib, fontkit) {
     T(2, 433, 486, 468.5, val('pOcc'), {label: 'อาชีพผู้ชำระเบี้ย'});
     T(2, 539, 578, 468.5, val('pRel'), {label: 'ความสัมพันธ์ผู้ชำระเบี้ย'});
   }
-  // ผู้รับประโยชน์ 3 แถว
+  // ข้อ 5 ผู้รับประโยชน์ (ตารางยืดได้)
+  curB = 'ben';
   const ben = val('benWant') === 'ต้องการระบุ' ? (R.rep.ben || []) : [];
-  const benRows = [[528, 546.5], [546.5, 564], [564, 580.5]];
   const eq = !!V.benEqual;
   ben.forEach((b, i) => {
     const nm = b.type === 'องค์กร' ? b.org : `${b.fname || ''} ${b.lname || ''}`.trim();
     const ad = b.hasAddr ? addrLine({house: b.a_house, moo: b.a_moo, village: b.a_village, soi: b.a_soi, road: b.a_road, tam: b.a_tam, amp: b.a_amp, prov: b.a_prov, zip: b.a_zip}) : '';
     const pct = eq ? 'เท่ากัน' : (b.pct ? b.pct + '%' : '');
-    if (i < 3) { const [a, z] = benRows[i];
+    const r = rowAt('ben', i);
+    if (r) { const [a, z] = r;
       C(2, 38, 162, a, z, nm, 'ผู้รับประโยชน์ ' + (i + 1)); C(2, 190, 251, a, z, b.type === 'องค์กร' ? '' : b.rel, 'ความสัมพันธ์');
       C(2, 357, 524, a, z, ad, 'ที่อยู่ผู้รับประโยชน์ ' + (i + 1)); C(2, 524, 576, a, z, pct, '%');
     } else notes.push(['ผู้รับประโยชน์ลำดับ ' + (i + 1), [nm, b.type, b.rel, pct, ad].filter(Boolean).join(' | ')]);
   });
-  if (val('benWant') === 'ไม่ต้องการระบุ') C(2, 38, 524, 528, 546.5, 'ไม่ประสงค์ระบุผู้รับประโยชน์ (เป็นไปตามเงื่อนไขกรมธรรม์)');
+  if (val('benWant') === 'ไม่ต้องการระบุ') C(2, 38, 524, 531, 546.5, 'ไม่ประสงค์ระบุผู้รับประโยชน์ (เป็นไปตามเงื่อนไขกรมธรรม์)');
   // ข้อ 6 ประกันอื่น
+  curB = 'q6';
   if (val('q8') === 'ไม่มี') X(2, 47, 612.5);
   if (val('q8') === 'มี') { X(2, 103, 612.5);
-    const rows = [[652, 670], [670, 687.5], [687.5, 704]];
     (R.rep.q8 || []).forEach((q, i) => {
-      if (i < 3) { const [a, z] = rows[i];
+      const r = rowAt('q6', i);
+      if (r) { const [a, z] = r;
         C(2, 38, 170, a, z, q.company + (q.note ? ` (${q.note})` : ''), 'ประกันอื่น ' + (i + 1));
         C(2, 170, 245, a, z, q.life); C(2, 245, 330, a, z, q.ci); C(2, 330, 406, a, z, q.pa); C(2, 406, 488, a, z, q.hb); C(2, 488, 576, a, z, q.status);
       } else notes.push(['ประกันอื่นลำดับ ' + (i + 1), [q.company, q.life && 'ชีวิต ' + q.life, q.ci && 'โรคร้ายแรง ' + q.ci, q.pa && 'อุบัติเหตุ ' + q.pa, q.hb && 'ชดเชยรายวัน ' + q.hb, q.status, q.note].filter(Boolean).join(' | ')]);
     });
   }
   // ข้อ 7 ถูกปฏิเสธ
+  curB = 'q7';
   if (val('q9') === 'ไม่เคย') X(2, 46.5, 748.5);
   if (val('q9') === 'เคย') { X(2, 103.5, 748.5);
-    const rows = [[777, 795], [795, 812.5]];
     (R.rep.q9 || []).forEach((q, i) => {
-      if (i < 2) { const [a, z] = rows[i]; C(2, 38, 213, a, z, q.company); C(2, 213, 429, a, z, [q.reason, q.note].filter(Boolean).join(' - '), 'สาเหตุถูกปฏิเสธ'); C(2, 429, 576, a, z, thDate(q.date)); }
+      const r = rowAt('q7', i);
+      if (r) { const [a, z] = r; C(2, 38, 213, a, z, q.company); C(2, 213, 429, a, z, [q.reason, q.note].filter(Boolean).join(' - '), 'สาเหตุถูกปฏิเสธ'); C(2, 429, 576, a, z, thDate(q.date)); }
       else notes.push(['ประวัติถูกปฏิเสธลำดับ ' + (i + 1), [q.company, q.reason, q.note, thDate(q.date)].filter(Boolean).join(' | ')]);
     });
   }
-
+  curB = null;
   /* ===== หน้า 3 : พฤติกรรม ส่วนสูง น้ำหนัก ครอบครัว อาการ ===== */
   // ข้อ 8 สารเสพติด (q4)
   if (val('q4') === 'ไม่เสพ/ไม่เคยเสพ') X(3, 48, 43.5);
@@ -194,17 +218,18 @@ async function buildAppPdf(R, tplBytes, fontBytes, PDFLib, fontkit) {
     T(3, 389, 576, 348.5, fam, {size: 8.5, label: 'โรคในครอบครัว'}); T(3, 38, 576, 369.5, val('q10who'), {size: 8.5, label: 'บุคคลในครอบครัวที่เป็น'});
   }
   // ข้อ 13 อาการ (q5)
+  curB = 'q13';
   const Q13 = {'การมองเห็นผิดปกติ': [56, 476.5], 'กล้ามเนื้ออ่อนแรง': [56, 492.5], 'มีพัฒนาการช้า': [56, 508.5], 'ปวดศีรษะรุนแรงเรื้อรัง': [56, 524.5], 'ร่างกายสูญเสียประสาทรับความรู้สึก': [56, 540.5], 'ไอเรื้อรัง': [56, 556.5], 'ไอเป็นเลือด': [56, 572.5], 'เหนื่อยง่ายผิดปกติ': [56, 588.5], 'เจ็บหรือแน่นหน้าอก': [56, 604.5], 'ใจสั่น': [56, 620.5],
     'ปวดท้องเรื้อรัง': [225, 476.5], 'อาเจียนหรือถ่ายเป็นเลือด': [225, 492.5], 'ท้องมาน': [225, 508.5], 'ท้องเสียเรื้อรัง': [225, 524.5], 'มีเลือดปนในปัสสาวะ': [225, 540.5], 'ปวดข้อเรื้อรัง': [225, 556.5], 'เคยพยายามทำร้ายร่างกายตนเอง': [225, 572.5], 'จ้ำเลือด': [225, 588.5], 'คลำพบก้อนเนื้อ': [225, 604.5],
     'อาการอ่อนเพลีย': [382, 505], 'ไข้เรื้อรัง': [382, 521], 'โรคผิวหนังเรื้อรัง': [382, 537], 'กำลังตั้งครรภ์': [470, 505], 'โรคแทรกซ้อน หรือภาวะแทรกซ้อนในการตั้งครรภ์และคลอดบุตร': [470, 522.5], 'เลือดออกผิดปกติทางช่องคลอด': [470, 569]};
   if (val('q5') === 'ไม่เคย/ไม่มี') X(3, 48, 452.5);
   if (val('q5') === 'เคย/มี') { X(3, 125, 452.5);
-    const rows = [[652, 672], [672, 692], [692, 714]];
     (R.lists.q5 || []).forEach((it, i) => {
       const pos = Q13[it.name]; if (pos) X(3, pos[0], pos[1]);
       if (it.name === 'กำลังตั้งครรภ์') T(3, 508, 534, 504, it.ga, {center: true, size: 8.5});
       const st = [it.status, it.note].filter(Boolean).join(' - ');
-      if (i < 3) { const [a, z] = rows[i]; C(3, 42, 245, a, z, it.name); C(3, 245, 354, a, z, thDate(it.date)); C(3, 354, 573, a, z, st, 'อาการปัจจุบัน: ' + it.name); }
+      const r = rowAt('q13', i);
+      if (r) { const [a, z] = r; C(3, 42, 245, a, z, it.name); C(3, 245, 354, a, z, thDate(it.date)); C(3, 354, 573, a, z, st, 'อาการปัจจุบัน: ' + it.name); }
       else notes.push(['ข้อ 13 ' + it.name, [thDate(it.date), st].filter(Boolean).join(' | ')]);
     });
   }
@@ -213,33 +238,38 @@ async function buildAppPdf(R, tplBytes, fontBytes, PDFLib, fontkit) {
   const colA = [58, 211, 340, 456], rowA = i => 76.5 + i * 19.1;
   const Q14 = [['โรคหลอดเลือดในสมอง', 'โรคอัมพฤกษ์/โรคอัมพาต', 'โรคพาร์กินสัน', 'โรคชัก'], ['โรคความจำเสื่อม', 'โรคความดันโลหิตสูง', 'โรคหัวใจ', 'โรคหลอดเลือด'], ['โรคปอดหรือปอดอักเสบ', 'โรคหอบหืด', 'โรควัณโรค', 'โรคแผลในทางเดินอาหาร'], ['โรคตับหรือทางเดินน้ำดี', 'โรคพิษสุราเรื้อรัง', 'ดีซ่าน', 'ม้ามโต'], ['โรคตับอ่อนอักเสบ', 'โรคไต', 'โรคข้ออักเสบ', 'โรคเก๊าท์'], ['โรคเบาหวาน', 'โรคไทรอยด์', 'โรคต่อมน้ำเหลืองโต', 'โรคเอสแอลอี'], ['เนื้องอก ก้อนหรือถุงน้ำ', 'โรคมะเร็ง', 'โรคจิตเวช', 'โรคซึมเศร้า'], ['โรคเอดส์ หรือ ภูมิคุ้มกันบกพร่อง', 'โรคกามโรค (ภายใน 2 ปี)', 'พิการทางร่างกาย', 'โรคเลือด'], ['โรคหนังแข็ง', 'โรคนิ่ว']];
   const pos14 = {}; Q14.forEach((r, i) => r.forEach((n, j) => pos14[n] = [colA[j], rowA(i)]));
-  const diseaseRows = (p, items, rows, qlabel) => items.forEach((it, i) => {
+  const diseaseRows = (p, id, items, qlabel) => items.forEach((it, i) => {
     const res = [it.status, it.note].filter(Boolean).join(' - '), hosp = [it.hospital, it.doctor && 'แพทย์ ' + it.doctor].filter(Boolean).join(' / ');
-    if (i < rows.length) { const [a, z] = rows[i]; C(p, 38, 155, a, z, it.name); C(p, 155, 305, a, z, thDate(it.date)); C(p, 305, 458, a, z, res, qlabel + ' ' + it.name + ' (ผล)'); C(p, 458, 577, a, z, hosp, qlabel + ' ' + it.name + ' (สถานพยาบาล)'); }
+    const r = rowAt(id, i);
+    if (r) { const [a, z] = r; C(p, 38, 155, a, z, it.name); C(p, 155, 305, a, z, thDate(it.date)); C(p, 305, 458, a, z, res, qlabel + ' ' + it.name + ' (ผล)'); C(p, 458, 577, a, z, hosp, qlabel + ' ' + it.name + ' (สถานพยาบาล)'); }
     else notes.push([qlabel + ' ' + it.name, [thDate(it.date), res, hosp].filter(Boolean).join(' | ')]);
   });
+  curB = 'q14';
   if (val('q6') === 'ไม่เคย') X(4, 49, 38.5);
   if (val('q6') === 'เคย') { X(4, 125.5, 38.5);
     (R.lists.q6 || []).forEach(it => { const p = pos14[it.name]; if (p) X(4, p[0], p[1]); });
-    diseaseRows(4, R.lists.q6 || [], [[296, 321.5], [321.5, 342]], 'ข้อ 14');
+    diseaseRows(4, 'q14', R.lists.q6 || [], 'ข้อ 14');
   }
+  curB = 'q15';
   if (val('q7') === 'ไม่เคย') X(4, 49, 420.5);
   if (val('q7') === 'เคย') { X(4, 131, 420.5);
-    const rows = [[463, 483], [483, 504]];
     (R.rep.q7 || []).forEach((q, i) => {
       const nm = [q.type, q.detail].filter(Boolean).join(' '), res = [q.result, q.note].filter(Boolean).join(' - '), hosp = [q.hospital, q.doctor && 'แพทย์ ' + q.doctor].filter(Boolean).join(' / ');
-      if (i < 2) { const [a, z] = rows[i]; C(4, 40, 182, a, z, nm, 'ข้อ 15 รายการ ' + (i + 1)); C(4, 182, 293, a, z, thDate(q.date)); C(4, 293, 458, a, z, res, 'ข้อ 15 ' + nm + ' (ผล)'); C(4, 458, 577, a, z, hosp, 'ข้อ 15 ' + nm + ' (สถานพยาบาล)'); }
+      const r = rowAt('q15', i);
+      if (r) { const [a, z] = r; C(4, 40, 182, a, z, nm, 'ข้อ 15 รายการ ' + (i + 1)); C(4, 182, 293, a, z, thDate(q.date)); C(4, 293, 458, a, z, res, 'ข้อ 15 ' + nm + ' (ผล)'); C(4, 458, 577, a, z, hosp, 'ข้อ 15 ' + nm + ' (สถานพยาบาล)'); }
       else notes.push(['ข้อ 15 ' + nm, [thDate(q.date), res, hosp].filter(Boolean).join(' | ')]);
     });
   }
+  curB = 'q16';
   const colB = [58, 194, 310, 434], rowB = i => 602 + i * 18.5;
   const Q16 = [['ปวดศีรษะไมเกรน', 'ภูมิแพ้', 'ติดเชื้อในหูชั้นกลาง', 'ต่อมทอนซิลอักเสบเรื้อรัง'], ['ไซนัสอักเสบ', 'หลอดลมอักเสบเรื้อรัง', 'กรดไหลย้อน', 'ถุงน้ำดีอักเสบ'], ['ไส้เลื่อน', 'ริดสีดวงทวาร', 'ฝีคัณฑสูตร', 'กระดูกสันหลังเคลื่อน/คด/เสื่อม'], ['หมอนรองกระดูกเคลื่อนหรือทับเส้นประสาท', null, 'ข้อเสื่อม', 'เส้นเอ็นอักเสบเรื้อรัง'], ['เยื่อบุโพรงมดลูกเจริญผิดที่', 'ออทิสติก', 'สมาธิสั้น']];
   const pos16 = {}; Q16.forEach((r, i) => r.forEach((n, j) => { if (n) pos16[n] = [colB[j], rowB(i)]; })); pos16['สมาธิสั้น'] = [310, rowB(4)];
   if (val('q61') === 'ไม่เคย/ไม่มี') X(4, 49, 562.5);
   if (val('q61') === 'เคย/มี') { X(4, 131, 562.5);
     (R.lists.q61 || []).forEach(it => { const p = pos16[it.name]; if (p) X(4, p[0], p[1]); });
-    diseaseRows(4, R.lists.q61 || [], [[752, 778.5], [778.5, 805]], 'ข้อ 16');
+    diseaseRows(4, 'q16', R.lists.q61 || [], 'ข้อ 16');
   }
+  curB = null;
 
   /* ===== หน้า 5 : ข้อ 17, FATCA, ภาษี ===== */
   T(5, 309, 572, 33.0, val('q11'), {size: 8.5, label: 'ข้อ 17 ข้อมูลเพิ่มเติม'});
@@ -273,13 +303,50 @@ async function buildAppPdf(R, tplBytes, fontBytes, PDFLib, fontkit) {
   }
   [['mk1', 139.8], ['mk2', 190], ['mk3', 240.2]].forEach(([k, y]) => { if (val(k) === 'ยินยอม') X(8, 36.2, y); });
 
+  /* ===== จัดหน้า: หน้าที่ไม่มีตารางล้นใช้หน้าเดิม / หน้าที่ล้นประกอบใหม่จากแถบของหน้าเดิม ===== */
+  const embedded = {};
+  const emb = async p => embedded[p] || (embedded[p] = await doc.embedPage(src.getPage(p - 1)));
+  async function band(pg, p, y0, y1, outY) {           // วางแถบ y0-y1 ของหน้า p ลงที่ outY
+    const e = await emb(p), h = y1 - y0;
+    pg.pushOperators(pushGraphicsState(), rectangle(0, H - outY - h, PW, h), clipOp(), endPath());
+    pg.drawPage(e, {x: 0, y: y0 - outY});
+    pg.pushOperators(popGraphicsState());
+  }
+  const place = {};                                      // block id -> {pg, dy}
+  const firstPage = {};
+  const nSrc = src.getPageCount();
+  for (let p = 1; p <= nSrc; p++) {
+    const bl = BLOCKS[p], grow = bl && bl.some(b => b.id && b.extra > 0);
+    if (!grow) { const [cp] = await doc.copyPages(src, [p - 1]); doc.addPage(cp); firstPage[p] = cp; continue; }
+    let pg = doc.addPage([PW, H]); firstPage[p] = pg;
+    await band(pg, p, FOOT[0], FOOT[1], FOOT[0]);       // ท้ายหน้า (เลขหน้า) อยู่ที่หน้าแรกของชุด
+    let y = bl[0].y0;
+    for (const b of bl) {
+      const rh = b.band ? b.band[1] - b.band[0] : 0, E = (b.extra || 0) * rh, h = b.y1 - b.y0 + E;
+      if (b.id && y + h > LIMIT) { pg = doc.addPage([PW, H]); y = TOP; }   // ข้อที่ล้น ขึ้นหน้าใหม่ทั้งข้อ
+      if (!E) await band(pg, p, b.y0, b.y1, y);
+      else {
+        const ext = b.rows[b.rows.length - 1][1];
+        await band(pg, p, b.y0, ext, y);
+        for (let k = 0; k < b.extra; k++) await band(pg, p, b.band[0], b.band[1], y + (ext - b.y0) + k * rh);
+        await band(pg, p, ext, b.y1, y + (ext - b.y0) + E);
+      }
+      if (b.id) place[b.id] = {pg, dy: y - b.y0};
+      y += h;
+    }
+  }
+  ops.forEach(o => {
+    if (o.b && place[o.b]) o.draw(place[o.b].pg, o.y + place[o.b].dy);
+    else o.draw(firstPage[o.p], o.y);
+  });
+
   /* ===== เอกสารแนบ: ข้อมูลที่ไม่มีช่องในใบคำขอกระดาษ หรือยาวเกินช่อง ===== */
   const extra = [];
   extra.push(['การศึกษา', val('edu')], ['เคยมีกรมธรรม์/เคยชำระเบี้ย', val('hadPolicy') + ((R.lists.polStat || []).length ? ': ' + R.lists.polStat.join(', ') : '')], ['ข้อจำกัดในการสื่อสาร/ตัดสินใจ', val('commLimit')], ['วัตถุประสงค์การทำประกัน', (R.lists.purpose || []).join(', ')], ['แบบที่สนใจ/งบประมาณ', val('interest')], ['ภาษาของเอกสาร', val('docLang')]);
   if (val('crs')) { extra.push(['CRS (ถิ่นที่อยู่ทางภาษีประเทศอื่นนอกจากไทย/สหรัฐฯ)', val('crs')]);
     if (val('crs') === 'ใช่') { extra.push(['สถานที่เกิด', [val('birthCity'), val('birthCountry')].filter(Boolean).join(', ')]); (R.rep.crs || []).forEach((c, i) => extra.push(['CRS ประเทศ ' + (i + 1), c.country + ' · ' + (c.noTin ? 'ไม่มี TIN: ' + c.reason : 'TIN ' + c.tin)])); } }
   if (val('selfPay') === 'ไม่ใช่') extra.push(['วันเกิดผู้ชำระเบี้ย', thDate(val('pDob'))]);
-  const all = extra.filter(r => r[1]).concat(notes.length ? [['— ข้อความเต็มของช่องที่ยาวเกินช่องในใบคำขอ / รายการเกินจำนวนแถว —', '']] : [], notes);
+  const all = extra.filter(r => r[1]).concat(notes.length ? [['— ข้อความเต็มของช่องที่ยาวเกินช่องในใบคำขอ —', '']] : [], notes);
   {
     let pg = doc.addPage([595.28, 841.89]), y = 60;
     const head = () => { pg.drawText('เอกสารแนบใบคำขอเอาประกันภัย (ข้อมูลเพิ่มเติมจากผู้ขอเอาประกันภัย)', {x: 40, y: H - 40, size: 13, font, color: rgb(0.8, 0, 0.45)}); pg.drawText('ผู้ขอเอาประกันภัย: ' + fullName, {x: 40, y: H - 56, size: 10, font, color: INK}); y = 80; };
