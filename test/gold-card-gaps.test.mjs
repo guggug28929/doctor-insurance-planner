@@ -14,7 +14,7 @@ function load(){
   const box = {innerHTML: ''};
   const c = {document: {getElementById: id => id === 'gcgContent' ? box : null, querySelectorAll: () => []}};
   vm.createContext(c);
-  vm.runInContext(html.slice(s, e) + '\nrenderGoldGapPage(); this.I = GCG_ITEMS; this.S = GCG_SRC; this.ST = GCG_STATUS; this.INS = GCG_INS; this.C = GCG_CATS;', c);
+  vm.runInContext(html.slice(s, e) + '\nrenderGoldGapPage(); this.I = GCG_ITEMS; this.S = GCG_SRC; this.ST = GCG_STATUS; this.INS = GCG_INS; this.C = GCG_CATS; this.X = GCG_X; this.SC = GCG_SCHEMES;', c);
   return {c, out: box.innerHTML};
 }
 
@@ -27,7 +27,7 @@ test('มี route และ rewrite ของหน้า /gold-card-gaps', () 
 
 test('ทุกรายการมีครบทุกหัวข้อ สถานะถูกต้อง และมีแหล่งอ้างอิง', () => {
   const {c} = load();
-  assert.ok(c.I.length >= 35, `มีแค่ ${c.I.length} รายการ`);
+  assert.ok(c.I.length >= 45, `มีแค่ ${c.I.length} รายการ`);
   const ids = new Set(), cats = new Set(c.C.map(x => x[0]));
   for(const it of c.I){
     assert.ok(!ids.has(it.id), `id ซ้ำ ${it.id}`); ids.add(it.id);
@@ -38,6 +38,17 @@ test('ทุกรายการมีครบทุกหัวข้อ ส�
     assert.ok(it.src && it.src.length, `${it.id} ไม่มีแหล่งอ้างอิง`);
     for(const k of it.src) assert.ok(c.S[k], `${it.id} อ้างแหล่ง ${k} ที่ไม่มี`);
   }
+  // ทุกรายการต้องมีสถานะครบสามสิทธิ: บัตรทอง ข้าราชการ ประกันสังคม
+  assert.equal(c.SC.map(x => x[0]).join(','), 'uc,cs,ss');
+  for(const it of c.I){
+    const x = c.X[it.id];
+    assert.ok(x, `${it.id} ไม่มีสถานะข้าราชการ/ประกันสังคม`);
+    for(const k of ['cs', 'ss']){
+      assert.ok(Array.isArray(x[k]) && c.ST[x[k][0]], `${it.id} สถานะ ${k} ไม่รู้จัก`);
+      assert.ok(x[k][1] && x[k][1].length >= 8, `${it.id} ไม่มีคำอธิบาย ${k}`);
+    }
+  }
+  for(const k of Object.keys(c.X)) assert.ok(c.I.some(it => it.id === k), `GCG_X มี ${k} ที่ไม่มีรายการ`);
   // ทุกหมวดต้องมีรายการ
   for(const [id] of c.C) assert.ok(c.I.some(it => it.cat === id), `หมวด ${id} ว่าง`);
 });
