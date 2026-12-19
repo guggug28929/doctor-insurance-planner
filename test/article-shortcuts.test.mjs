@@ -29,6 +29,8 @@ test('ทุกการ์ดชี้ไปหัวข้อหรือห�
     if(d.page === 'faq'){
       assert.ok(groups.has(d.group), `ไม่มีหมวด ${d.group}`);
       if(d.key) assert.ok(keys.has(d.key), `ไม่มีหัวข้อ ${d.key}`);
+    } else if(d.page === 'goldgap'){
+      assert.match(html, /goldgap: '\/gold-card-gaps'/, 'ไม่มีหน้าบัตรทอง');
     } else if(d.page === 'knowledge'){
       assert.match(html, new RegExp(`id:'${d.anchor}', num:`), `ไม่มีหัวข้อคู่มือ ${d.anchor}`);
     } else assert.fail(`ปลายทางไม่รู้จัก ${d.page}`);

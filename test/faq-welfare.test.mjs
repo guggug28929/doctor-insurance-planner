@@ -18,10 +18,10 @@ function evalConst(name){
   return Function(`return (${html.slice(html.indexOf('{', start), i + 1)});`)();
 }
 
-test('มีครบ 11 คำถาม และทุกแผนภาพที่อ้างถึงมีอยู่จริง', () => {
+test('มีครบ 12 คำถาม และทุกแผนภาพที่อ้างถึงมีอยู่จริง', () => {
   const keys = [...html.matchAll(/\{g:'welfare', k:'([\w-]+)'/g)].map(m => m[1]);
   assert.deepEqual(keys, ['wf-overview','wf-cs-4ways','wf-cs-case1','wf-cs-case2','wf-cs-case3','wf-cs-case4',
-    'wf-cs-private','wf-cs-family','wf-soe','wf-sso','wf-docs']);
+    'wf-cs-private','wf-cs-family','wf-soe','wf-sso','wf-docs','wf-ucgap']);
   const flows = evalConst('FAQ_FLOWS');
   const splits = evalConst('FAQ_SPLITS');
   for(const [, kind, key] of html.matchAll(/^%(flow|split):([\w-]+)$/gm)){

@@ -95,6 +95,12 @@ const sets = {};
   sets.smileclub = untranslated(box.innerHTML);
 }
 {
+  // หน้าบัตรทองไม่ครอบคลุมอะไรบ้าง (/gold-card-gaps)
+  const box = {innerHTML: ''};
+  sliceVm('const GCG_CHECKED', 'function showPage(name, options = {}){', 'renderGoldGapPage();', {document: {getElementById: id => id === 'gcgContent' ? box : null, querySelectorAll: () => []}});
+  sets.gold_card_gaps = untranslated(box.innerHTML);
+}
+{
   const c = sliceVm('const SMN_CHECKED', 'let scRendered = false;', 'this.P = smnPanelHtml(); this.B = ["ehp","dhl","ec","ecp","maochai","hsn"].map(smnPlanBoxHtml).join("");');
   sets.smn_panel_and_plan_boxes = untranslated(c.P + c.B);
 }
