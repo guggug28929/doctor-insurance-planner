@@ -68,6 +68,10 @@
       "destination": "/index.html"
     },
     {
+      "source": "/gold-card-gaps",
+      "destination": "/index.html"
+    },
+    {
       "source": "/calculator",
       "destination": "/index.html"
     },
