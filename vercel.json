@@ -72,6 +72,10 @@
       "destination": "/index.html"
     },
     {
+      "source": "/must-know",
+      "destination": "/index.html"
+    },
+    {
       "source": "/calculator",
       "destination": "/index.html"
     },

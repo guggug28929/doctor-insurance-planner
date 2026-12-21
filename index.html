@@ -2007,6 +2007,52 @@
   .gcg-src{font-size:.76rem;color:#8a7a82;line-height:1.7;margin-top:6px;}
   .gcg-reflist{font-size:.84rem;}
   @media (max-width:760px){ .gcg-legends{grid-template-columns:repeat(2,1fr);} .gcg-row{grid-template-columns:1fr;gap:2px;} .gcg-cat{display:none;} .gcg-sch,.gcg-cmp-grid{grid-template-columns:1fr;} .gcg-item summary{flex-wrap:wrap;} .gcg-minis{max-width:none;order:2;width:100%;} }
+  /* หน้า /must-know ข้อควรทราบ + แถบปักหมุด */
+  .mk-pinbar{display:flex;align-items:center;gap:12px;margin:14px 0 4px;padding:14px 16px;border-radius:16px;background:linear-gradient(135deg,#8f0d40,#c81e5c);color:#fff;text-decoration:none;box-shadow:0 6px 18px rgba(143,13,64,.22);}
+  .mk-pinbar:hover{filter:brightness(1.06);}
+  .mk-pinbar-ico{flex:none;font-size:1.5rem;line-height:1;}
+  .mk-pinbar-txt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;}
+  .mk-pinbar-txt b{font-size:1.02rem;line-height:1.4;}
+  .mk-pinbar-txt small{font-size:.8rem;opacity:.92;line-height:1.5;}
+  .mk-pinbar-go{flex:none;background:#fff;color:#8f0d40;font-weight:700;font-size:.82rem;padding:7px 12px;border-radius:999px;white-space:nowrap;}
+  .mk-hero{border-top:5px solid var(--pink-deep);}
+  .mk-badge{display:inline-block;background:#fdeef4;color:var(--pink-deep);font-weight:700;font-size:.78rem;padding:4px 10px;border-radius:999px;}
+  .mk-hero h1{margin:10px 0 6px;font-size:1.7rem;line-height:1.35;color:var(--pink-deep);}
+  .mk-lead{margin:0;line-height:1.85;color:#4f3f46;}
+  .mk-jump{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;}
+  .mk-jump button{font:inherit;font-size:.84rem;border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;cursor:pointer;}
+  .mk-jump button:hover{border-color:var(--pink-deep);color:var(--pink-deep);}
+  .mk-jump .mk-jump-hot{background:var(--pink-deep);border-color:var(--pink-deep);color:#fff;}
+  .mk-sec{margin:26px 2px 10px;font-size:1.2rem;color:var(--pink-deep);scroll-margin-top:90px;}
+  .mk-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;}
+  .mk-card{position:relative;background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px 16px 14px 58px;scroll-margin-top:90px;}
+  .mk-wide{grid-column:1 / -1;}
+  .mk-k{position:absolute;left:14px;top:14px;width:32px;height:32px;border-radius:50%;background:var(--pink-deep);color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;}
+  .mk-card h3{margin:2px 0 8px;font-size:1.05rem;}
+  .mk-card p{margin:6px 0;line-height:1.8;font-size:.93rem;}
+  .mk-more{font-size:.88rem;}
+  .mk-grid > *{min-width:0;}
+  .mk-wait{font-size:.93rem;}
+  .mk-wrow{display:flex;justify-content:space-between;gap:12px;padding:8px 2px;border-bottom:1px dashed #eee3e8;line-height:1.6;}
+  .mk-wrow:last-child{border-bottom:0;}
+  .mk-wval{flex:none;text-align:right;}
+  .mk-wrow:first-child .mk-wval b{color:#1f7a4d;}
+  .mk-steps{list-style:none;counter-reset:mk;margin:0;padding:0;display:flex;flex-direction:column;gap:10px;}
+  .mk-steps li{counter-increment:mk;position:relative;background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 16px 14px 58px;line-height:1.85;font-size:.94rem;scroll-margin-top:90px;}
+  .mk-steps li::before{content:counter(mk);position:absolute;left:14px;top:14px;width:32px;height:32px;border-radius:50%;background:#fdeef4;color:var(--pink-deep);font-weight:800;display:flex;align-items:center;justify-content:center;}
+  .mk-steps .mk-step-hot{border:2px solid var(--pink-deep);background:#fff7fa;}
+  .mk-steps .mk-step-hot::before{background:var(--pink-deep);color:#fff;}
+  .mk-dl{margin:8px 0 2px;}
+  .mk-warn{margin-top:8px;background:#fdecea;color:#8a1c14;border-radius:10px;padding:8px 12px;font-size:.9rem;}
+  .mk-contact{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;}
+  .mk-cbtn{display:inline-block;text-decoration:none;font-weight:700;font-size:.86rem;padding:8px 14px;border-radius:999px;border:1.5px solid var(--pink-deep);color:var(--pink-deep);background:#fff;}
+  .mk-cline{background:#06c755;border-color:#06c755;color:#fff;}
+  .mk-cmain{background:var(--pink-deep);color:#fff;}
+  .mk-cta{margin-top:22px;border-left:4px solid var(--pink-deep);}
+  .mk-cta-t{font-weight:800;font-size:1.05rem;color:var(--pink-deep);}
+  .mk-cta p{line-height:1.8;}
+  .mk-note{font-size:.86rem;color:#6b5a63;}
+  @media (max-width:760px){ .mk-grid{grid-template-columns:1fr;} .mk-hero h1{font-size:1.35rem;} .mk-pinbar{flex-wrap:wrap;} .mk-pinbar-txt{flex:1 1 calc(100% - 50px);} .mk-pinbar-go{margin-left:38px;} .mk-wrow{flex-direction:column;gap:0;} .mk-wval{text-align:left;} }
   @media (max-width:760px){ .sc-kpis{grid-template-columns:repeat(2,1fr);} .sc-grid2{grid-template-columns:1fr;} .sc-hero h1{font-size:1.5rem;} }
   /* แผงสิทธิประโยชน์ MTL Smile Hospital Network (หน้าค้นหา รพ. และหน้าแบบประกัน) */
   .hn-smn{width:calc(100% - 32px);max-width:1232px;margin:0 auto 14px;padding:22px 22px 18px;background:#fff;border:1px solid #f0d9e2;border-radius:18px;box-shadow:0 6px 22px rgba(143,13,64,.07);text-align:left;}
@@ -4068,6 +4114,7 @@ body:has(#compareActionBar) .to-top{bottom:150px;}
       <div class="nav-more" id="navMore">
         <button type="button" class="nav-more-btn" id="navMoreBtn" aria-expanded="false" aria-controls="navMorePanel">ความรู้</button>
         <div class="nav-more-panel" id="navMorePanel" hidden>
+          <button data-page="mustknow">ข้อควรทราบก่อนใช้ประกัน</button>
           <button data-page="knowledge">ความรู้ประกันสุขภาพ</button>
           <button data-page="faq">คำถามที่พบบ่อย</button>
           <button data-page="goldgap">สิทธิรัฐไม่ครอบคลุมอะไร</button>
@@ -4827,6 +4874,8 @@ body:has(#compareActionBar) .to-top{bottom:150px;}
       <button type="button" class="btn home-cta-alt" onclick="showPage('calc')">รู้แล้วว่าอยากได้อะไร ขอคำนวณเบี้ยเลย</button>
     </div>
   </div>
+
+  <a class="mk-pinbar" href="/must-know" onclick="showPage('mustknow');return false;"><span class="mk-pinbar-ico" aria-hidden="true">📌</span><span class="mk-pinbar-txt"><b>ข้อควรทราบ ก่อนและตอนใช้ประกันสุขภาพ</b><small>ระยะรอคอย · แฟกซ์เคลม · เอกสารเคลม · ต้องนอนโรงพยาบาลต้องทำอะไร</small></span><span class="mk-pinbar-go">อ่านก่อนใช้สิทธิ์ →</span></a>
 
   <div class="content-card">
     <h2>เทียบแบบเร็ว ๆ ว่าแต่ละงบได้อะไร</h2>
@@ -6040,6 +6089,107 @@ body:has(#compareActionBar) .to-top{bottom:150px;}
   <div class="wrap"><div id="gcgContent"></div></div>
 </div>
 
+<div id="page-mustknow" class="page">
+  <div class="wrap">
+    <div class="content-card mk-hero">
+      <span class="mk-badge">📌 ปักหมุด</span>
+      <h1>ข้อควรทราบ ก่อนและตอนใช้ประกันสุขภาพ</h1>
+      <p class="mk-lead">รวมเรื่องที่ลูกค้าถามบ่อยที่สุดไว้ในหน้าเดียว อ่านก่อนไปโรงพยาบาลจะช่วยให้เคลมราบรื่น ถ้าต้องนอนโรงพยาบาลหรือผ่าตัด ทักหมอกึ๊กก่อนทุกครั้ง</p>
+      <div class="mk-jump">
+        <button type="button" onclick="mkJump('mk-waiting')">ระยะรอคอย</button>
+        <button type="button" onclick="mkJump('mk-declare')">แถลงสุขภาพ</button>
+        <button type="button" onclick="mkJump('mk-exclusion')">ข้อยกเว้น</button>
+        <button type="button" onclick="mkJump('mk-fax')">แฟกซ์เคลม</button>
+        <button type="button" onclick="mkJump('mk-copay')">Copayment</button>
+        <button type="button" onclick="mkJump('mk-perks')">สิทธิพิเศษ</button>
+        <button type="button" class="mk-jump-hot" onclick="mkJump('mk-claim')">วิธีใช้สิทธิ์เคลม</button>
+      </div>
+    </div>
+
+    <h2 class="mk-sec">ก่อนใช้สิทธิ์ ต้องรู้ 6 เรื่องนี้</h2>
+    <div class="mk-grid">
+      <div class="mk-card mk-wide" id="mk-waiting">
+        <div class="mk-k">1</div>
+        <h3>ระยะรอคอย</h3>
+        <div class="mk-wait">
+          <div class="mk-wrow"><span>อุบัติเหตุ</span><span class="mk-wval"><b>คุ้มครองทันที</b> ไม่มีระยะรอคอย</span></div>
+          <div class="mk-wrow"><span>โรคทั่วไป ทุกแผน</span><span class="mk-wval"><b>30 วัน</b></span></div>
+          <div class="mk-wrow"><span>โรคที่ระยะก่อตัวนาน เช่น เนื้องอก ถุงน้ำ ไส้เลื่อน นิ่ว ต้อกระจก</span><span class="mk-wval"><b>120 วัน</b></span></div>
+          <div class="mk-wrow"><span>แผน OPD บางโรคเรื้อรัง เช่น เบาหวาน ความดัน ภูมิแพ้</span><span class="mk-wval"><b>180 วัน</b></span></div>
+          <div class="mk-wrow"><span>ประกันโรคร้ายแรง</span><span class="mk-wval">ขึ้นกับแผน <b>ส่วนใหญ่ 90 วัน</b></span></div>
+        </div>
+        <p class="mk-more"><a class="mini-link" href="/faq#waiting-period" onclick="openLegacyDest({page:'faq', group:'exclude', key:'waiting-period'});return false;">ตารางระยะรอคอยครบทุกชั้น และวิธีนับวัน →</a></p>
+      </div>
+
+      <div class="mk-card" id="mk-declare">
+        <div class="mk-k">2</div>
+        <h3>แจ้งประวัติสุขภาพตามจริง</h3>
+        <p>แจ้งประวัติสุขภาพตามจริงทั้งกับแพทย์และบริษัทประกัน เพื่อให้ความคุ้มครองเป็นไปตามเงื่อนไขกรมธรรม์ ถ้าแถลงไม่ครบ อาจมีปัญหาตอนเคลม หรือสัญญาถูกบอกล้างได้</p>
+      </div>
+
+      <div class="mk-card" id="mk-exclusion">
+        <div class="mk-k">3</div>
+        <h3>ข้อยกเว้นประกันสุขภาพ 21 ข้อ</h3>
+        <p>บางเรื่องประกันสุขภาพไม่จ่าย เช่น โรคที่เป็นมาก่อนทำประกัน การรักษาเพื่อความสวยงาม และการตรวจสุขภาพที่ไม่เกี่ยวกับการรักษา ควรรู้ไว้ก่อนเคลม</p>
+        <p class="mk-more"><a class="mini-link" href="/faq#health-exclusions" onclick="openLegacyDest({page:'faq', group:'exclude', key:'health-exclusions'});return false;">ดูข้อยกเว้นทั้ง 21 ข้อ →</a></p>
+      </div>
+
+      <div class="mk-card" id="mk-fax">
+        <div class="mk-k">4</div>
+        <h3>แฟกซ์เคลม</h3>
+        <p>โรงพยาบาลคู่สัญญาส่วนใหญ่ไม่ต้องสำรองจ่าย แต่ช่วง <b>2 ปีแรก</b> ของกรมธรรม์ ถ้าเคลมโรคเรื้อรังหรือโรคร้ายแรงครั้งแรก บริษัทอาจสืบประวัติก่อน ซึ่งอาจใช้เวลาถึง <b>90 วัน</b></p>
+        <p class="mk-more"><a class="mini-link" href="/faq#fax-claim" onclick="openLegacyDest({page:'faq', group:'claim', key:'fax-claim'});return false;">ทำไมบางครั้งยังต้องสำรองจ่าย →</a></p>
+      </div>
+
+      <div class="mk-card" id="mk-copay">
+        <div class="mk-k">5</div>
+        <h3>Copayment ในปีต่ออายุ</h3>
+        <p>เงื่อนไขร่วมจ่ายเมื่อต่ออายุ มีทุกบริษัทประกัน ใช้เมื่อปีก่อนหน้าเคลมเข้าเกณฑ์ที่กำหนด</p>
+        <p class="mk-more"><a class="mini-link" href="/faq#copayment" onclick="openLegacyDest({page:'faq', group:'copay', key:'copayment'});return false;">Copayment คืออะไร ใครโดนบ้าง →</a><br><a class="mini-link" href="https://www.muangthai.co.th/th/copayment" target="_blank" rel="noopener">ประกาศของเมืองไทยประกันชีวิต →</a></p>
+      </div>
+
+      <div class="mk-card mk-wide" id="mk-perks">
+        <div class="mk-k">6</div>
+        <h3>สิทธิพิเศษลูกค้าเมืองไทยประกันชีวิต</h3>
+        <p><b>MTL Smile Hospital Network</b> สิทธิประโยชน์ในโรงพยาบาลเครือข่าย <a class="mini-link" href="/faq#smn-what" onclick="openLegacyDest({page:'faq', group:'smn', key:'smn-what'});return false;">สรุปสิทธิ์</a> · <a class="mini-link" href="https://www.muangthai.co.th/th/mtl-smile-hospital-network" target="_blank" rel="noopener">หน้าของบริษัท</a></p>
+        <p><b>เมืองไทยสไมล์คลับ</b> สิทธิพิเศษสมาชิก และสะสม Fit Point จากการออกกำลังกายและผลตรวจสุขภาพ เพื่อรับส่วนลดเบี้ย</p>
+        <p class="mk-more"><a class="mini-link" href="/smile-club" onclick="showPage('smileclub');return false;">ดูสิทธิ์ Smile Club และ Fit Point →</a></p>
+      </div>
+    </div>
+
+    <h2 class="mk-sec" id="mk-claim">เวลาใช้สิทธิ์เคลม</h2>
+    <ol class="mk-steps">
+      <li><b>โรงพยาบาลเอกชน</b> ยื่นบัตรประกัน หรือแสดง e-Card ในแอป หรือบัตรประชาชน ให้เจ้าหน้าที่โรงพยาบาลตรวจสอบสิทธิ์ก่อนทุกครั้ง</li>
+      <li><b>โรงพยาบาลรัฐ</b> ถ้าอยู่ในเวลาทำการ หรือโรงพยาบาลใช้แฟกซ์เคลมได้ ให้แจ้งสิทธิ์กับเจ้าหน้าที่ของโรงพยาบาลก่อนทุกครั้ง</li>
+      <li><b>ถ้าต้องสำรองจ่ายแล้วมาเคลมเอง</b> ขอ<b>ใบเสร็จตัวจริง</b> และ<b>ใบเคลม</b> (รายงานการตรวจรักษาจากแพทย์) โรงพยาบาลเอกชนส่วนใหญ่มีฟอร์มนี้ ถ้าโรงพยาบาลไม่มี เช่น โรงพยาบาลรัฐ ดาวน์โหลดใบเคลมได้ที่นี่
+        <div class="mk-dl"><a class="mk-cbtn mk-cmain" href="https://1drv.ms/b/c/1e7277a9a291ef6f/IQCZy11I1v7zSpDQx_z8d5yoAQCISRJi9dj43E_JGIGI7bo" target="_blank" rel="noopener">ดาวน์โหลดใบเคลม (PDF)</a></div>
+        <div class="mk-warn">ใบรับรองแพทย์อย่างเดียว <b>ไม่เพียงพอ</b> ต้องใช้ใบเคลมด้วย</div>
+      </li>
+      <li class="mk-step-hot"><b>ถ้าต้องนอนโรงพยาบาล (แอดมิต)</b> ติดต่อหมอกึ๊กก่อน เพื่อแจ้งสิทธิ์กับเจ้าหน้าที่ประกันสัมพันธ์ และขอส่วนลดค่าห้องโรงพยาบาล
+        <div class="mk-contact">
+          <a class="mk-cbtn mk-cline" href="https://line.me/ti/p/~nuengburut" target="_blank" rel="noopener">LINE: nuengburut</a>
+          <a class="mk-cbtn" href="https://www.facebook.com/Nuengburut.Tiamtanom" target="_blank" rel="noopener">Facebook: Nuengburut Tiamtanom</a>
+          <a class="mk-cbtn" href="tel:0852312027">โทร 085-231-2027</a>
+        </div>
+      </li>
+      <li><b>ต้องผ่าตัดหรือทำหัตถการ แต่กรมธรรม์ยังอายุน้อย</b> เช่น ไม่ถึง 2 ปี และกลัวว่าจะต้องสำรองจ่าย ให้แจ้งเจ้าหน้าที่โรงพยาบาลยื่น<b>พรีเคลม (Pre-claim)</b> กับบริษัทก่อน</li>
+      <li><b>ย้ายโรงพยาบาลหรือถูกส่งตัว (Refer)</b> แล้วต้องผ่าตัดหรือรักษาต่อ ให้นำประวัติการรักษาจากโรงพยาบาลเดิมมาด้วย และขอให้โรงพยาบาลสแกนประวัติส่งให้ฝ่ายสินไหม ฝ่ายสินไหมจะได้ไม่ต้องขอประวัติจากโรงพยาบาลเดิม ลดโอกาสต้องสำรองจ่ายระหว่างสืบประวัติ</li>
+      <li id="mk-payout"><b>รับเงินสินไหมผ่านบัญชีธนาคาร</b> ลงทะเบียนบัญชีรับเงินผลประโยชน์ (MDC) ไว้ล่วงหน้า เงินเข้าบัญชีโดยตรงและมี SMS แจ้ง <a class="mini-link" href="https://www.muangthai.co.th/th/service/receiving/receiving-bank-account-mdc" target="_blank" rel="noopener">วิธีสมัครรับเงินผ่านบัญชีธนาคาร →</a></li>
+    </ol>
+
+    <div class="content-card mk-cta">
+      <div class="mk-cta-t">มีคำถามก่อนไปโรงพยาบาล ทักได้เลยครับ</div>
+      <p>เคสแต่ละคนไม่เหมือนกัน ถ้าไม่แน่ใจว่าเคลมได้ไหม หรือควรยื่นพรีเคลมหรือเปล่า ถามก่อนช่วยลดโอกาสต้องสำรองจ่ายได้มาก</p>
+      <div class="mk-contact">
+          <a class="mk-cbtn mk-cline" href="https://line.me/ti/p/~nuengburut" target="_blank" rel="noopener">LINE: nuengburut</a>
+          <a class="mk-cbtn" href="https://www.facebook.com/Nuengburut.Tiamtanom" target="_blank" rel="noopener">Facebook: Nuengburut Tiamtanom</a>
+          <a class="mk-cbtn" href="tel:0852312027">โทร 085-231-2027</a>
+        </div>
+      <p class="mk-note">ดูคำถามอื่น ๆ <a class="mini-link" href="/faq" onclick="showPage('faq');return false;">คำถามที่พบบ่อย →</a></p>
+    </div>
+  </div>
+</div>
+
 <div id="page-faq" class="page">
   <div class="wrap">
     <div class="faq-hero">
@@ -6052,6 +6202,7 @@ body:has(#compareActionBar) .to-top{bottom:150px;}
         <button type="button" id="faqClear" class="faq-clear" onclick="faqClearSearch()" aria-label="ล้างคำค้น">✕</button>
       </div>
     </div>
+    <a class="mk-pinbar" href="/must-know" onclick="showPage('mustknow');return false;"><span class="mk-pinbar-ico" aria-hidden="true">📌</span><span class="mk-pinbar-txt"><b>ข้อควรทราบ ก่อนและตอนใช้ประกันสุขภาพ</b><small>ระยะรอคอย · แฟกซ์เคลม · เอกสารเคลม · ต้องนอนโรงพยาบาลต้องทำอะไร</small></span><span class="mk-pinbar-go">อ่านก่อนใช้สิทธิ์ →</span></a>
     <div id="faqChips" class="faq-chips"></div>
     <div id="faqBody"></div>
     <div class="content-card faq-cta">
@@ -6070,6 +6221,7 @@ body:has(#compareActionBar) .to-top{bottom:150px;}
 <div class="wrap">
 
 
+  <a class="mk-pinbar" href="/must-know" onclick="showPage('mustknow');return false;"><span class="mk-pinbar-ico" aria-hidden="true">📌</span><span class="mk-pinbar-txt"><b>ข้อควรทราบ ก่อนและตอนใช้ประกันสุขภาพ</b><small>ระยะรอคอย · แฟกซ์เคลม · เอกสารเคลม · ต้องนอนโรงพยาบาลต้องทำอะไร</small></span><span class="mk-pinbar-go">อ่านก่อนใช้สิทธิ์ →</span></a>
   <div id="knowTab-guide"><div id="guideBody"></div></div>
 
   
@@ -14677,6 +14829,7 @@ const PAGE_ROUTES = {
   unitlinked: '/unit-linked',
   smileclub: '/smile-club',
   goldgap: '/gold-card-gaps',
+  mustknow: '/must-know',
   hospitals: '/hospitals',
   contact: '/contact',
   stats: '/stats',
@@ -22790,6 +22943,12 @@ function renderGoldGapPage(){
   gcgApplyFilter();
 }
 
+/* หน้าข้อควรทราบ: ปุ่มลัดเลื่อนไปหัวข้อ และเปิดลิงก์ /must-know#mk-claim ตรงหัวข้อ */
+function mkJump(id){
+  const el = document.getElementById(id);
+  if(el) el.scrollIntoView({behavior:'smooth', block:'start'});
+}
+
 function showPage(name, options = {}){
   document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
   const target = document.getElementById('page-'+name);
@@ -22816,6 +22975,7 @@ function showPage(name, options = {}){
   if(name === 'unitlinked' && typeof renderUnitLinkedPage === 'function') renderUnitLinkedPage();
   if(name === 'smileclub' && typeof renderSmileClubPage === 'function') renderSmileClubPage();
   if(name === 'goldgap' && typeof renderGoldGapPage === 'function') renderGoldGapPage();
+  if(name === 'mustknow' && /^#mk-[a-z]+$/.test(window.location.hash)) setTimeout(() => mkJump(window.location.hash.slice(1)), 80);
   if(name === 'hospitals' && typeof renderSmnPanel === 'function') renderSmnPanel(); /* วางก่อน hnInit เพื่อให้แผงขึ้นแม้ตัวค้นหาโหลดข้อมูลไม่สำเร็จ */
   if(name === 'hospitals' && typeof hnInit === 'function') hnInit();
   if(name === 'stats' && typeof stLoad === 'function') stLoad();
