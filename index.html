@@ -14957,8 +14957,25 @@ function normalizedPathname(){
 
 function replaceOrPushPath(path, replace = false){
   if(normalizedPathname() === path) return;
+  if(!replace) dgRememberScroll();
   window.history[replace ? 'replaceState' : 'pushState']({}, '', path);
 }
+
+/* ปุ่มย้อนกลับต้องพากลับไปตำแหน่งเดิมบนหน้าเดิม ไม่ใช่บนสุดของหน้า
+   ก่อนเพิ่มประวัติใหม่ทุกครั้ง จดตำแหน่งเลื่อนของหน้าปัจจุบันไว้ใน history.state
+   แล้วตอน popstate ค่อยคืนให้ (ดู dgRestoreScroll) */
+function dgRememberScroll(){
+  try{ history.replaceState(Object.assign({}, history.state || {}, {dgY: Math.round(window.scrollY)}), '', location.href); }catch(e){}
+}
+function dgRestoreScroll(e){
+  const y = e && e.state && e.state.dgY;
+  if(typeof y !== 'number') return;
+  /* showPage เลื่อนขึ้นบนสุดก่อนเสมอ และบางหน้าวาดเนื้อหาต่อหลังจากนั้น
+     จึงคืนตำแหน่งสองจังหวะ จังหวะหลังกันกรณีเนื้อหาด้านบนยังวาดไม่เสร็จ */
+  requestAnimationFrame(() => window.scrollTo({top: y, behavior: 'auto'}));
+  setTimeout(() => { if(Math.abs(window.scrollY - y) > 4) window.scrollTo({top: y, behavior: 'auto'}); }, 160);
+}
+if('scrollRestoration' in history) history.scrollRestoration = 'manual';
 
 // This Vercel project serves static files under /public. When the same
 // index.html is opened directly from Finder (file://), resolve that path
@@ -23299,33 +23316,75 @@ function legacyPathKey(){
 function openLegacyPath(){
   const dest = LEGACY_PATHS[legacyPathKey()];
   if(!dest) return false;
-  openLegacyDest(dest);
+  openLegacyDest(dest, {fromRoute:true});
   return true;
+}
+
+/* /faq#<key> เปิดข้อ FAQ ข้อนั้นได้ทุกข้อ ไม่ใช่แค่สี่ข้อในตารางลิงก์เก่า
+   ลิงก์จากหน้าอื่นในเว็บใช้ URL นี้ ปุ่มย้อนกลับและเดินหน้าจึงพากลับมาข้อเดิมได้ */
+function faqDestFromKey(key){
+  if(typeof FAQ_ITEMS === 'undefined' || !key) return null;
+  const it = FAQ_ITEMS.find(x => x.k === key);
+  return it ? {page:'faq', group: it.g, key: it.k} : null;
 }
 
 function openLegacyAnchor(hash){
   const key = (hash || '').replace(/^#/, '');
-  const dest = LEGACY_ANCHORS[key];
+  const dest = LEGACY_ANCHORS[key] || (normalizedPathname() === '/faq' ? faqDestFromKey(key) : null);
   if(!dest) return false;
-  openLegacyDest(dest);
+  openLegacyDest(dest, {fromRoute:true});
   return true;
 }
 
-function openLegacyDest(dest){
+/* ระยะเผื่อด้านบนเวลาเลื่อนไปหัวข้อ ปุ่ม TH/EN กับปุ่มค้นหาลอยอยู่มุมขวาบน ต้องไม่บังชื่อหัวข้อ */
+const DG_JUMP_OFFSET = 84;
+function dgScrollToTopOf(el){
+  const go = behavior => {
+    const y = el.getBoundingClientRect().top + window.scrollY - DG_JUMP_OFFSET;
+    window.scrollTo({top: Math.max(0, y), behavior});
+  };
+  go(dgReducedMotion() ? 'auto' : 'smooth');
+  /* เช็กซ้ำหลังเลื่อนเสร็จ ถ้ามีอะไรด้านบนเปลี่ยนความสูงระหว่างทาง (ฟอนต์ ภาพ กล่องที่กาง)
+     หัวข้อจะเลื่อนหลุดจากขอบบน ให้ดึงกลับมาให้ตรงอีกครั้ง */
+  setTimeout(() => {
+    const off = el.getBoundingClientRect().top - DG_JUMP_OFFSET;
+    if(Math.abs(off) > 6) go('auto');
+  }, 700);
+}
+
+function openLegacyDest(dest, opts = {}){
+  /* กดจากในเว็บ: เพิ่มประวัติใหม่ให้ปุ่มย้อนกลับพากลับมาหน้าเดิม ตำแหน่งเดิม
+     เปิดจาก URL หรือจากปุ่มย้อนกลับ (fromRoute): URL ถูกอยู่แล้ว ห้ามเพิ่มประวัติซ้ำ */
+  if(!opts.fromRoute){
+    const url = (dest.page === 'faq' && dest.key) ? '/faq#' + dest.key : PAGE_ROUTES[dest.page];
+    if(url && (normalizedPathname() + location.hash) !== url){
+      dgRememberScroll();
+      history.pushState({}, '', url);
+    }
+  }
   showPage(dest.page, {updateUrl:false});
   // ลิงก์เก่าบางอันชี้ไปทั้งหน้า ไม่ได้ชี้หัวข้อใดหัวข้อหนึ่ง
   if(dest.page !== 'faq' || !dest.key) return true;
-  faqTopic = dest.topic || 'health';
-  faqActiveGroup = dest.group;
+  const item = FAQ_ITEMS.find(x => x.k === dest.key);
+  const topic = dest.topic || (item ? faqTopicOf(item) : 'health');
+  if(faqTopic !== topic) faqSetTopic(topic);
+  faqActiveGroup = dest.group || (item ? item.g : 'all');
   const box = document.getElementById('faqSearch');
   if(box) box.value = '';
   renderFaq();
   const el = document.getElementById('faq-' + dest.key);
   if(!el) return true;
   el.open = true;
+  /* หน้าใหม่มีจังหวะลอยขึ้น 10px ตอนเข้า ถ้าวัดตำแหน่งระหว่างนั้นจะคลาด จึงตัดจังหวะนี้ทิ้งสำหรับการกระโดดไปหัวข้อ */
+  const page = document.getElementById('page-faq');
+  if(page) page.classList.remove('dg-page-in');
+  /* ย้อนกลับมาข้อเดิมที่เคยเลื่อนอ่านค้างไว้ ให้ dgRestoreScroll คืนตำแหน่งเดิมแทน */
+  if(opts.fromRoute && history.state && typeof history.state.dgY === 'number') return true;
   // showPage เลื่อนขึ้นบนสุดไปแล้ว ต้องรอเฟรมถัดไปก่อนค่อยเลื่อนลงมาหาหัวข้อ
+  /* เลื่อนให้ชื่อหัวข้ออยู่บนสุดของจอ ห้ามจัดให้อยู่กึ่งกลางจอ
+     เพราะกล่องคำตอบที่กางแล้วยาวกว่าจอ จัดกึ่งกลางเท่ากับเลื่อนเลยชื่อหัวข้อลงไปกลางเนื้อหา */
   requestAnimationFrame(() => {
-    el.scrollIntoView({behavior:'smooth', block:'center'});
+    dgScrollToTopOf(el);
     el.classList.add('faq-flash');
     setTimeout(() => el.classList.remove('faq-flash'), 2400);
   });
@@ -26243,6 +26302,7 @@ async function stHomeInit(){
 }
 
 window.addEventListener('popstate', routeFromLocation);
+window.addEventListener('popstate', dgRestoreScroll);   // ต้องผูกหลัง routeFromLocation เพื่อคืนตำแหน่งหลังวาดหน้าเสร็จ
 window.addEventListener('hashchange', () => { openLegacyAnchor(location.hash); });
 
 
