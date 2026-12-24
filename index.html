@@ -1951,6 +1951,25 @@
   .sc-a{padding:10px 14px 4px;}
   .sc-faqh{font-weight:800;font-size:.9rem;color:#6f5f68;margin:18px 0 8px;}
   /* หน้าบัตรทองไม่ครอบคลุมอะไรบ้าง */
+  .gcg-pin{border:2px solid var(--pink-deep);background:linear-gradient(180deg,#fff7fa,#fff);position:relative;}
+  .gcg-pin-badge{display:inline-block;background:var(--pink-deep);color:#fff;font-size:.78rem;font-weight:700;padding:3px 10px;border-radius:999px;margin-bottom:6px;}
+  .gcg-pin h2{margin-top:2px;}
+  .gcg-pin-lead{line-height:1.8;}
+  .gcg-ut{border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-top:10px;background:#fff;}
+  .gcg-ut-row{display:grid;grid-template-columns:minmax(130px,1.1fr) minmax(110px,.9fr) 2fr;gap:10px;padding:9px 12px;border-top:1px solid #f1e3ea;font-size:.92rem;line-height:1.6;}
+  .gcg-ut-row > *{min-width:0;}
+  .gcg-ut-head{background:var(--pink-deep);color:#fff;font-weight:700;border-top:0;}
+  .gcg-ut-ca{font-weight:700;color:var(--pink-deep);}
+  .gcg-ut-drug{font-weight:700;}
+  .gcg-ut-no{margin-top:14px;padding:12px 14px;border-radius:12px;background:#fdf1f1;border-left:4px solid #c0392b;}
+  .gcg-ut-no h3,.gcg-ut-care h3{margin:0 0 6px;font-size:1rem;}
+  .gcg-ut-care{margin-top:14px;padding:12px 14px;border-radius:12px;background:#eef8f1;border-left:4px solid #1f8a4c;}
+  .gcg-ut-btn{margin-top:8px;}
+  @media (max-width:760px){
+    .gcg-ut-row{grid-template-columns:1fr;gap:2px;}
+    .gcg-ut-head{display:none;}
+    .gcg-ut-cont{display:none;}
+  }
   .gcg-why,.gcg-rights,.gcg-ins,.gcg-refs{margin-top:18px;}
   .gcg-ol{margin:6px 0 10px;padding-left:22px;line-height:1.85;}
   .gcg-ol li{margin:4px 0;}
@@ -10746,8 +10765,28 @@ function careplusHormoneSection(){
   </div>`;
 }
 
+/* คนที่มีบัตรทองถามบ่อยว่ามีสิทธิอยู่แล้วทำไมต้องซื้อเพิ่ม
+   ตารางยาที่บัตรทองเบิกได้อ่านจาก GCG_UC_TARGETED ชุดเดียวกับหน้าส่วนต่าง จะได้ไม่มีสองที่บอกไม่ตรงกัน */
+function careplusUcSection(){
+  return `<div class="content-card gcg-pin" id="cp-uc">
+    <h2>มีบัตรทองอยู่แล้ว ทำไมยังควรมี Care Plus</h2>
+    <p class="gcg-pin-lead">บัตรทองจ่ายยามุ่งเป้า<b>เฉพาะรายการในตารางนี้ และต้องตรงข้อบ่งใช้</b> ยาภูมิคุ้มกันบำบัดยังไม่มีตัวไหนเบิกได้ ส่วน Care Plus จ่ายยามุ่งเป้า ภูมิคุ้มกันบำบัด และฮอร์โมนบำบัดตามจริง ไม่ผูกกับบัญชียาหลัก</p>
+    <div class="gcg-ut">
+      <div class="gcg-ut-row gcg-ut-head"><div>มะเร็ง</div><div>ยามุ่งเป้าที่บัตรทองเบิกได้</div><div>เงื่อนไข</div></div>
+      ${gcgUcTargetedRows()}
+    </div>
+    <p class="meta" style="margin-top:10px;">ตรวจจากบัญชียาหลักแห่งชาติ พ.ศ. 2569 และประกาศของ สปสช. ณ ${GCG_UC_TARGETED_CHECKED} · <span class="mini-link" onclick="gcgOpenTargeted()">ดูยาที่บัตรทองเบิกไม่ได้ และรายละเอียดเต็ม →</span></p>
+  </div>`;
+}
+function gcgOpenTargeted(){
+  if(typeof history !== 'undefined' && typeof dgRememberScroll === 'function'){ dgRememberScroll(); history.pushState({}, '', '/gold-card-gaps'); }
+  showPage('goldgap', {updateUrl:false});
+  const el = document.getElementById('gcg-targeted');
+  if(el) requestAnimationFrame(() => dgScrollToTopOf(el));
+}
+
 function careplusPathoSection(){
-  return careplusScopeWarning() + careplusHormoneSection() + `<div class="content-card">
+  return careplusScopeWarning() + careplusUcSection() + careplusHormoneSection() + `<div class="content-card">
     <h2>จุดที่ต้องรู้ก่อนเคลม นิยามมะเร็งของแบบนี้ผูกกับผลตรวจชิ้นเนื้อ</h2>
     <p>กรมธรรม์นิยามคำว่าโรคมะเร็งไว้ว่า
       <b>เนื้องอกร้ายที่ได้รับการตรวจยืนยันทางจุลพยาธิวิทยาว่าเป็นมะเร็ง</b>
@@ -22939,6 +22978,87 @@ function gcgSetCat(c){ gcgFilterCat = c; gcgApplyFilter(); }
 function gcgSetSt(s){ gcgFilterSt = gcgFilterSt === s ? 'all' : s; gcgApplyFilter(); }
 function gcgSetScheme(s){ gcgScheme = s; gcgApplyFilter(); }
 
+/* ยามุ่งเป้าที่บัตรทองจ่ายได้ ปักหมุดไว้บนสุดของหน้าส่วนต่าง และใช้ซ้ำในหน้า Care Plus
+   ต้นทาง: บัญชียาหลักแห่งชาติ พ.ศ. 2569 หมวด 8.1.5 รายการ 16-24 (บัญชี R2) อ่านจากราชกิจจานุเบกษา 30 มี.ค. 2569
+   + โครงการ ribociclib ของ สปสช. + มติบอร์ด สปสช. 6 พ.ค. 2569 (lenalidomide) · ตรวจ 24 ธ.ค. 2569
+   ถ้าบัญชียาหลักฉบับใหม่ออก ต้องแก้ตารางนี้ที่เดียว */
+const GCG_UC_TARGETED_CHECKED = '24 ธ.ค. 2569';
+const GCG_UC_TARGETED = [
+  ['มะเร็งเต้านม', [
+    ['Trastuzumab', 'ระยะเริ่มต้นที่ HER2 บวก เท่านั้น (ระยะแพร่กระจายเบิกไม่ได้)'],
+    ['Ribociclib', 'ระยะลุกลาม ชนิดตัวรับฮอร์โมนบวก และ HER2 ลบ ตามเกณฑ์โครงการพิเศษของ สปสช.'],
+  ]],
+  ['มะเร็งปอด', [
+    ['Erlotinib', 'ยาลำดับแรก ชนิด non-small cell ระยะลุกลามหรือแพร่กระจาย ที่ตรวจพบ EGFR กลายพันธุ์'],
+  ]],
+  ['มะเร็ง GIST', [
+    ['Imatinib', 'ระยะลุกลามหรือแพร่กระจาย'],
+  ]],
+  ['มะเร็งรังไข่ ท่อนำไข่ และเยื่อบุช่องท้องชนิดปฐมภูมิ', [
+    ['Bevacizumab', 'ตามแนวทางกำกับการใช้ยา (ข้อบ่งใช้มะเร็งลำไส้ใหญ่ไม่อยู่ในบัญชี)'],
+  ]],
+  ['มะเร็งเม็ดเลือดขาว CML', [
+    ['Imatinib', 'ยาลำดับแรก'],
+    ['Nilotinib, Dasatinib', 'ยาลำดับที่สองหรือสาม เมื่อใช้ imatinib ไม่ได้'],
+  ]],
+  ['มะเร็งเม็ดเลือดขาว ALL ชนิด Ph บวก', [
+    ['Imatinib', 'ยาลำดับแรก ใช้ร่วมกับเคมีบำบัด'],
+    ['Dasatinib', 'ยาลำดับที่สอง เมื่อใช้ imatinib ไม่ได้'],
+  ]],
+  ['มะเร็งต่อมน้ำเหลือง', [
+    ['Rituximab', 'DLBCL (รวมกลับเป็นซ้ำ) follicular ระยะลุกลาม Burkitt, SLL/CLL, mantle cell, lymphoplasmacytic และ marginal zone ตามระยะที่กำหนด'],
+  ]],
+  ['มะเร็งมัยอีโลมา', [
+    ['Bortezomib, Thalidomide', 'เฉพาะผู้ป่วยที่จะปลูกถ่ายไขกระดูก'],
+  ]],
+  ['โรค MDS ชนิด 5q', [
+    ['Lenalidomide', 'ตามมติบอร์ด สปสช. 6 พ.ค. 2569 (มัยอีโลมาไม่อยู่ในเงื่อนไขนี้)'],
+  ]],
+];
+const GCG_UC_TARGETED_NO = [
+  'ยาภูมิคุ้มกันบำบัดทุกตัว เช่น pembrolizumab, nivolumab, atezolizumab',
+  'Osimertinib และยามะเร็งปอดกลุ่ม ALK เช่น brigatinib, ceritinib',
+  'Palbociclib, abemaciclib และยา HER2 ตัวอื่น เช่น pertuzumab',
+  'Trastuzumab ในมะเร็งเต้านมระยะแพร่กระจาย และ bevacizumab ในมะเร็งลำไส้ใหญ่',
+  'Dabrafenib + trametinib, lenvatinib, sorafenib, pazopanib',
+  'Lenalidomide ในมะเร็งมัยอีโลมา',
+];
+function gcgUcTargetedRows(){
+  return GCG_UC_TARGETED.map(([cancer, drugs]) => drugs.map((d, i) =>
+    `<div class="gcg-ut-row">${i === 0 ? `<div class="gcg-ut-ca">${cancer}</div>` : '<div class="gcg-ut-ca gcg-ut-cont"></div>'}`
+    + `<div class="gcg-ut-drug">${d[0]}</div><div class="gcg-ut-cond">${d[1]}</div></div>`).join('')).join('');
+}
+function gcgTargetedPinHtml(){
+  const src = ['nlem69', 'ucribo', 'board5'].filter(k => GCG_SRC[k])
+    .map(k => `<a href="${GCG_SRC[k][1]}" target="_blank" rel="noopener">${GCG_SRC[k][0]}</a>`).join(' · ');
+  return `<div class="content-card gcg-pin" id="gcg-targeted">
+    <span class="gcg-pin-badge">📌 ปักหมุด</span>
+    <h2>ยามุ่งเป้า: บัตรทองเบิกได้แค่รายการนี้ และต้องตรงข้อบ่งใช้</h2>
+    <p class="gcg-pin-lead">บัตรทองจ่ายยามุ่งเป้าเฉพาะยาใน<b>บัญชียาหลักแห่งชาติ บัญชี R2 (เดิม จ(2))</b> และโครงการพิเศษของ สปสช. เท่านั้น
+      ยาตัวเดียวกัน <b>ถ้าใช้ในมะเร็งชนิดอื่นหรือระยะอื่นที่ไม่ตรงเงื่อนไข ก็เบิกไม่ได้</b> และโรงพยาบาลต้องลงทะเบียนขออนุมัติตามแนวทางกำกับก่อนใช้</p>
+    <div class="gcg-ut">
+      <div class="gcg-ut-row gcg-ut-head"><div>มะเร็ง</div><div>ยาที่เบิกได้</div><div>เงื่อนไข</div></div>
+      ${gcgUcTargetedRows()}
+    </div>
+    <div class="gcg-ut-no">
+      <h3>ตัวอย่างยาที่บัตรทองยังเบิกไม่ได้</h3>
+      <ul class="gcg-ul">${GCG_UC_TARGETED_NO.map(t => `<li>${t}</li>`).join('')}</ul>
+      <p class="gcg-note">ยาเคมีบำบัด และยาฮอร์โมน เช่น tamoxifen, letrozole บัตรทองจ่ายตามสูตรการรักษาที่กำหนด</p>
+    </div>
+    <div class="gcg-ut-care">
+      <h3>ทำไมคนที่มีบัตรทองควรมี Care Plus</h3>
+      <ul class="gcg-ul">
+        <li><b>ยามุ่งเป้า ยาภูมิคุ้มกันบำบัด และฮอร์โมนบำบัด จ่ายตามจริง สูงสุด 5 ล้านบาทต่อปี</b> ไม่ต้องอยู่ในบัญชียาหลัก ขอให้เป็นการรักษาตามมาตรฐานทางการแพทย์ ไม่ใช่ยาที่ยังอยู่ระหว่างทดลอง</li>
+        <li><b>จ่ายทั้งผู้ป่วยนอกและผู้ป่วยใน</b> รักษาที่โรงพยาบาลที่เลือกได้ในประเทศไทย</li>
+        <li><b>ยาที่เบิกไม่ได้ราคาสูงมาก</b> ราคากลาง (16 พ.ย. 2569) osimertinib เม็ดละ 6,913.09 บาท กินทุกวัน เดือนละราว 207,000 บาท · atezolizumab ขวดละ 65,270 บาท ฉีดทุก 3 สัปดาห์</li>
+        <li><b>ข้อจำกัดที่ต้องรู้</b> ต้องซื้อก่อนตรวจพบมะเร็ง มีระยะรอคอย 90 วัน และไม่จ่ายค่าห้องกับการรักษาภาวะแทรกซ้อน</li>
+      </ul>
+      <button type="button" class="btn gcg-ut-btn" onclick="showPlanDetail('careplus')">ดูรายละเอียด Care Plus →</button>
+    </div>
+    <p class="gcg-note">ตรวจจากบัญชียาหลักแห่งชาติ พ.ศ. 2569 หมวด 8.1.5 รายการ 16 ถึง 24 และประกาศของ สปสช. ณ ${GCG_UC_TARGETED_CHECKED} · ${src}</p>
+  </div>`;
+}
+
 function renderGoldGapPage(){
   if(gcgRendered) return;
   const box = document.getElementById('gcgContent');
@@ -22957,6 +23077,7 @@ function renderGoldGapPage(){
   box.innerHTML = `<div class="sc-hero"><h1>บัตรทอง ข้าราชการ ประกันสังคม: อะไรต้องจ่ายส่วนต่าง</h1>
     <p>รวมยา อุปกรณ์ และหัตถการที่ผู้ป่วยมักต้องจ่ายส่วนต่าง เทียบสิทธิบัตรทอง สิทธิข้าราชการ และประกันสังคมทีละรายการ แต่ละรายการบอกว่าคืออะไร ควรใช้เมื่อไหร่ ไม่จำเป็นเมื่อไหร่ และถ้ามีประกันสุขภาพจะช่วยตรงไหน เขียนจากมุมแพทย์ ให้ใช้ประกอบการคุยกับแพทย์ผู้รักษา ไม่ใช่ตัดสินใจแทนแพทย์</p>
     <span class="sc-stamp">ตรวจข้อมูลล่าสุด ${GCG_CHECKED} · สิทธิและบัญชียาเปลี่ยนทุกปี ก่อนตัดสินใจให้ถามโรงพยาบาลหรือหน่วยงานของสิทธินั้น</span></div>
+    ${gcgTargetedPinHtml()}
     <div class="sc-kpis">${GCG_KPIS.map(k => `<div class="sc-kpi ${k[0]}"><b>${k[1]}</b><span>${k[2]}</span></div>`).join('')}</div>
 
     <div class="content-card gcg-why"><h2>ทำไมถึงมีส่วนต่าง</h2>
