@@ -12,7 +12,7 @@ const out = (() => { const c = {}; vm.createContext(c); vm.runInContext(html.sli
 
 test('หน้า Care Plus แสดงหัวข้อฮอร์โมนบำบัดต่อจากคำเตือนขอบเขต', () => {
   assert.ok(f0 > 0 && f1 > f0);
-  assert.match(html, /return careplusScopeWarning\(\) \+ careplusHormoneSection\(\) \+/);
+  assert.match(html, /return careplusScopeWarning\(\) \+ careplusUcSection\(\) \+ careplusHormoneSection\(\) \+/);
 });
 
 test('อ้างนิยามฮอร์โมนบำบัดตามกรมธรรม์ และระบุว่าจ่ายผู้ป่วยนอก', () => {
