@@ -8819,6 +8819,71 @@ function frequencyOccupationWarnings(inp, cols, row0, gender, entryAge){
   return labels;
 }
 
+/* ชื่อไฟล์ที่ดาวน์โหลดจากหน้าคำนวณเบี้ย: แบบหลัก_อายุเพศ_สัญญา1_สัญญา2 และ +N ถ้ามีสัญญามากกว่านั้น
+   ตัวอย่าง 9920_39F_DHL1M-D30k_CP5M+2 · ใช้รหัสย่อภาษาอังกฤษ ลำดับสุขภาพก่อน แล้วโรคร้ายแรง */
+const EXPORT_NAME_MAX_RIDERS = 2;
+function exportAmountCode(n){
+  n = Number(n) || 0;
+  const trim = v => String(Math.round(v * 100) / 100);
+  if(n >= 1e6) return trim(n / 1e6) + 'M';
+  if(n >= 1e3) return trim(n / 1e3) + 'k';
+  return String(n);
+}
+function exportMainPlanCode(plan, label){
+  const pair = String(label || '').match(/(\d+)\s*\/\s*(\d+)/);
+  const digits = pair ? pair[1] + pair[2] : String(plan || '').replace(/\D+/g, '');
+  if(plan === 'pension'){
+    const four = String(label || '').match(/\d{4}/);
+    if(four && !pair) return four[0];
+    const d = String(label || '').match(/ดี\s*(\d+)/);
+    const kind = /เน็กซ์/.test(label) ? 'NX' : /โปร/.test(label) ? 'PRO' : '';
+    return kind + digits + (d ? 'D' + d[1] : '');
+  }
+  const prefix = [[/^flexi_/, 'F'], [/^lifetime_protection$/, 'LT'], [/^happy_return_/, 'HR'], [/^easy_protection_/, 'EZ'],
+    [/^premier_legacy_/, 'PL'], [/^legacy_wealth_/, 'LW']].find(([re]) => re.test(plan));
+  const suffix = plan === '15_6_pro' ? 'P' : plan === 'whole_life_99_1_cashback' ? 'C' : '';
+  return (prefix ? prefix[1] : '') + (digits || 'PLAN') + suffix;
+}
+function exportRiderCodes(inp){
+  const health = (inp.healthList || []).map(cfg => {
+    if(cfg.type === 'dhl'){
+      const sum = cfg.sum === '5m' ? '5M' : '1M';
+      if(cfg.mode === 'copay') return `DHL${sum}-C${cfg.copay === '8020' ? 20 : 10}`;
+      return cfg.deduct && cfg.deduct !== 'd0' ? `DHL${sum}-D${cfg.deduct.slice(1)}` : `DHL${sum}`;
+    }
+    if(cfg.type === 'ehp') return 'EHP' + String(cfg.plan).toUpperCase();
+    if(cfg.type === 'maochai') return 'MC' + String(cfg.plan).replace(/\D+/g, '');
+    if(cfg.type === 'ecp') return 'ECP' + String(cfg.plan).replace(/\D+/g, '');
+    if(cfg.type === 'ec') return 'EC' + String(cfg.plan).replace(/\D+/g, '');
+    if(cfg.type === 'hsn') return 'HSN' + String(cfg.plan);
+    return String(cfg.type || '').toUpperCase();
+  });
+  const ci = [];
+  if(inp.useCareplus) ci.push('CP' + (inp.careplusSum === '1m' ? '1M' : '5M'));
+  if(inp.useCipc) ci.push('CIPC' + exportAmountCode(inp.cipcCapital));
+  if(inp.useMci) ci.push('MCI' + exportAmountCode(inp.mciCapital));
+  if(inp.useCancer) ci.push('CA' + String(inp.cancerPlan || '').toUpperCase());
+  if(inp.usePureCancer) ci.push('PCA' + String(inp.pureCancerPlan || '').toUpperCase());
+  if(inp.useHappyLady) ci.push('HL' + exportAmountCode(inp.happyLadyCapital));
+  if(inp.useHappyLadyPlus) ci.push('HLP' + exportAmountCode(inp.happyLadyPlusCapital));
+  if(inp.useDiabetes) ci.push('DM' + exportAmountCode(inp.diabetesCapital));
+  (inp.dcareSelections || []).forEach(d => ci.push('DC' + exportAmountCode(d.capital)));
+  if(inp.useSmartSilver) ci.push('SS');
+  const other = (inp.opdList || []).map(cfg => cfg.type === 'krang' ? 'OPD' + cfg.plan : 'OPDY' + exportAmountCode(cfg.plan));
+  if(inp.paPlan && inp.paPlan !== 'none') other.push('PA' + inp.paPlan);
+  if(inp.useHb) other.push('HB' + exportAmountCode(inp.hbAmount));
+  if(inp.useTpd) other.push('TPD' + exportAmountCode(inp.tpdCapital));
+  if(inp.useTerm) other.push('TERM' + exportAmountCode(inp.termCapital));
+  return health.concat(ci, other).filter(Boolean);
+}
+function premiumExportFileName(inp, mainLabel){
+  const riders = exportRiderCodes(inp);
+  const shown = riders.slice(0, EXPORT_NAME_MAX_RIDERS);
+  const more = riders.length - shown.length;
+  const parts = [exportMainPlanCode(inp.mainPlan, mainLabel), `${inp.entryAge}${inp.gender === 'm' ? 'M' : 'F'}`].concat(shown);
+  return parts.join('_') + (more > 0 ? '+' + more : '');
+}
+
 // Export the exact table currently shown as a standards-compliant .xlsx workbook.
 async function exportPremiumTableExcel(){
   const table = document.querySelector('#tableWrap table:not(.tax-items)');
@@ -8867,7 +8932,7 @@ async function exportPremiumTableExcel(){
   ];
   const head = [...table.querySelectorAll('thead tr')].map(tr => [...tr.children].map(td => td.textContent.trim()));
   const body = [...table.querySelectorAll('tbody tr')].map(tr => [...tr.children].map(td => td.textContent.trim()));
-  const fileName = `ตารางเบี้ย-${mainLabel.replace(/[\\/:*?"<>|]/g, '-')}-อายุ${inp.entryAge}`;
+  const fileName = premiumExportFileName(inp, mainLabel);
   const tax = lastCalcTax && lastCalcTax.rows.length ? lastCalcTax : null;
   if(tax){
     const t0 = tax.rows[0];
@@ -9308,7 +9373,7 @@ function exportPremiumTablePdf(){
     if(extra) extra.remove();
     const blocks = [{html: host.innerHTML, orientation: 'landscape', widthPx: 1080}, ...parts];
     host.innerHTML = '';
-    dgPdfFromBlocks(blocks, `ตารางเบี้ย-${mainLabel}-อายุ${inp.entryAge}`);
+    dgPdfFromBlocks(blocks, premiumExportFileName(inp, mainLabel));
     return;
   }
   document.documentElement.style.setProperty('--pdf-foot', JSON.stringify((window.I18N ? I18N.t(PDF_DISCLAIMER) : PDF_DISCLAIMER) + ' · doctor-insurance.com'));
@@ -9618,7 +9683,7 @@ function exportPremiumTableImage(){
     ${dgShotFoot()}`;
   const box = html.replace(/<details class="tax-more">[\s\S]*?<\/details>/, '').replace(' <span class="tax-hint">ยอดของแต่ละปีอยู่ในคอลัมน์สีเขียวท้ายตารางเบี้ย</span>', '');
   dgImageFromHtml(box, {widthPx: 900, fitContent: true,
-    fileName: `ตารางเบี้ย-${mainLabel}-อายุ${inp.entryAge}`});
+    fileName: premiumExportFileName(inp, mainLabel)});
 }
 /** รูปหน้าเปรียบเทียบแผน: ความคุ้มครองทุกหมวด + สรุปเบี้ย (ตารางเบี้ยรายปีของแต่ละแผนอยู่ใน PDF) */
 const PKG_SHOT_MAX_AGE = 80;   // รูปหน้าเปรียบเทียบ แสดงเบี้ยถึงอายุนี้พอ ที่เหลือดูใน PDF
