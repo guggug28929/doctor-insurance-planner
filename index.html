@@ -2348,10 +2348,14 @@
   .pkg-bar > div:first-child span{color:#6b5a62;font-size:.8rem;}
   .pkg-bar-btns{display:flex;flex-wrap:wrap;gap:8px;}
   .pkg-bar-btns .btn{width:auto;padding:8px 16px;font-size:.84rem;margin:0;}
-  .pkg-float{position:fixed;left:50%;bottom:78px;transform:translateX(-50%);z-index:900;display:flex;gap:8px;align-items:center;max-width:calc(100vw - 24px);}
+  .pkg-float{position:fixed;left:50%;bottom:78px;transform:translateX(-50%);z-index:900;display:flex;gap:8px;align-items:center;justify-content:center;
+    /* left:50% ทำให้กว้างได้แค่ครึ่งจอ ปุ่มบนมือถือเลยถูกบีบเป็นแท่งสูง ต้องกำหนดให้กว้างตามเนื้อหา */
+    width:max-content;max-width:calc(100vw - 24px);}
   .pkg-float .btn{width:auto;margin:0;padding:10px 20px;box-shadow:0 8px 22px rgba(143,13,64,.35);}
   .pkg-float .btn-ghost{background:#fff;box-shadow:0 6px 18px rgba(0,0,0,.18);white-space:nowrap;}
   @media (max-width:520px){ .pkg-float .btn{padding:9px 12px;font-size:.82rem;} }
+  /* มือถือ: ยกขึ้นเหนือปุ่มขึ้นบนสุดและปุ่ม LINE มุมขวาล่าง ไม่ให้ทับกัน */
+  @media (max-width:640px){ .pkg-float{bottom:124px;} }
   body:not(:has(#page-calc.active)) .pkg-float{display:none;}
   @media print{ .pkg-float{display:none !important;} }
   .pkg-bar-edit{position:sticky;top:8px;z-index:30;border-color:var(--pink-deep);background:#fff7fa;box-shadow:0 6px 18px rgba(143,13,64,.12);}
