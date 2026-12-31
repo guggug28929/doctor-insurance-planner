@@ -2348,8 +2348,10 @@
   .pkg-bar > div:first-child span{color:#6b5a62;font-size:.8rem;}
   .pkg-bar-btns{display:flex;flex-wrap:wrap;gap:8px;}
   .pkg-bar-btns .btn{width:auto;padding:8px 16px;font-size:.84rem;margin:0;}
-  .pkg-float{position:fixed;left:50%;bottom:78px;transform:translateX(-50%);z-index:900;}
+  .pkg-float{position:fixed;left:50%;bottom:78px;transform:translateX(-50%);z-index:900;display:flex;gap:8px;align-items:center;max-width:calc(100vw - 24px);}
   .pkg-float .btn{width:auto;margin:0;padding:10px 20px;box-shadow:0 8px 22px rgba(143,13,64,.35);}
+  .pkg-float .btn-ghost{background:#fff;box-shadow:0 6px 18px rgba(0,0,0,.18);white-space:nowrap;}
+  @media (max-width:520px){ .pkg-float .btn{padding:9px 12px;font-size:.82rem;} }
   body:not(:has(#page-calc.active)) .pkg-float{display:none;}
   @media print{ .pkg-float{display:none !important;} }
   .pkg-bar-edit{position:sticky;top:8px;z-index:30;border-color:var(--pink-deep);background:#fff7fa;box-shadow:0 6px 18px rgba(143,13,64,.12);}
@@ -2513,6 +2515,9 @@
   .dg-stage-pdf{padding:0;}
   .dg-stage .pdf-watermark{display:none !important;}
   .dg-stage .print-doc table{--print-font:9pt;}
+  /* ตารางเบี้ยที่วัดขนาดอักษรให้พอดีกระดาษแล้ว (data-fit-pt) ต้องใช้ขนาดนั้น
+     ถ้าบังคับ 9pt ตารางคอลัมน์เยอะจะกว้างเกินหน้า ตัวเลขด้านขวาตกขอบ PDF บนมือถือ */
+  .dg-stage-pdf .print-doc[data-fit-pt] table{--print-font:inherit;}
   .dg-stage-shot .print-doc{--print-font:10pt;}
   .dg-shot-head{border-bottom:3px solid #8f0d40;padding-bottom:8px;margin-bottom:12px;}
   .dg-shot-kick{color:#b08a3c;font-weight:700;font-size:13px;}
@@ -9460,12 +9465,14 @@ async function dgCapture(box, opt = {}){
     scale, backgroundColor: '#ffffff', useCORS: true, logging: false,
     width: w, height: h, y: box.getBoundingClientRect().top + window.scrollY + y,
     x: box.getBoundingClientRect().left + window.scrollX,
-    windowWidth: Math.max(w, document.documentElement.clientWidth), windowHeight: Math.max(fullH, window.innerHeight),
+    // ความสูงหน้าต่างของสำเนาคงที่ทุกครั้งที่ถ่ายกรอบเดิม เผื่อสำเนาสูงกว่าหน้าเว็บ
+    windowWidth: Math.max(w, document.documentElement.clientWidth), windowHeight: Math.max(Math.ceil(fullH * 1.1) + 120, window.innerHeight),
     ignoreElements: el => {
       if(el === box || box.contains(el) || el.contains(box)) return false;
       if(el.tagName === 'STYLE' || el.tagName === 'LINK' || el.tagName === 'HEAD') return false;
       return !(el.closest && el.closest('head'));
     },
+    onclone: opt.onclone,
   });
 }
 
@@ -9478,8 +9485,10 @@ function dgPageSlices(box, pageH){
     .forEach(el => {
       const r = el.getBoundingClientRect();
       if(r.height <= 0) return;
-      ends.push(r.bottom - top0);
-      const cs = getComputedStyle(el);
+      // หัวข้อห้ามค้างท้ายหน้า ตัดก่อนหัวข้อแทน
+      ends.push((/^H[1-4]$/.test(el.tagName) ? r.top : r.bottom) - top0);
+      // ใช้ getComputedStyle ของหน้าต่างที่เป็นเจ้าของ element (วัดในสำเนาของ html2canvas ได้)
+      const cs = ((el.ownerDocument && el.ownerDocument.defaultView) || globalThis).getComputedStyle(el);
       if(cs.breakBefore === 'page' || cs.pageBreakBefore === 'always') forced.push(r.top - top0);
       if((cs.breakAfter === 'page' || cs.pageBreakAfter === 'always') && el.nextElementSibling) forced.push(r.bottom - top0);
     });
@@ -9503,37 +9512,43 @@ function dgPageSlices(box, pageH){
 }
 
 /** แบ่งกรอบเป็นหน้า แล้วถ่ายทีละช่วงใหญ่ ๆ (ถ่ายทั้งกรอบครั้งเดียวถ้าขนาดไหว)
- *  html2canvas อ่านทั้งกรอบทุกครั้งที่ถ่าย การถ่ายทีละหน้าจึงช้ามาก */
+ *  html2canvas อ่านทั้งกรอบทุกครั้งที่ถ่าย การถ่ายทีละหน้าจึงช้ามาก
+ *  จุดตัดหน้าต้องวัดจากสำเนาที่ html2canvas วาดจริง ไม่ใช่จากหน้าเว็บ:
+ *  สำเนากว้างเท่ากรอบ (760/1080px) กฎ @media ของจอมือถือจึงไม่ทำงานในสำเนา แต่ทำงานในหน้าเว็บที่กว้าง 390px
+ *  ความสูงแต่ละย่อหน้าจึงต่างกันได้เป็นร้อย px ถ้าตัดตามหน้าเว็บ บรรทัดจะโดนตัดครึ่งตกขอบกระดาษ */
 async function dgCapturePages(box, pageHpx){
-  const slices = dgPageSlices(box, pageHpx);
-  const w = Math.ceil(box.scrollWidth), H = Math.ceil(box.scrollHeight);
-  const groups = [];
+  const w = Math.ceil(box.scrollWidth);
+  const estH = Math.ceil(box.scrollHeight * 1.1) + 120;   // เผื่อสำเนาสูงกว่าหน้าเว็บ
   // 1.7 เท่าคมพอสำหรับอ่านบนมือถือและพิมพ์ ไฟล์ไม่ใหญ่เกินส่งทางแชต
-  let sc = Math.min(1.7, Math.sqrt(DG_MAX_CANVAS_AREA / (w * H)));
-  if(sc >= 1.4) groups.push(slices);
-  else {
-    sc = 1.5;
-    const chunkH = Math.floor(DG_MAX_CANVAS_AREA / (w * sc * sc));
-    let cur = [];
-    for(const sl of slices){
-      if(cur.length && sl[1] - cur[0][0] > chunkH){ groups.push(cur); cur = []; }
-      cur.push(sl);
+  let sc = Math.min(1.7, Math.sqrt(DG_MAX_CANVAS_AREA / (w * estH)));
+  if(sc < 1.4) sc = 1.5;
+  const chunkH = Math.max(pageHpx, Math.floor(DG_MAX_CANVAS_AREA / (w * sc * sc)));
+  let layout = null;
+  const measure = (doc, ref) => {
+    const c = ref || doc.querySelector('.dg-stage');
+    if(c) layout = dgPageSlices(c, pageHpx);
+  };
+  let y0 = 0, y1 = Math.min(estH, chunkH);
+  let canvas = await dgCapture(box, {y: y0, height: y1 - y0, scale: sc, onclone: measure});
+  const slices = layout || dgPageSlices(box, pageHpx), pages = [];
+  for(let i = 0; i < slices.length;){
+    const [a, b] = slices[i];
+    if(a < y0 || b > y1 + 1){
+      // ช่วงถัดไป เริ่มที่หัวหน้านี้ เก็บหน้าให้ได้มากที่สุดเท่าที่ canvas ไหว
+      let j = i;
+      while(j + 1 < slices.length && slices[j + 1][1] - a <= chunkH) j++;
+      y0 = a; y1 = slices[j][1];
+      canvas = await dgCapture(box, {y: y0, height: y1 - y0, scale: sc});
+      continue;
     }
-    if(cur.length) groups.push(cur);
-  }
-  const pages = [];
-  for(const g of groups){
-    const y0 = g[0][0], y1 = g[g.length - 1][1];
-    const canvas = await dgCapture(box, {y: y0, height: y1 - y0, scale: sc});
     const k = canvas.height / (y1 - y0);
-    for(const [a, b] of g){
-      const c = document.createElement('canvas');
-      c.width = canvas.width; c.height = Math.max(1, Math.round((b - a) * k));
-      const ctx = c.getContext('2d');
-      ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height);
-      ctx.drawImage(canvas, 0, Math.round((a - y0) * k), canvas.width, c.height, 0, 0, c.width, c.height);
-      pages.push(c);
-    }
+    const c = document.createElement('canvas');
+    c.width = canvas.width; c.height = Math.max(1, Math.round((Math.min(b, y1) - a) * k));
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height);
+    ctx.drawImage(canvas, 0, Math.round((a - y0) * k), canvas.width, c.height, 0, 0, c.width, c.height);
+    pages.push(c);
+    i++;
   }
   return pages;
 }
@@ -23336,6 +23351,7 @@ function showPage(name, options = {}){
   if(name === 'tax' && typeof renderTaxPage === 'function') renderTaxPage();
   if(name === 'retire' && typeof renderRetirePage === 'function') renderRetirePage();
   if(name === 'review' && typeof renderReviewPage === 'function') renderReviewPage();
+  if(name !== 'calc' && typeof pkgLeaveEdit === 'function') pkgLeaveEdit();
   if(name === 'calc' && typeof pkgRenderCalcBar === 'function') pkgRenderCalcBar();
   if(name === 'pkgcompare' && typeof renderPkgComparePage === 'function') renderPkgComparePage();
   if(name === 'unitlinked' && typeof renderUnitLinkedPage === 'function') renderUnitLinkedPage();
@@ -25078,6 +25094,8 @@ function pkgCpText(kind, sumLabel){
   const what = kind === 'ckd' ? 'ไตวายเรื้อรัง' : 'มะเร็ง';
   return `<b>Care Plus จ่ายตามจริง</b><span class="benefit-subnote"><span>${what}</span> <span>วงเงิน</span> ${sumLabel} <span>บาท/ปี</span></span>`;
 }
+/* ข้อความการใช้สิทธิ Convertible ของ D Health Lite (ฟังก์ชันกลางอยู่ในส่วนหน้าคำนวณ) */
+function pkgConvText(cfg){ return typeof dhlConvText === 'function' ? dhlConvText(cfg) : ''; }
 function pkgHealthTitle(cfg){
   const P = COMPARE_PRODUCTS[cfg.type];
   if(!P) return cfg.type;
@@ -25089,7 +25107,13 @@ function pkgCoverage(inp){
   const out = {};
   if(!inp) return out;
   const hl = (inp.healthList || []).filter(cfg => COMPARE_PRODUCTS[cfg.type]);
-  const parts = hl.map(cfg => ({title: pkgHealthTitle(cfg), rows: COMPARE_PRODUCTS[cfg.type].getRows(pkgClone(cfg))}));
+  const parts = hl.map(cfg => {
+    const rows = COMPARE_PRODUCTS[cfg.type].getRows(pkgClone(cfg));
+    // D Health Lite ที่ติ๊ก Convertible: บอกในแถวความรับผิดส่วนแรกว่าเปลี่ยนเมื่ออายุเท่าไร (เบี้ยในตารางคิดตาม Deductible ใหม่แล้ว)
+    if(cfg.type === 'dhl' && pkgConvText(cfg))
+      rows.deductible = `${rows.deductible}<span class="benefit-subnote"><span>${pkgConvText(cfg)}</span> · <span>เบี้ยตั้งแต่อายุนั้นคิดตาม Deductible ใหม่แล้ว</span></span>`;
+    return {title: pkgHealthTitle(cfg), rows};
+  });
   const keys = new Set();
   parts.forEach(p => Object.keys(p.rows).forEach(k => keys.add(k)));
   keys.forEach(k => {
@@ -25269,7 +25293,7 @@ function pkgContractList(inp){
   const out = [`<span>${mainPlanDisplayName(inp.mainPlan, inp.mainCapital)}</span> <span>ทุน</span> ${fmt(inp.mainCapital)} <span>บาท</span>`];
   (inp.healthList || []).forEach(cfg => {
     let t = pkgHealthTitle(cfg);
-    if(cfg.type === 'dhl') t += ` · <span>${pkgDhlOption(cfg)}</span>`;
+    if(cfg.type === 'dhl') t += ` · <span>${pkgDhlOption(cfg)}</span>` + (pkgConvText(cfg) ? ` · <span>${pkgConvText(cfg)}</span>` : '');
     if(cfg.type === 'ehp') t += ` · <span>${(EHP_REGIONS[cfg.region] || EHP_REGIONS[EHP_REGION_DEFAULT]).label}</span>`;
     out.push(t);
   });
@@ -25288,6 +25312,7 @@ function pkgAutoName(inp){
       let t = `D Health Lite ${cfg.sum === '1m' ? '1' : '5'}M`;
       if(cfg.mode === 'copay') t += ` Copay ${cfg.copay === '9010' ? '10' : '20'}%`;
       else if(cfg.deduct && cfg.deduct !== 'd0') t += ' ' + pkgDhlOption(cfg).replace('Deductible ', 'D');
+      if(cfg.conversions && cfg.conversions.length) t += ` (Convert ${cfg.conversions.map(c => `อายุ ${c.age}`).join(', ')})`;
       parts.push(t);
     } else if(cfg.type === 'ehp') parts.push(`Elite ${String(cfg.plan).toUpperCase()}`);
     else parts.push(pkgHealthTitle(cfg).replace(/<[^>]+>/g, ''));
@@ -25365,6 +25390,8 @@ function pkgSaveEdit(){
   showPage('pkgcompare');
 }
 function pkgCancelEdit(){ pkgEdit = null; showPage('pkgcompare'); }
+/* ออกจากหน้าคำนวณระหว่างแก้แผน (เช่น กดย้อนกลับของเบราว์เซอร์ หรือกดเมนูอื่น) ให้ถือว่ายกเลิกการแก้ ไม่ค้างโหมดแก้ไว้ */
+function pkgLeaveEdit(){ if(pkgEdit){ pkgEdit = null; pkgRenderCalcBar(); } }
 
 /* แถบบนหน้าคำนวณ: ปกติเป็นปุ่มเพิ่มเข้าเปรียบเทียบ ระหว่างแก้แผนเป็นแถบบอกว่ากำลังแก้แผนไหน */
 function pkgRenderCalcBar(){
@@ -25375,7 +25402,7 @@ function pkgRenderCalcBar(){
   let fl = document.getElementById('pkgFloat');
   if(pkgEdit && !fl){ fl = document.createElement('div'); fl.id = 'pkgFloat'; fl.className = 'pkg-float'; document.body.appendChild(fl); }
   if(fl){
-    if(pkgEdit) fl.innerHTML = `<button type="button" class="btn" onclick="pkgSaveEdit()">บันทึกแล้วกลับไปเปรียบเทียบ</button>`;
+    if(pkgEdit) fl.innerHTML = `<button type="button" class="btn btn-ghost" onclick="pkgCancelEdit()">← กลับ ไม่บันทึก</button><button type="button" class="btn" onclick="pkgSaveEdit()">บันทึกแล้วกลับไปเปรียบเทียบ</button>`;
     else fl.remove();
   }
   if(pkgEdit){
@@ -25384,7 +25411,7 @@ function pkgRenderCalcBar(){
       <div><b><span>กำลังเลือกสัญญาของ</span> ${name}</b>
         <span>เลือกสัญญาหลักและสัญญาเพิ่มเติมทางซ้าย เบี้ยจะคำนวณให้ทันที แล้วกดบันทึก</span></div>
       <div class="pkg-bar-btns"><button type="button" class="btn" onclick="pkgSaveEdit()">บันทึกแล้วกลับไปเปรียบเทียบ</button>
-        <button type="button" class="btn btn-ghost" onclick="pkgCancelEdit()">ยกเลิก</button></div></div>`;
+        <button type="button" class="btn btn-ghost" onclick="pkgCancelEdit()">← กลับหน้าเปรียบเทียบ ไม่บันทึก</button></div></div>`;
     return;
   }
   el.innerHTML = `<div class="pkg-bar">
