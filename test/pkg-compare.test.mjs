@@ -147,3 +147,8 @@ test('ระหว่างแก้แผน มีปุ่มกลับโ�
   assert.match(html, /function pkgLeaveEdit\(\)\{ if\(pkgEdit\)\{ pkgEdit = null; pkgRenderCalcBar\(\); \} \}/);
   assert.match(html, /if\(name !== 'calc' && typeof pkgLeaveEdit === 'function'\) pkgLeaveEdit\(\);/);
 });
+
+test('ปุ่มลอยระหว่างแก้แผนกว้างตามเนื้อหา ไม่ถูกบีบครึ่งจอ และบนมือถืออยู่เหนือปุ่มขึ้นบน/LINE', () => {
+  assert.match(html, /\.pkg-float\{position:fixed;left:50%;[^}]*width:max-content;max-width:calc\(100vw - 24px\);\}/);
+  assert.match(html, /@media \(max-width:640px\)\{ \.pkg-float\{bottom:124px;\} \}/);
+});
