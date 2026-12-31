@@ -144,11 +144,116 @@ test('ระหว่างแก้แผน มีปุ่มกลับโ�
   const bar = cut('function pkgRenderCalcBar(){', 'function renderPkgComparePage(){');
   assert.match(bar, /fl\.innerHTML = `<button[^`]*onclick="pkgCancelEdit\(\)"[^`]*← กลับ ไม่บันทึก[^`]*onclick="pkgSaveEdit\(\)"/);
   assert.ok(bar.includes('← กลับหน้าเปรียบเทียบ ไม่บันทึก'));
-  assert.match(html, /function pkgLeaveEdit\(\)\{ if\(pkgEdit\)\{ pkgEdit = null; pkgRenderCalcBar\(\); \} \}/);
+  assert.match(html, /function pkgLeaveEdit\(\)\{ if\(pkgEdit\)\{ pkgEdit = null; [^}]*pkgRenderCalcBar\(\); \} \}/);
   assert.match(html, /if\(name !== 'calc' && typeof pkgLeaveEdit === 'function'\) pkgLeaveEdit\(\);/);
 });
 
 test('ปุ่มลอยระหว่างแก้แผนกว้างตามเนื้อหา ไม่ถูกบีบครึ่งจอ และบนมือถืออยู่เหนือปุ่มขึ้นบน/LINE', () => {
   assert.match(html, /\.pkg-float\{position:fixed;left:50%;[^}]*width:max-content;max-width:calc\(100vw - 24px\);\}/);
   assert.match(html, /@media \(max-width:640px\)\{ \.pkg-float\{bottom:124px;\} \}/);
+});
+
+/* ชุดเปรียบเทียบของใครของมัน (31/12/2569): เปลี่ยนคนแล้วหน้าเปรียบเทียบต้องเปลี่ยนตาม */
+function ownerSandbox(){
+  const store = {};
+  const ls = {getItem: k => (k in store ? store[k] : null), setItem: (k, v) => { store[k] = String(v); }, removeItem: k => { delete store[k]; }};
+  let calc = {gender: 'm', birthYear: '2528', occupationClass: '1', paymentFrequency: 'annual'};
+  const toasts = [], patches = [];
+  const box = vm.createContext({
+    RATES, DATA_VERSION: 't', console, localStorage: ls, plannerEscapeHtml: x => String(x), i18nT: x => x, i18nEN: () => false,
+    mainPlanDisplayName: () => '', renderBenefitTable: () => '', currentBEYear: () => 2569,
+    PAYMENT_FREQUENCIES: {annual: {label: 'รายปี', periods: 1}}, paymentFrequencyInfo: () => ({label: 'รายปี', periods: 1}),
+    setTimeout: (fn) => { box.__pending = fn; return 1; }, clearTimeout(){},
+    document: {getElementById: () => null},
+    SP_PLANS_URL: '/api/agent-plans',
+  });
+  vm.runInContext(code, box);
+  vm.runInContext(`
+    calcSnapshotState = () => ({radios: {gender: __calc().gender}, checks: {}, values: {birthYear: __calc().birthYear, occupationClass: __calc().occupationClass, paymentFrequency: __calc().paymentFrequency}, dcare: []});
+    pkgToast = m => __toasts.push(m);
+    pkgRenderCalcBar = () => {};
+  `, Object.assign(box, {__calc: () => calc, __toasts: toasts}));
+  const set = o => { calc = Object.assign({}, calc, o); };
+  return {box, store, toasts, patches, set, run: c => vm.runInContext(c, box)};
+}
+
+test('เปลี่ยนเพศ/ปีเกิดในหน้าคำนวณเป็นอีกคน: เริ่มชุดใหม่ ชุดเดิมกู้คืนได้ และสลับกลับได้ชุดเดิม', () => {
+  const t = ownerSandbox();
+  t.run('pkgSeenId = pkgCalcIdentity(); pkgState = {profile: pkgProfileFromCalc(), plans: [], owner: null}; pkgAddCurrent(); pkgAddCurrent();');
+  assert.equal(t.run('pkgState.plans.length'), 2);
+  // ขั้นอาชีพเปลี่ยน = คนเดิม
+  t.set({occupationClass: '2'}); t.run('pkgCheckPerson()');
+  assert.equal(t.run('pkgState.plans.length'), 2);
+  // ปีเกิดเปลี่ยน = อีกคน
+  t.set({birthYear: '2535', gender: 'f'}); t.run('pkgCheckPerson()');
+  assert.equal(t.run('pkgState.plans.length'), 0);
+  assert.equal(t.run('pkgState.profile.birthYear'), '2535');
+  assert.match(t.toasts.at(-1), /เริ่มชุดเปรียบเทียบใหม่ของ หญิง 34 ปี แล้ว · ชุดเดิม \(ชาย 41 ปี 2 แผน\) กู้คืนได้/);
+  assert.match(t.run('pkgOwnerHtml()'), /ชุดก่อนหน้า:<\/span> <b>ชาย 41 ปี<\/b> · 2 <span>แผน/);
+  // สลับกลับเป็นคนเดิม ได้ชุดเดิมคืน
+  t.set({birthYear: '2528', gender: 'm'}); t.run('pkgCheckPerson()');
+  assert.equal(t.run('pkgState.plans.length'), 2);
+  assert.match(t.toasts.at(-1), /กลับมาเป็นชุดของ ชาย 41 ปี แล้ว \(2 แผน\)/);
+  // กำลังแก้แผนในชุด: เปลี่ยนปีเกิดไม่ถือว่าเปลี่ยนคน
+  t.set({birthYear: '2540'}); t.run('pkgEdit = {index: 0}; pkgCheckPerson(); pkgEdit = null;');
+  assert.equal(t.run('pkgState.plans.length'), 2);
+});
+
+test('กดเพิ่มแผนของอีกคน: ไม่เอาไปปนกับชุดของคนเดิม', () => {
+  const t = ownerSandbox();
+  t.run('pkgSeenId = pkgCalcIdentity(); pkgState = {profile: pkgProfileFromCalc(), plans: [], owner: null}; pkgAddCurrent();');
+  // หน้าคำนวณกลายเป็นอีกคนโดยไม่มีเหตุการณ์ (เช่น ฟอร์มค่าเริ่มต้นตอนเปิดเว็บไม่ตรงกับชุดที่เก็บไว้)
+  t.run('pkgSeenId = null;');
+  t.set({birthYear: '2540'});
+  t.run('pkgAddCurrent()');
+  assert.equal(t.run('pkgState.plans.length'), 1);
+  assert.equal(t.run('pkgState.profile.birthYear'), '2540');
+  assert.equal(JSON.parse(t.store.dg_pkg_compare_prev_v1).plans.length, 1);
+});
+
+test('เปิดแผนที่บันทึกไว้: หน้าเปรียบเทียบเป็นชุดของคนนั้น แก้ชุดแล้วซิงก์ขึ้นแผนที่บันทึก และออกจากระบบไม่ค้างในเครื่อง', async () => {
+  const t = ownerSandbox();
+  const sent = [];
+  t.box.SP = {signedIn: true, plans: []};
+  t.box.spFetch = async (url, opts) => { sent.push(JSON.parse(opts.body)); return {ok: true}; };
+  t.run('pkgSeenId = pkgCalcIdentity(); pkgState = {profile: pkgProfileFromCalc(), plans: [], owner: null}; pkgAddCurrent();');
+  // เปิดแผนของคุณบี (หญิง 2535) ที่มีชุดเปรียบเทียบ 2 แผน
+  t.set({birthYear: '2535', gender: 'f'});
+  const cloud = {id: 'abcdef123456', name: 'คุณบี', pkg: {profile: {gender: 'f', birthYear: '2535', occupationClass: '1', paymentFrequency: 'annual'},
+    plans: [{id: 'p1', name: '', state: {radios: {}, checks: {}, values: {}}}, {id: 'p2', name: 'B2', state: {radios: {}, checks: {}, values: {}}}], updatedAt: '2026-12-31T00:00:00.000Z'}};
+  t.box.SP.plans = [cloud];
+  t.box.__cloud = cloud;
+  t.run('pkgAdoptSaved(__cloud)');
+  assert.equal(t.run('pkgState.owner.id'), 'abcdef123456');
+  assert.equal(t.run('pkgState.plans.length'), 2);
+  assert.equal(JSON.parse(t.store.dg_pkg_compare_prev_v1).plans.length, 1, 'ชุดเดิมที่ยังไม่ผูกแผนเก็บไว้กู้คืน');
+  assert.match(t.run('pkgOwnerHtml()'), /ชุดของ<\/span> “<span data-noi18n>คุณบี<\/span>”/);
+  // แก้ชุด (ลบแผน) แล้วส่งขึ้นแผนที่บันทึก
+  t.run('pkgRemove(1)');
+  await t.box.__pending();
+  assert.equal(sent.at(-1).id, 'abcdef123456');
+  assert.equal(sent.at(-1).pkg.plans.length, 1);
+  // บันทึกทับแผนของคนอื่นด้วยชุดนี้ไม่ได้ ส่วนบันทึกแผนนี้เองแนบชุดไปด้วย
+  assert.equal(t.run("pkgPayloadForSave('zzzzzzzz9999')"), undefined);
+  assert.equal(t.run("pkgPayloadForSave('abcdef123456')").plans.length, 1);
+  // เปลี่ยนเป็นอีกคน: ชุดของคุณบียังอยู่ในแผนที่บันทึก ไม่ต้องเก็บไว้กู้คืนในเครื่อง
+  t.set({birthYear: '2500'}); t.run('pkgCheckPerson()');
+  assert.equal(t.run('pkgState.owner'), null);
+  assert.match(t.toasts.at(-1), /ชุดของลูกค้าคนก่อนยังเก็บอยู่กับแผนที่บันทึก/);
+  // กลับไปเปิดคุณบีอีกครั้ง แล้วออกจากระบบ
+  t.set({birthYear: '2535'}); t.run('pkgAdoptSaved(__cloud)');
+  t.run('pkgOnLogout()');
+  assert.equal(t.run('pkgState.plans.length'), 0);
+  assert.equal(t.run('pkgState.owner'), null);
+});
+
+test('เชื่อมกับแผนที่บันทึก: เปิด/บันทึก/ลบ/ล็อกอิน/ออก เรียกฟังก์ชันของหน้าเปรียบเทียบ', () => {
+  const sp = html.slice(html.indexOf('async function spInit(){'), html.indexOf('spInit();\n'));
+  assert.match(sp, /calcRestoreState\(p\.state\);\s*SP\.activeId = id;\s*if\(typeof pkgAdoptSaved === 'function'\) pkgAdoptSaved\(p\);/);
+  assert.match(sp, /pkgPayloadForSave\(id\)/);
+  assert.match(sp, /if\(pkg !== undefined\) body\.pkg = pkg;/);
+  assert.match(sp, /pkgOnLogout\(\)/);
+  assert.match(sp, /pkgOnSavedDeleted\(id\)/);
+  assert.equal((sp.match(/pkgReconcileOwner\(\)/g) || []).length, 3);
+  assert.match(html, /if\(\(name === 'calc' \|\| name === 'pkgcompare'\) && typeof pkgCheckPerson === 'function'\) pkgCheckPerson\(\);/);
 });

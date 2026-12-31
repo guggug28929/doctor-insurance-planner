@@ -233,6 +233,13 @@ this.__faq = function(){
   c.pkgRenderCalcBar(); parts.push(mk('pkgCalcBar').innerHTML);
   vm.runInContext('pkgEdit = {index:0}; pkgRenderCalcBar();', c); parts.push(mk('pkgCalcBar').innerHTML);
   vm.runInContext('pkgEdit = {index:-1}; pkgRenderCalcBar();', c); parts.push(mk('pkgCalcBar').innerHTML);
+  // ชุดเปรียบเทียบของใคร: ผูกกับแผนที่บันทึก / ยังไม่ผูก / ชุดก่อนหน้าให้กู้คืน
+  c.SP = {signedIn: true, plans: []}; c.spFetch = async () => ({});
+  c.localStorage = {getItem: k => k === 'dg_pkg_compare_prev_v1' ? JSON.stringify({profile: {gender:'m', birthYear:2528}, plans:[{state:{}}]}) : null, setItem(){}, removeItem(){}};
+  vm.runInContext("pkgEdit = null; pkgState.plans = [{id:'p1', name:'', state:{}}]; pkgState.owner = {id:'abcdefgh', name:'x'}; pkgSyncFail = true; pkgRenderCalcBar();", c);
+  parts.push(mk('pkgCalcBar').innerHTML, c.pkgOwnerHtml());
+  vm.runInContext("pkgState.owner = null; pkgSyncFail = false;", c);
+  parts.push(c.pkgOwnerHtml());
   sets.pkg_compare = untranslated(parts.join('\n'));
 }
 

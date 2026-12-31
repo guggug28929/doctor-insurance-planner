@@ -104,3 +104,40 @@ test('หน้าคำนวณมีแถบแผนที่บันท�
   const pkg = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
   assert.match(pkg.scripts.check, /api\/agent-plans\.js/);
 });
+
+/* ชุดเปรียบเทียบแผนของใครของมัน: เก็บติดไปกับแผนที่บันทึก */
+test('ชุดเปรียบเทียบ (pkg): บันทึกไปกับแผน บันทึกทับโดยไม่ส่ง pkg ต้องคงชุดเดิม และ PATCH ซิงก์ได้', async () => {
+  const a = 'pkg.owner@example.com';
+  const pkg = { profile: { gender: 'f', birthYear: '2535', occupationClass: '2', paymentFrequency: 'monthly', phone: '0812345678' },
+    plans: [{ id: 'pabc123', name: 'แผน A', state }, { id: 'pdef456', name: 'x'.repeat(200), state: { ...state, values: { ...state.values, mainCapital: '500000' } } }],
+    updatedAt: '2026-12-31T05:00:00.000Z' };
+  let r = await call('POST', { email: a, body: { name: 'คุณบี', state, pkg } });
+  assert.equal(r.statusCode, 200);
+  const id = r.body.plan.id;
+  assert.deepEqual(r.body.plan.pkg.profile, { gender: 'f', birthYear: '2535', occupationClass: '2', paymentFrequency: 'monthly' }, 'คีย์อื่นในข้อมูลผู้เอาประกันถูกทิ้ง');
+  assert.equal(r.body.plan.pkg.plans.length, 2);
+  assert.equal(r.body.plan.pkg.plans[1].name.length, 60);
+  assert.equal(r.body.plan.pkg.plans[1].state.values.mainCapital, '500000');
+
+  // บันทึกทับจากหน้าคำนวณแบบเก่า (ไม่ส่ง pkg) ต้องไม่ลบชุดเปรียบเทียบ
+  r = await call('POST', { email: a, body: { id, name: 'คุณบี', state } });
+  assert.equal(r.body.plan.pkg.plans.length, 2);
+
+  // หน้าเปรียบเทียบซิงก์ชุดใหม่ด้วย PATCH ไม่ต้องส่งชื่อ และไม่ดันแผนขึ้นบนสุด
+  const before = (await call('GET', { email: a })).body.plans.find(p => p.id === id).updatedAt;
+  r = await call('PATCH', { email: a, body: { id, pkg: { ...pkg, plans: pkg.plans.slice(0, 1) } } });
+  assert.equal(r.statusCode, 200);
+  assert.equal(r.body.plan.pkg.plans.length, 1);
+  assert.equal(r.body.plan.name, 'คุณบี');
+  assert.equal(r.body.plan.updatedAt, before);
+
+  // ส่ง null = ลบชุด, ข้อมูลผิดรูปแบบ = 400, เกิน 5 แผนตัดเหลือ 5
+  r = await call('PATCH', { email: a, body: { id, pkg: null } });
+  assert.equal(r.body.plan.pkg, null);
+  assert.equal((await call('PATCH', { email: a, body: { id, pkg: { plans: 'x' } } })).statusCode, 400);
+  assert.equal((await call('PATCH', { email: a, body: { id } })).statusCode, 400);
+  r = await call('PATCH', { email: a, body: { id, pkg: { ...pkg, plans: Array(8).fill(pkg.plans[0]) } } });
+  assert.equal(r.body.plan.pkg.plans.length, 5);
+  // คนอื่นแก้ชุดของเราไม่ได้
+  assert.equal((await call('PATCH', { email: 'other.pkg@example.com', body: { id, pkg } })).statusCode, 404);
+});
