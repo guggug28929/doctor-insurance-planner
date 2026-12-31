@@ -1,8 +1,9 @@
 // Vercel Serverless Function: /api/agent-plans
 // แผนที่ตัวแทนบันทึกไว้จากหน้าคำนวณเบี้ย (เปิดจากเครื่อง/เบราว์เซอร์ไหนก็ได้ที่ล็อกอินอีเมลเดียวกัน)
 //   GET              -> รายการแผนของตัวแทนที่ล็อกอิน
-//   POST {name, state, summary, id?} -> บันทึกใหม่ หรือบันทึกทับเมื่อส่ง id ของแผนเดิม
-//   PATCH {id, name} -> เปลี่ยนชื่อ
+//   POST {name, state, summary, pkg?, id?} -> บันทึกใหม่ หรือบันทึกทับเมื่อส่ง id ของแผนเดิม
+//        pkg = ชุดเปรียบเทียบแผนของลูกค้าคนนี้ (ไม่ส่งมา = คงชุดเดิมไว้, ส่ง null = ลบชุด)
+//   PATCH {id, name?, pkg?} -> เปลี่ยนชื่อ และ/หรือ อัปเดตชุดเปรียบเทียบ (หน้าเปรียบเทียบซิงก์อัตโนมัติ)
 //   DELETE ?id=...   -> ลบ
 // ต้องล็อกอินผ่าน /api/agent-auth ก่อน และต้องมี Upstash (KV_REST_API_*)
 
@@ -14,6 +15,7 @@ import {
   sanitizePlanName,
   sanitizePlanState,
   sanitizePlanSummary,
+  sanitizePlanPkg,
   validPlanId,
   newPlanId,
   listPlans,
@@ -52,6 +54,9 @@ export default async function handler(req, res) {
       const state = sanitizePlanState(body.state);
       if (!state) return json(res, 400, { error: 'ข้อมูลแผนไม่ถูกต้องหรือใหญ่เกินไป' });
       const summary = sanitizePlanSummary(body.summary);
+      const hasPkg = Object.prototype.hasOwnProperty.call(body, 'pkg');
+      const pkg = hasPkg ? sanitizePlanPkg(body.pkg) : undefined;
+      if (hasPkg && pkg === undefined) return json(res, 400, { error: 'ข้อมูลชุดเปรียบเทียบไม่ถูกต้องหรือใหญ่เกินไป' });
       const now = new Date().toISOString();
 
       if (body.id !== undefined && body.id !== null && body.id !== '') {
@@ -59,6 +64,7 @@ export default async function handler(req, res) {
         const existing = await getPlan(email, body.id);
         if (!existing) return json(res, 404, { error: 'ไม่พบแผนเดิม อาจถูกลบไปแล้ว' });
         const plan = { ...existing, name, state, summary, updatedAt: now };
+        if (hasPkg) plan.pkg = pkg;
         await savePlan(email, plan);
         return json(res, 200, { ok: true, plan });
       }
@@ -67,6 +73,7 @@ export default async function handler(req, res) {
         return json(res, 409, { error: `บันทึกได้สูงสุด ${PLAN_LIMIT} แผน กรุณาลบแผนเก่าก่อน` });
       }
       const plan = { id: newPlanId(), name, state, summary, createdAt: now, updatedAt: now };
+      if (hasPkg && pkg) plan.pkg = pkg;
       await savePlan(email, plan);
       return json(res, 200, { ok: true, plan });
     }
@@ -74,11 +81,19 @@ export default async function handler(req, res) {
     if (req.method === 'PATCH') {
       const body = req.body || {};
       if (!validPlanId(body.id)) return json(res, 400, { error: 'รหัสแผนไม่ถูกต้อง' });
-      const name = sanitizePlanName(body.name);
-      if (!name) return json(res, 400, { error: 'กรุณาตั้งชื่อแผน' });
+      const hasName = body.name !== undefined;
+      const hasPkg = Object.prototype.hasOwnProperty.call(body, 'pkg');
+      if (!hasName && !hasPkg) return json(res, 400, { error: 'ไม่มีข้อมูลที่จะแก้' });
+      const name = hasName ? sanitizePlanName(body.name) : '';
+      if (hasName && !name) return json(res, 400, { error: 'กรุณาตั้งชื่อแผน' });
+      const pkg = hasPkg ? sanitizePlanPkg(body.pkg) : undefined;
+      if (hasPkg && pkg === undefined) return json(res, 400, { error: 'ข้อมูลชุดเปรียบเทียบไม่ถูกต้องหรือใหญ่เกินไป' });
       const existing = await getPlan(email, body.id);
       if (!existing) return json(res, 404, { error: 'ไม่พบแผนนี้' });
-      const plan = { ...existing, name, updatedAt: new Date().toISOString() };
+      const plan = { ...existing };
+      // เปลี่ยนชื่อนับเป็นการแก้แผน แต่ซิงก์ชุดเปรียบเทียบไม่ดันแผนขึ้นบนสุดของรายการ
+      if (hasName) { plan.name = name; plan.updatedAt = new Date().toISOString(); }
+      if (hasPkg) plan.pkg = pkg;
       await savePlan(email, plan);
       return json(res, 200, { ok: true, plan });
     }
