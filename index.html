@@ -2361,6 +2361,10 @@
   .pkg-bar-edit{position:sticky;top:8px;z-index:30;border-color:var(--pink-deep);background:#fff7fa;box-shadow:0 6px 18px rgba(143,13,64,.12);}
   .pkg-prof{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-top:10px;}
   .pkg-age{font-size:.78rem;color:#6b5a62;}
+  .pkg-owner,.pkg-prev{margin-top:10px;padding:8px 12px;border-radius:10px;font-size:.86rem;line-height:1.6;background:#faf3f6;border:1px solid #ecdbe3;color:#4a3a42;}
+  .pkg-owner.is-saved{background:#eef6f1;border-color:#b9d8c6;color:#1f4d36;}
+  .pkg-owner-warn{color:#b3261e;font-weight:600;}
+  .pkg-prev .sp-link{margin-left:6px;}
   .pkg-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin:0 0 16px;}
   .pkg-card{background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px;text-align:left;font-family:inherit;}
   .pkg-card-top{display:flex;justify-content:space-between;align-items:center;}
@@ -18101,6 +18105,7 @@ async function spInit(){
     let err = '';
     if(SP.signedIn){ try{ await spLoadPlans(); }catch(e){ err = e.message || 'โหลดรายการแผนไม่สำเร็จ'; } }
     spRender(); if(err) spStatus(err, true);
+    if(!err && typeof pkgReconcileOwner === 'function') pkgReconcileOwner();
     if(typeof ulSpRender === 'function') ulSpRender();
   }catch(e){ card.hidden = true; }
 }
@@ -18196,10 +18201,12 @@ async function spOnCredential(response){
   try{ await spLoadPlans(); }catch(e){ err = e.message || 'โหลดรายการแผนไม่สำเร็จ'; }
   spRender(); if(err) spStatus(err, true);
   if(typeof ulSpRender === 'function') ulSpRender();
+  if(!err && typeof pkgReconcileOwner === 'function') pkgReconcileOwner();
 }
 async function spLogout(){
   try{ await spFetch(SP_AUTH_URL, {method:'DELETE'}); }catch(e){}
   SP.signedIn = false; SP.plans = []; SP.activeId = null; SP.warn = ''; spRender();
+  if(typeof pkgOnLogout === 'function') pkgOnLogout();
   if(typeof ulSpRender === 'function') ulSpRender();
 }
 
@@ -18219,7 +18226,12 @@ async function spPersist({id, name}){
   if(SP.busy) return; SP.busy = true; spStatus('กำลังบันทึก…');
   try{
     renderAll();
-    const d = await spFetch(SP_PLANS_URL, {method:'POST', body: JSON.stringify({id, name, state: calcSnapshotState(), summary: calcSnapshotSummary()})});
+    // ชุดเปรียบเทียบของลูกค้าคนนี้ติดไปกับแผนที่บันทึก (ไม่ส่ง = คงชุดเดิมในแผนนั้น)
+    const pkg = typeof pkgPayloadForSave === 'function' ? pkgPayloadForSave(id) : undefined;
+    const body = {id, name, state: calcSnapshotState(), summary: calcSnapshotSummary()};
+    if(pkg !== undefined) body.pkg = pkg;
+    const d = await spFetch(SP_PLANS_URL, {method:'POST', body: JSON.stringify(body)});
+    if(typeof pkgAfterSave === 'function') pkgAfterSave(d.plan, pkg !== undefined);
     await spLoadPlans(); SP.activeId = d.plan.id; SP.warn = ''; spRender(); spStatus(`บันทึก “${d.plan.name}” แล้ว`);
   }catch(e){ spStatus(e.message || 'บันทึกไม่สำเร็จ', true); }
   SP.busy = false;
@@ -18228,6 +18240,7 @@ function spOpen(id){
   const p = SP.plans.find(x => x.id === id); if(!p) return;
   calcRestoreState(p.state);
   SP.activeId = id;
+  if(typeof pkgAdoptSaved === 'function') pkgAdoptSaved(p);
   const now = calcSnapshotSummary();
   SP.warn = (p.summary && p.summary.totalY1 && now.totalY1 && Math.abs(now.totalY1 - p.summary.totalY1) >= 1)
     ? `เบี้ยปีแรกตอนนี้ ${fmt(now.totalY1)} บาท ต่างจากตอนบันทึก (${fmt(p.summary.totalY1)} บาท) อาจเพราะอายุขึ้นปีหรือตารางเบี้ยปรับ กรุณาตรวจก่อนส่งลูกค้า`
@@ -18239,7 +18252,8 @@ async function spRename(id){
   const p = SP.plans.find(x => x.id === id); if(!p) return;
   const name = (prompt('ชื่อใหม่ของแผน', p.name) || '').trim();
   if(!name || name === p.name) return;
-  try{ await spFetch(SP_PLANS_URL, {method:'PATCH', body: JSON.stringify({id, name})}); await spLoadPlans(); spRender(); spStatus('เปลี่ยนชื่อแล้ว'); }
+  try{ await spFetch(SP_PLANS_URL, {method:'PATCH', body: JSON.stringify({id, name})}); await spLoadPlans(); spRender(); spStatus('เปลี่ยนชื่อแล้ว');
+    if(typeof pkgReconcileOwner === 'function') pkgReconcileOwner(); }
   catch(e){ spStatus(e.message || 'เปลี่ยนชื่อไม่สำเร็จ', true); }
 }
 async function spDelete(id){
@@ -18248,6 +18262,7 @@ async function spDelete(id){
   try{
     await spFetch(SP_PLANS_URL + '?id=' + encodeURIComponent(id), {method:'DELETE'});
     if(SP.activeId === id){ SP.activeId = null; SP.warn = ''; }
+    if(typeof pkgOnSavedDeleted === 'function') pkgOnSavedDeleted(id);
     await spLoadPlans(); spRender(); spStatus('ลบแล้ว');
   }catch(e){ spStatus(e.message || 'ลบไม่สำเร็จ', true); }
 }
@@ -23356,6 +23371,8 @@ function showPage(name, options = {}){
   if(name === 'retire' && typeof renderRetirePage === 'function') renderRetirePage();
   if(name === 'review' && typeof renderReviewPage === 'function') renderReviewPage();
   if(name !== 'calc' && typeof pkgLeaveEdit === 'function') pkgLeaveEdit();
+  // คนในหน้าคำนวณเปลี่ยน (เช่น ส่งมาจากผู้ช่วยจัดแผน) = ชุดเปรียบเทียบของอีกคน
+  if((name === 'calc' || name === 'pkgcompare') && typeof pkgCheckPerson === 'function') pkgCheckPerson();
   if(name === 'calc' && typeof pkgRenderCalcBar === 'function') pkgRenderCalcBar();
   if(name === 'pkgcompare' && typeof renderPkgComparePage === 'function') renderPkgComparePage();
   if(name === 'unitlinked' && typeof renderUnitLinkedPage === 'function') renderUnitLinkedPage();
@@ -25022,17 +25039,28 @@ function renderTaxPage(){
    - เลือกสัญญาด้วยฟอร์มของหน้าคำนวณเบี้ยตัวเดิม เงื่อนไขการแนบสัญญาทุกข้อจึงตรวจเหมือนกันทุกที่
    - เบี้ยทุกตัวมาจาก calcBuildTable() ฟังก์ชันเดียวกับตารางเบี้ยในหน้าคำนวณ ไม่มีสูตรที่สอง
    - ความคุ้มครองอ่านจาก COMPARE_PRODUCTS / xxxBenefitRows() ชุดเดียวกับหน้ารายละเอียดแบบ
-   เก็บรายการแผนไว้ในเครื่องผู้ใช้ (localStorage) ไม่ส่งไปที่ใด */
+   เก็บรายการแผนไว้ในเครื่องผู้ใช้ (localStorage)
+   ชุดเปรียบเทียบเป็นของลูกค้าทีละคน (owner): ตัวแทนที่ล็อกอินแล้วเปิดแผนที่บันทึกไว้ ชุดจะสลับเป็นของคนนั้น
+   และแก้ชุดแล้วซิงก์ขึ้นแผนที่บันทึกให้เอง (/api/agent-plans PATCH pkg)
+   เปลี่ยนเพศ/ปีเกิดในหน้าคำนวณเป็นอีกคน = เริ่มชุดใหม่ ชุดเดิมที่ยังไม่ได้ผูกกับแผนที่บันทึกเก็บไว้ให้กู้คืน 1 ชุด */
 const PKG_KEY = 'dg_pkg_compare_v1';
+const PKG_PREV_KEY = 'dg_pkg_compare_prev_v1';
 const PKG_MAX = 5;
-let pkgState = {profile: null, plans: []};
+let pkgState = {profile: null, plans: [], owner: null};
 let pkgEdit = null;             // {index} กำลังแก้แผนที่ index หรือ {index:-1} คือแผนใหม่
 let pkgCache = {key: '', results: []};
 try {
   const raw = localStorage.getItem(PKG_KEY);
-  if(raw){ const v = JSON.parse(raw); if(v && Array.isArray(v.plans)) pkgState = {profile: v.profile || null, plans: v.plans.slice(0, PKG_MAX)}; }
+  if(raw){ const v = JSON.parse(raw); if(v && Array.isArray(v.plans)) pkgState = {profile: v.profile || null, plans: v.plans.slice(0, PKG_MAX),
+    owner: v.owner && v.owner.id ? {id: String(v.owner.id), name: String(v.owner.name || '')} : null, savedAt: v.savedAt || null}; }
 } catch(e){}
-function pkgSave(){ try { localStorage.setItem(PKG_KEY, JSON.stringify(pkgState)); } catch(e){} }
+function pkgStore(){ try { localStorage.setItem(PKG_KEY, JSON.stringify(pkgState)); } catch(e){} }
+/* ทุกครั้งที่ผู้ใช้แก้ชุด: เก็บในเครื่อง และถ้าชุดเป็นของแผนที่บันทึกไว้ ส่งขึ้นระบบด้วย */
+function pkgSave(){
+  if(pkgState.owner) pkgState.savedAt = new Date().toISOString();
+  pkgStore();
+  pkgQueueSync();
+}
 function pkgClone(o){ return JSON.parse(JSON.stringify(o)); }
 function pkgUid(){ return 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
 
@@ -25054,6 +25082,184 @@ function pkgApplyProfile(state, profile){
 }
 function pkgSameProfile(a, b){
   return !!a && !!b && ['gender', 'birthYear', 'occupationClass', 'paymentFrequency'].every(k => String(a[k]) === String(b[k]));
+}
+
+/* ---------- ชุดเปรียบเทียบเป็นของใคร ----------
+   คนเดียวกัน = เพศและปีเกิดตรงกัน (ขั้นอาชีพ/งวดชำระเปลี่ยนได้ ถือว่าเป็นคนเดิม) */
+function pkgIdentity(p){ return p ? `${p.gender === 'f' ? 'f' : 'm'}|${String(p.birthYear || '')}` : ''; }
+function pkgWhoText(p){
+  if(!p) return '';
+  const age = currentBEYear() - Number(p.birthYear);
+  const en = typeof i18nEN === 'function' && i18nEN();
+  const g = p.gender === 'f' ? (en ? 'Female' : 'หญิง') : (en ? 'Male' : 'ชาย');
+  return Number.isFinite(age) ? (en ? `${g}, ${age}` : `${g} ${age} ปี`) : g;
+}
+function pkgReadStash(){
+  try { const v = JSON.parse(localStorage.getItem(PKG_PREV_KEY) || 'null'); return v && Array.isArray(v.plans) && v.plans.length ? v : null; }
+  catch(e){ return null; }
+}
+/* เก็บชุดปัจจุบันไว้กู้คืน เฉพาะชุดที่ยังไม่ผูกกับแผนที่บันทึก (ชุดที่ผูกแล้วอยู่ในแผนที่บันทึกอยู่แล้ว) */
+function pkgStash(){
+  if(pkgState.owner || !pkgState.plans.length) return;
+  try { localStorage.setItem(PKG_PREV_KEY, JSON.stringify({profile: pkgState.profile, plans: pkgState.plans, owner: null})); } catch(e){}
+}
+function pkgRestoreStash(){
+  const v = pkgReadStash();
+  if(!v) return;
+  const cur = pkgState;
+  try { localStorage.removeItem(PKG_PREV_KEY); } catch(e){}
+  pkgState = cur;
+  pkgStash();                     // สลับกัน: ชุดที่เปิดอยู่ (ถ้ายังไม่ผูกแผน) กลายเป็นชุดก่อนหน้าแทน
+  pkgState = {profile: v.profile || null, plans: v.plans.slice(0, PKG_MAX), owner: null};
+  pkgCache.key = '';
+  pkgStore(); pkgSeenId = pkgCalcIdentity();
+  pkgToast('กู้คืนชุดเดิมแล้ว');
+  if(typeof renderPkgComparePage === 'function') renderPkgComparePage();
+}
+function pkgStartFresh(profile){
+  pkgStash();
+  pkgState = {profile, plans: [], owner: null};
+  pkgCache.key = '';
+  pkgStore();
+}
+
+/* คนที่อยู่ในหน้าคำนวณตอนนี้ (เพศ|ปีเกิด) ที่หน้าเปรียบเทียบรับรู้ล่าสุด
+   ใช้แยก "ผู้ใช้เปลี่ยนเป็นอีกคน" ออกจาก "ฟอร์มยังเป็นค่าเริ่มต้นตอนเปิดเว็บ" */
+let pkgSeenId = null;
+function pkgCalcIdentity(){ try { return pkgIdentity(pkgProfileFromCalc()); } catch(e){ return null; } }
+function pkgCheckPerson(){
+  const id = pkgCalcIdentity();
+  if(id === null) return;
+  if(pkgEdit){ pkgSeenId = id; return; }          // กำลังแก้แผนในชุด: แก้ข้อมูลคนในชุดเดิม ไม่ใช่เปลี่ยนคน
+  const prof = pkgProfileFromCalc();
+  if(!/^\d{4}$/.test(String(prof.birthYear || ''))) return;
+  if(pkgSeenId === null){ pkgSeenId = id; return; }  // ยังไม่มีค่าตั้งต้น ถือว่าเป็นคนเดิม
+  if(id === pkgSeenId) return;
+  pkgSeenId = id;
+  if(!pkgState.profile || id === pkgIdentity(pkgState.profile)) return;
+  const n = pkgState.plans.length, owner = pkgState.owner, oldWho = pkgWhoText(pkgState.profile);
+  // สลับกลับมาเป็นคนของชุดก่อนหน้า: เปิดชุดนั้นให้เลย
+  const prev = pkgReadStash();
+  const back = prev && pkgIdentity(prev.profile) === id ? prev : null;
+  if(back){ try { localStorage.removeItem(PKG_PREV_KEY); } catch(e){} }
+  pkgStash();
+  pkgState = back ? {profile: back.profile, plans: back.plans.slice(0, PKG_MAX), owner: null} : {profile: prof, plans: [], owner: null};
+  pkgCache.key = ''; pkgStore();
+  if(typeof pkgRenderCalcBar === 'function') pkgRenderCalcBar();
+  if(back) pkgToast(`กลับมาเป็นชุดของ ${pkgWhoText(back.profile)} แล้ว (${back.plans.length} แผน)`);
+  else if(n) pkgToast(owner ? `เริ่มชุดเปรียบเทียบใหม่ของ ${pkgWhoText(prof)} แล้ว · ชุดของลูกค้าคนก่อนยังเก็บอยู่กับแผนที่บันทึก`
+    : `เริ่มชุดเปรียบเทียบใหม่ของ ${pkgWhoText(prof)} แล้ว · ชุดเดิม (${oldWho} ${n} แผน) กู้คืนได้ที่หน้าเปรียบเทียบ`);
+}
+if(typeof document !== 'undefined' && document.addEventListener){
+  // ผู้ใช้เปลี่ยนเพศหรือปีเกิดในหน้าคำนวณเอง (เหตุการณ์จากการกดจริงเท่านั้น ไม่นับที่โค้ดใส่ค่าให้)
+  document.addEventListener('change', e => {
+    const t = e.target;
+    if(!e.isTrusted || !t || !t.closest || !t.closest('#inputsPanel')) return;
+    if(t.name === 'gender' || t.id === 'birthYear') pkgCheckPerson();
+  }, true);
+  pkgSeenId = pkgCalcIdentity();
+}
+
+/* ---------- ผูกชุดกับแผนที่บันทึกไว้ (ตัวแทนที่ล็อกอิน) ---------- */
+let pkgSyncTimer = null, pkgSyncFail = false;
+function pkgSpReady(){ return typeof SP !== 'undefined' && SP.signedIn && typeof spFetch === 'function'; }
+function pkgCloudPayload(){
+  return {profile: pkgState.profile, plans: pkgState.plans.map(p => ({id: p.id, name: p.name || '', state: p.state})),
+    updatedAt: pkgState.savedAt || new Date().toISOString()};
+}
+function pkgQueueSync(){
+  if(!pkgState.owner || !pkgSpReady()) return;
+  clearTimeout(pkgSyncTimer);
+  pkgSyncTimer = setTimeout(pkgSyncNow, 900);
+}
+async function pkgSyncNow(){
+  const o = pkgState.owner;
+  if(!o || !pkgSpReady()) return;
+  const pkg = pkgCloudPayload();
+  try {
+    await spFetch(SP_PLANS_URL, {method: 'PATCH', body: JSON.stringify({id: o.id, pkg})});
+    const sp = SP.plans.find(p => p.id === o.id); if(sp) sp.pkg = pkg;
+    pkgSyncFail = false;
+  } catch(e){
+    if(/ไม่พบแผน/.test(e.message || '')){
+      pkgState.owner = null; pkgStore();
+      pkgToast('แผนที่บันทึกของชุดนี้ถูกลบไปแล้ว ชุดนี้จึงเก็บไว้ในเครื่องนี้อย่างเดียว');
+    } else {
+      pkgSyncFail = true;
+      pkgToast('บันทึกชุดเปรียบเทียบขึ้นระบบไม่สำเร็จ จะลองใหม่เมื่อแก้ครั้งถัดไป');
+    }
+  }
+  const el = document.getElementById('pkgOwner'); if(el) el.innerHTML = pkgOwnerHtml();
+}
+function pkgFromCloud(k){
+  return {profile: k.profile || null, plans: (k.plans || []).slice(0, PKG_MAX).map(x => ({id: x.id || pkgUid(), name: x.name || '', state: x.state}))};
+}
+/* เปิดแผนที่บันทึกไว้ (หน้าคำนวณเปลี่ยนเป็นลูกค้าคนนั้นแล้ว) → หน้าเปรียบเทียบเป็นชุดของคนนั้น */
+function pkgAdoptSaved(p){
+  if(!p || !p.id) return;
+  const prof = pkgProfileFromCalc();
+  pkgSeenId = pkgIdentity(prof);
+  if(pkgState.owner && pkgState.owner.id === p.id){ pkgState.owner.name = p.name; pkgStore(); return; }
+  pkgStash();
+  const k = p.pkg && Array.isArray(p.pkg.plans) ? p.pkg : null;
+  const c = k ? pkgFromCloud(k) : {profile: prof, plans: []};
+  pkgState = {profile: c.profile || prof, plans: c.plans, owner: {id: p.id, name: String(p.name || '')}, savedAt: k ? k.updatedAt : null};
+  pkgCache.key = ''; pkgSyncFail = false;
+  pkgStore();
+  if(typeof pkgRenderCalcBar === 'function') pkgRenderCalcBar();
+  if(c.plans.length) pkgToast(`หน้าเปรียบเทียบเปลี่ยนเป็นชุดของลูกค้าคนนี้แล้ว (${c.plans.length} แผน)`);
+}
+/* บันทึกแผน/บันทึกทับในหน้าคำนวณ: แนบชุดเปรียบเทียบไปด้วยเมื่อเป็นคนเดียวกับในหน้าคำนวณ
+   และไม่ใช่ชุดของลูกค้าที่บันทึกไว้คนอื่น (คืน undefined = ไม่ส่ง ชุดเดิมในแผนนั้นคงไว้) */
+function pkgPayloadForSave(targetId){
+  if(!pkgState.plans.length) return undefined;
+  if(pkgState.owner && targetId && pkgState.owner.id !== targetId) return undefined;
+  if(pkgIdentity(pkgState.profile) !== pkgCalcIdentity()) return undefined;
+  pkgState.savedAt = new Date().toISOString();
+  return pkgCloudPayload();
+}
+function pkgAfterSave(plan, sent){
+  if(!sent || !plan) return;
+  pkgState.owner = {id: plan.id, name: String(plan.name || '')};
+  pkgSyncFail = false;
+  pkgStore();
+}
+/* หลังล็อกอิน/เปิดเว็บ: ชุดที่ผูกแผนไว้ เทียบกับในระบบ ใครแก้ล่าสุดใช้ของคนนั้น */
+function pkgReconcileOwner(){
+  const o = pkgState.owner;
+  if(!o || !pkgSpReady()) return;
+  const sp = SP.plans.find(p => p.id === o.id);
+  if(!sp){ pkgState.owner = null; pkgStore(); return; }
+  o.name = sp.name;
+  const cloudAt = sp.pkg && Date.parse(sp.pkg.updatedAt), localAt = Date.parse(pkgState.savedAt || '');
+  if(sp.pkg && Array.isArray(sp.pkg.plans) && (!localAt || cloudAt > localAt)){
+    const c = pkgFromCloud(sp.pkg);
+    pkgState = {profile: c.profile || pkgState.profile, plans: c.plans, owner: o, savedAt: sp.pkg.updatedAt};
+    pkgCache.key = ''; pkgStore();
+  } else if(localAt && (!cloudAt || localAt > cloudAt)) pkgQueueSync();
+  else pkgStore();
+  if(typeof pkgRenderCalcBar === 'function') pkgRenderCalcBar();
+}
+/* ออกจากระบบ: ชุดที่ผูกกับแผนที่บันทึกไม่ค้างไว้ในเครื่อง (อยู่ในระบบแล้ว) */
+function pkgOnLogout(){
+  if(!pkgState.owner) return;
+  clearTimeout(pkgSyncTimer);
+  pkgState = {profile: null, plans: [], owner: null};
+  pkgCache.key = ''; pkgStore();
+  if(typeof pkgRenderCalcBar === 'function') pkgRenderCalcBar();
+}
+function pkgOnSavedDeleted(id){
+  if(pkgState.owner && pkgState.owner.id === id){ pkgState.owner = null; pkgStore(); }
+}
+function pkgOwnerHtml(){
+  const esc = plannerEscapeHtml, o = pkgState.owner, prev = pkgReadStash(), out = [];
+  if(o) out.push(`<div class="pkg-owner is-saved"><b><span>ชุดของ</span> “<span data-noi18n>${esc(o.name)}</span>”</b> · <span>เก็บไว้กับแผนที่บันทึกแล้ว แก้ตรงนี้ระบบบันทึกให้เอง</span>`
+    + (pkgSyncFail ? ` · <span class="pkg-owner-warn">ยังบันทึกขึ้นระบบไม่สำเร็จ จะลองใหม่เมื่อแก้ครั้งถัดไป</span>` : '') + `</div>`);
+  else if(pkgSpReady() && pkgState.plans.length)
+    out.push(`<div class="pkg-owner"><span>ชุดนี้ยังไม่ได้ผูกกับลูกค้าคนไหน</span> · <span>กด</span> <b>💾 บันทึกแผน</b> <span>ในหน้าคำนวณ ชุดนี้จะเก็บไว้กับแผนที่บันทึกนั้น</span></div>`);
+  if(prev) out.push(`<div class="pkg-prev"><span>ชุดก่อนหน้า:</span> <b>${pkgWhoText(prev.profile)}</b> · ${prev.plans.length} <span>แผน</span>
+    <button type="button" class="sp-link" onclick="pkgRestoreStash()">กู้คืนชุดนี้</button></div>`);
+  return out.join('');
 }
 
 /* คำนวณทุกแผน: ใส่ชุดสัญญาของแต่ละแผนลงฟอร์มหน้าคำนวณทีละแผน อ่านค่าแล้วเรียกสูตรเดียวกับตารางเบี้ย
@@ -25367,12 +25573,18 @@ function pkgToast(msg){
 /* เพิ่มชุดสัญญาที่เลือกอยู่ในหน้าคำนวณเป็นแผนใหม่ */
 function pkgAddCurrent(){
   if(pkgState.plans.length >= PKG_MAX) return pkgToast('เทียบได้สูงสุด 5 แผน ลบหรือแก้แผนเดิมในหน้าเปรียบเทียบก่อน');
+  pkgCheckPerson();
   const prof = pkgProfileFromCalc();
-  const changed = pkgState.plans.length && pkgState.profile && !pkgSameProfile(prof, pkgState.profile);
+  // ชุดเป็นของคนเดียว: ถ้าคนในหน้าคำนวณไม่ใช่คนในชุด เริ่มชุดใหม่ของคนนี้ (ชุดเดิมกู้คืนได้)
+  let fresh = false;
+  if(pkgState.plans.length && pkgState.profile && pkgIdentity(prof) !== pkgIdentity(pkgState.profile)){ pkgStartFresh(prof); fresh = true; }
+  const changed = !fresh && pkgState.plans.length && pkgState.profile && !pkgSameProfile(prof, pkgState.profile);
   pkgState.profile = prof;
+  pkgSeenId = pkgIdentity(prof);
   pkgState.plans.push({id: pkgUid(), name: '', state: calcSnapshotState()});
   pkgSave(); pkgRenderCalcBar();
-  pkgToast(changed ? `เพิ่มเป็นแผนที่ ${pkgState.plans.length} แล้ว และเปลี่ยนเพศ/อายุ/อาชีพ/งวดชำระของทุกแผนเป็นชุดนี้`
+  pkgToast(fresh ? `เริ่มชุดเปรียบเทียบใหม่ของ ${pkgWhoText(prof)} แล้ว (ชุดเดิมกู้คืนได้ที่หน้าเปรียบเทียบ)`
+    : changed ? `เพิ่มเป็นแผนที่ ${pkgState.plans.length} แล้ว และเปลี่ยนขั้นอาชีพ/งวดชำระของทุกแผนเป็นชุดนี้`
     : `เพิ่มเป็นแผนที่ ${pkgState.plans.length} แล้ว จัดแผนถัดไปต่อได้เลย หรือกดไปหน้าเปรียบเทียบ`);
 }
 /* เปิดฟอร์มหน้าคำนวณเพื่อเลือกสัญญาของแผนที่ i (-1 = แผนใหม่ เริ่มจากที่เลือกไว้ในหน้าคำนวณ) */
@@ -25381,6 +25593,7 @@ function pkgOpenEditor(i){
   pkgEdit = {index: i};
   if(i >= 0) calcRestoreState(pkgApplyProfile(pkgState.plans[i].state, pkgState.profile));
   else if(pkgState.profile) calcRestoreState(pkgApplyProfile(calcSnapshotState(), pkgState.profile));
+  pkgSeenId = pkgCalcIdentity();
   showPage('calc');
   pkgRenderCalcBar();
 }
@@ -25391,11 +25604,12 @@ function pkgSaveEdit(){
   else pkgState.plans.push({id: pkgUid(), name: '', state});
   pkgState.profile = prof;
   pkgEdit = null; pkgSave();
+  pkgSeenId = pkgIdentity(prof);
   showPage('pkgcompare');
 }
-function pkgCancelEdit(){ pkgEdit = null; showPage('pkgcompare'); }
+function pkgCancelEdit(){ pkgEdit = null; pkgSeenId = pkgCalcIdentity(); showPage('pkgcompare'); }
 /* ออกจากหน้าคำนวณระหว่างแก้แผน (เช่น กดย้อนกลับของเบราว์เซอร์ หรือกดเมนูอื่น) ให้ถือว่ายกเลิกการแก้ ไม่ค้างโหมดแก้ไว้ */
-function pkgLeaveEdit(){ if(pkgEdit){ pkgEdit = null; pkgRenderCalcBar(); } }
+function pkgLeaveEdit(){ if(pkgEdit){ pkgEdit = null; pkgSeenId = pkgCalcIdentity(); pkgRenderCalcBar(); } }
 
 /* แถบบนหน้าคำนวณ: ปกติเป็นปุ่มเพิ่มเข้าเปรียบเทียบ ระหว่างแก้แผนเป็นแถบบอกว่ากำลังแก้แผนไหน */
 function pkgRenderCalcBar(){
@@ -25419,7 +25633,7 @@ function pkgRenderCalcBar(){
     return;
   }
   el.innerHTML = `<div class="pkg-bar">
-    <div><b>เปรียบเทียบหลายแผน</b><span><span>จัดชุดสัญญาแล้วกดเพิ่มเข้าเปรียบเทียบ ได้สูงสุด 5 แผน</span> · <span>ตอนนี้มี</span> <b>${n}</b> <span>แผน</span></span></div>
+    <div><b>เปรียบเทียบหลายแผน</b><span><span>จัดชุดสัญญาแล้วกดเพิ่มเข้าเปรียบเทียบ ได้สูงสุด 5 แผน</span> · <span>ตอนนี้มี</span> <b>${n}</b> <span>แผน</span>${n && pkgState.profile ? ` <span>(ของ</span> ${pkgState.owner ? `“<span data-noi18n>${plannerEscapeHtml(pkgState.owner.name)}</span>” ` : ''}${pkgWhoText(pkgState.profile)}<span>)</span>` : ''}</span></div>
     <div class="pkg-bar-btns"><button type="button" class="btn" onclick="pkgAddCurrent()">+ เพิ่มแผนนี้เข้าเปรียบเทียบ</button>
       <button type="button" class="btn btn-ghost" onclick="showPage('pkgcompare')">ไปหน้าเปรียบเทียบแผน →</button></div></div>`;
 }
@@ -25454,6 +25668,7 @@ function renderPkgComparePage(){
     <div class="content-card">
       <h2>เปรียบเทียบแผน</h2>
       <p class="meta">จัดได้สูงสุด 5 แผน แต่ละแผนเลือกสัญญาหลักและสัญญาเพิ่มเติมได้เอง ระบบเทียบความคุ้มครองทุกหมวดและเบี้ยตลอดสัญญาให้ ทุกแผนใช้ข้อมูลผู้เอาประกันชุดเดียวกัน เบี้ยทุกตัวคำนวณจากตารางอัตราเบี้ยของบริษัทด้วยสูตรเดียวกับหน้าคำนวณเบี้ย</p>
+      <div id="pkgOwner">${pkgOwnerHtml()}</div>
       <div class="pkg-prof">
         <div class="tx-field"><label>เพศ</label>${sel('gender', [['m', 'ชาย'], ['f', 'หญิง']])}</div>
         <div class="tx-field"><label>ปีเกิด (พ.ศ.)</label><input type="number" min="2400" max="2700" value="${plannerEscapeHtml(String(p.birthYear || ''))}" onchange="setPkgProfile('birthYear',this.value)">
