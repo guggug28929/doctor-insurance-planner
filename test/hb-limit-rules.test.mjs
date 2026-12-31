@@ -96,3 +96,27 @@ test('เครื่องคำนวณต้องยังเตือน�
   assert.match(html, /ต้องแนบประกันสุขภาพเหมาจ่าย \(IPD\) ด้วย/);
   assert.match(html, /ต้องมีทุนประกันชีวิตสัญญาหลักอย่างน้อย/);
 });
+
+/* HB ต่ออายุได้ถึงอายุ 64 ปี คุ้มครองถึงอายุ 65 ปี (โบรชัวร์ HB หมายเหตุ 3)
+   เดิมตารางเบี้ยในหน้าคำนวณ/ไฟล์ export ลากเบี้ย HB ไปจนอายุ 98 ทำให้เบี้ยรวมและเบี้ยสะสมสูงเกินจริง */
+test('HB: เบี้ยคงที่ตามอายุแรกเข้า และหยุดหลังอายุ 64 ปี (คุ้มครองถึง 65)', () => {
+  const RATES = JSON.parse(readFileSync(new URL('../data/premium-rates.json', import.meta.url), 'utf8'));
+  assert.equal(RATES.hb.renew_to_age, 64);
+  assert.equal(RATES.hb.coverage_to_age, 65);
+  const c = vm.createContext({RATES, rateAtStart: (arr, age, start) => { const i = age - start; return Array.isArray(arr) && i >= 0 && i < arr.length && arr[i] != null ? Number(arr[i]) : null; }});
+  vm.runInContext(slice('function hbPremium(amount, age, freq){', '\n/* ทุพพลภาพ') , c);
+  const at = (age, freq = 'annual') => vm.runInContext(`hbPremiumAtAge(1000, 40, ${age}, '${freq}')`, c);
+  assert.equal(at(40), 1800);
+  assert.equal(at(64), 1800, 'อายุ 64 ยังต่ออายุได้ เบี้ยเท่าอายุแรกเข้า');
+  assert.equal(at(65), null, 'อายุ 65 ขึ้นไปไม่มีเบี้ย HB');
+  assert.equal(at(80), null);
+  assert.equal(at(64, 'monthly'), 162);
+  assert.equal(at(65, 'monthly'), null);
+  // ตารางเบี้ยและตัวตรวจงวด/อาชีพต้องใช้ตัวที่หยุดตามอายุ
+  const build = slice('function calcBuildTable(inp){', '\n  const issues = validateInputs(inp);');
+  assert.match(build, /row\.values\.hb = hbPremiumAtAge\(inp\.hbAmount, entryAge, age, freq\)/);
+  assert.doesNotMatch(build, /row\.values\.hb = hbPremium\(/);
+  assert.match(html, /if\(colKey === 'hb'\) return inp\.useHb \? hbPremiumAtAge\(inp\.hbAmount, inp\.entryAge, age, 'annual'\) : null;/);
+  // หน้าแผนบอกอายุต่ออายุ/คุ้มครองให้ลูกค้าเห็น
+  assert.ok(html.includes('อายุรับประกัน 16 – 64 ปี ต่ออายุได้ปีต่อปีถึงอายุ 64 ปี คุ้มครองถึงอายุ 65 ปี หรือจนกว่ากรมธรรม์หลักสิ้นผลบังคับ'));
+});
