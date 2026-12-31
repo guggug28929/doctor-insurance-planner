@@ -25226,6 +25226,8 @@ function pkgAfterSave(plan, sent){
 }
 /* หลังล็อกอิน/เปิดเว็บ: ชุดที่ผูกแผนไว้ เทียบกับในระบบ ใครแก้ล่าสุดใช้ของคนนั้น */
 function pkgReconcileOwner(){
+  // ล็อกอินเสร็จหลังหน้าเปรียบเทียบวาดไปแล้ว: วาดบรรทัด "ชุดของใคร" ใหม่ทุกครั้ง
+  setTimeout(() => { const el = typeof document !== 'undefined' && document.getElementById('pkgOwner'); if(el) el.innerHTML = pkgOwnerHtml(); }, 0);
   const o = pkgState.owner;
   if(!o || !pkgSpReady()) return;
   const sp = SP.plans.find(p => p.id === o.id);
