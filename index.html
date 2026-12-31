@@ -7552,6 +7552,12 @@ function hbPremium(amount, age, freq){
   if(rate===null) return null;
   return rate * amount / 1000;
 }
+/* HB ต่ออายุได้ปีต่อปีถึงอายุ 64 ปี คุ้มครองถึงอายุ 65 ปี (โบรชัวร์ HB หมายเหตุ 3)
+   เบี้ยคงที่ตามอายุแรกเข้า แต่ต้องหยุดหลังอายุ 64 · เดิมตารางลากเบี้ย HB ไปจนอายุ 98 ทำให้เบี้ยรวมสูงเกินจริง */
+function hbRenewToAge(){ const v = RATES.hb && Number(RATES.hb.renew_to_age); return Number.isFinite(v) && v > 0 ? v : 64; }
+function hbPremiumAtAge(amount, entryAge, age, freq){
+  return age <= hbRenewToAge() ? hbPremium(amount, entryAge, freq) : null;
+}
 
 /* ทุพพลภาพสิ้นเชิงถาวร อัตราต่อทุน 1,000 บาท กลุ่มอาชีพ 1, 2 และ 3 ใช้ชุดเดียวกัน
    เอกสารระบุว่าอัตราเปลี่ยนไปตามช่วงอายุของผู้เอาประกัน จึงต้องเปิดตารางที่อายุของปีนั้น
@@ -8536,7 +8542,8 @@ function calcBuildTable(inp){
 
   // labels are static; premiums for every rider below are recalculated EACH policy year
   // using the insured's attained age that year (rates increase with age).
-  // Main whole-life and HB are level premiums fixed at entry age; HB does not step up each year.
+  // Main whole-life and HB are level premiums fixed at entry age; HB does not step up each year
+  // and stops after its last renewal age (64), see hbPremiumAtAge.
   const healthLabels = inp.healthList.map(cfg => {
     const l = healthRiderPremium(cfg, gender, entryAge, occupationClass, freq).label;
     const c = dhlConvText(cfg);
@@ -8606,7 +8613,7 @@ function calcBuildTable(inp){
     if(inp.useSmartSilver) row.values.smart_silver = smartSilverPremium(inp.smartSilver, gender, age, occupationClass, freq);
     inp.dcareSelections.forEach(d => { row.values[d.colKey] = dcarePremium(d.key, d.capital, gender, age, freq, d.stage); });
     if(inp.paPlan !== 'none') row.values.pa = paPremium(inp.paPlan, age, freq);
-    if(inp.useHb) row.values.hb = hbPremium(inp.hbAmount, entryAge, freq);
+    if(inp.useHb) row.values.hb = hbPremiumAtAge(inp.hbAmount, entryAge, age, freq);
     if(inp.useTpd) row.values.tpd = tpdPremium(inp.tpdCapital, age, gender, freq);
     // เบี้ยล็อกที่อายุแรกเข้า และหยุดตามจำนวนปีชำระ/ระยะคุ้มครองของแผนที่เลือก
     if(inp.useTerm) row.values.term = termPremiumForYear(inp.termPlan, inp.termCapital, gender, entryAge, policyYear, freq);
@@ -8816,7 +8823,7 @@ function referenceAnnualValue(colKey, inp, gender, age){
     const d = inp.dcareSelections.find(x => x.colKey === colKey);
     return d ? dcarePremium(d.key, d.capital, gender, age, 'annual', d.stage) : null;
   }
-  if(colKey === 'hb') return inp.useHb ? hbPremium(inp.hbAmount, age, 'annual') : null;
+  if(colKey === 'hb') return inp.useHb ? hbPremiumAtAge(inp.hbAmount, inp.entryAge, age, 'annual') : null;
   if(colKey === 'tpd') return inp.useTpd ? tpdPremium(inp.tpdCapital, age, gender, 'annual') : null;
   if(colKey === 'term') return inp.useTerm ? termRiderPremium(inp.termPlan, inp.termCapital, gender, inp.entryAge, 'annual') : null;
   return null; // main has no occupation dependency here (handled separately above)
@@ -14932,6 +14939,7 @@ const PLAN_DETAILS = {
       'จ่ายเงินชดเชยตามจำนวนวันที่นอนพักรักษาตัวในโรงพยาบาล ไม่ว่าจะมีค่าใช้จ่ายจริงเท่าไหร่',
     ],
     conditions: [
+      'อายุรับประกัน 16 – 64 ปี ต่ออายุได้ปีต่อปีถึงอายุ 64 ปี คุ้มครองถึงอายุ 65 ปี หรือจนกว่ากรมธรรม์หลักสิ้นผลบังคับ',
       'วงเงินชดเชยสูงสุดคำนวณจากรายได้ต่อปี ÷ 360',
       'เบี้ยคงที่ตลอดสัญญา โดยยึดอายุแรกที่สมัครประกัน (ต่างจากสุขภาพเหมาจ่ายที่ปรับตามอายุทุกปี)',
       'ไม่มีประกันสุขภาพเหมาจ่าย (IPD) คู่กัน เลือกวงเงินได้สูงสุด 5,000 บาท/วัน',
@@ -14942,7 +14950,7 @@ const PLAN_DETAILS = {
     detailSections: () => hbLimitSection(),
     freqSupported: true,
     rateTable: (freq='annual') => hbRateTableBlock(freq),
-    rateNote: 'เบี้ย HB เป็นเบี้ยคงที่ตลอดสัญญา โดยยึดอายุแรกที่สมัครประกัน (รับทำใหม่อายุ 16-64 ปี); ในเครื่องคำนวณ ตารางสะสมจึงใช้เบี้ยปีแรกเท่ากันทุกปี',
+    rateNote: 'เบี้ย HB เป็นเบี้ยคงที่ตลอดสัญญา โดยยึดอายุแรกที่สมัครประกัน (รับทำใหม่อายุ 16-64 ปี); ในเครื่องคำนวณ ตารางสะสมจึงใช้เบี้ยปีแรกเท่ากันทุกปีจนถึงอายุ 64 ปี หลังจากนั้นสัญญาสิ้นสุด (คุ้มครองถึงอายุ 65 ปี) จึงไม่มีเบี้ย HB',
   },
 
   tpd: {
