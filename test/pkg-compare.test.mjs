@@ -257,3 +257,9 @@ test('เชื่อมกับแผนที่บันทึก: เปิ
   assert.equal((sp.match(/pkgReconcileOwner\(\)/g) || []).length, 3);
   assert.match(html, /if\(\(name === 'calc' \|\| name === 'pkgcompare'\) && typeof pkgCheckPerson === 'function'\) pkgCheckPerson\(\);/);
 });
+
+test('ล็อกอินเสร็จหลังเปิดหน้าเปรียบเทียบ: บรรทัดชุดของใครวาดใหม่', () => {
+  const fn = cut('function pkgReconcileOwner(){', '\n}\n');
+  assert.match(fn, /getElementById\('pkgOwner'\)[^;]*;\s*if\(el\) el\.innerHTML = pkgOwnerHtml\(\)/);
+  assert.ok(fn.indexOf("getElementById('pkgOwner')") < fn.indexOf('if(!o || !pkgSpReady()) return;'));
+});
