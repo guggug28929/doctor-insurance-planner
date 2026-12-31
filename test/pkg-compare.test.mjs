@@ -125,3 +125,25 @@ test('PDF เป็นกระดาษ A4 แนวตั้ง และม�
   assert.match(pdf, /pkgPremiumTable\(r\)/);
   assert.match(pdf, /RIDER_PREMIUM_ADJUST_NOTE/);
 });
+
+test('D Health Lite ที่ติ๊ก Convertible: บอกในตารางเทียบ รายการสัญญา และชื่อแผน', () => {
+  vm.runInContext("var dhlConvText = cfg => cfg && cfg.conversions && cfg.conversions.length ? 'ใช้สิทธิ Convertible ' + cfg.conversions.map(c => 'ที่อายุ ' + c.age + ' ปี → ไม่มี Deductible').join(', ') : '';", sb);
+  const inp = base({healthList: [{type: 'dhl', sum: '1m', mode: 'deduct', deduct: 'd20k', conversions: [{age: 11, to: 'd0'}]}]});
+  const cov = run('pkgCoverage', inp);
+  assert.match(cov.deductible, /20,000/);
+  assert.match(cov.deductible, /ใช้สิทธิ Convertible ที่อายุ 11 ปี/);
+  assert.match(cov.deductible, /คิดตาม Deductible ใหม่แล้ว/);
+  assert.ok(run('pkgContractList', inp).join(' ').includes('ใช้สิทธิ Convertible ที่อายุ 11 ปี'));
+  assert.match(run('pkgAutoName', inp), /Convert อายุ 11/);
+  const plain = base({healthList: [{type: 'dhl', sum: '1m', mode: 'deduct', deduct: 'd20k'}]});
+  assert.doesNotMatch(run('pkgCoverage', plain).deductible, /Convertible/);
+  vm.runInContext('dhlConvText = undefined;', sb);
+});
+
+test('ระหว่างแก้แผน มีปุ่มกลับโดยไม่บันทึกทั้งในแถบบนและปุ่มลอย และออกจากหน้าคำนวณแล้วไม่ค้างโหมดแก้', () => {
+  const bar = cut('function pkgRenderCalcBar(){', 'function renderPkgComparePage(){');
+  assert.match(bar, /fl\.innerHTML = `<button[^`]*onclick="pkgCancelEdit\(\)"[^`]*← กลับ ไม่บันทึก[^`]*onclick="pkgSaveEdit\(\)"/);
+  assert.ok(bar.includes('← กลับหน้าเปรียบเทียบ ไม่บันทึก'));
+  assert.match(html, /function pkgLeaveEdit\(\)\{ if\(pkgEdit\)\{ pkgEdit = null; pkgRenderCalcBar\(\); \} \}/);
+  assert.match(html, /if\(name !== 'calc' && typeof pkgLeaveEdit === 'function'\) pkgLeaveEdit\(\);/);
+});
